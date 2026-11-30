@@ -24,6 +24,27 @@ function load(extra = {}, source = '') {
 }
 
 const model = load();
+const overview=await read('app/features/project-overview/index.js');
+const {projectConstructionDurations,validateProjectCompletionDates}=new Function(
+  projects.slice(projects.indexOf('const PROJECT_STAGE_KEYS'),projects.indexOf('function projectStageAdjust'))+
+  overview.slice(overview.indexOf('function projectConstructionDurations'),overview.indexOf('function renderSiteReport('))+
+  overview.slice(overview.indexOf('function validateProjectCompletionDates'),overview.indexOf('window.confirmStatusDone'))+
+  'return {projectConstructionDurations,validateProjectCompletionDates};')();
+const reported={status:'done',constructionStartDate:'2026-12-07',initialInspectionDate:'2027-01-21',
+  stageHistory:{version:1,revision:2,segments:[{status:'prog',start:'2026-11-30',end:'2027-01-31'},
+    {status:'done',start:'2027-01-31',end:null}]}};
+assert.deepEqual(projectConstructionDurations(reported),{management:62,actual:46});
+assert.deepEqual(projectConstructionDurations({...reported,constructionStartDate:'2027-01-21'}),{management:62,actual:1});
+assert.deepEqual(projectConstructionDurations({...reported,constructionStartDate:'2027-01-22'}),{management:62,actual:null});
+assert.deepEqual(projectConstructionDurations({...legacy}),{management:71,actual:null});
+assert.deepEqual(projectConstructionDurations({...reported,stageHistory:null}),{management:null,actual:46});
+assert.deepEqual(projectConstructionDurations({...reported,stageHistory:{...reported.stageHistory,partial:true}}),{management:null,actual:46});
+assert.throws(()=>validateProjectCompletionDates('2026-12-07','2027-01-21','2026-11-30'),/晚於今天/);
+assert.throws(()=>validateProjectCompletionDates('2027-01-21','2027-01-20','2027-01-31'),/早於開工日/);
+assert.throws(()=>validateProjectCompletionDates('','2027-01-21','2027-01-31'),/填寫開工日及初驗日/);
+assert.throws(()=>validateProjectCompletionDates('2027-01-01','2027-02-29','2027-03-01'),/日期不正確/);
+assert.doesNotThrow(()=>validateProjectCompletionDates('2027-01-21','2027-01-21','2027-01-21'));
+console.log('PASS: calendar-inclusive construction days, existing management totals, legacy unknown dates and completion validation.');
 assert.equal(model.progressLegacyClosedOn(legacy), date);
 for (const month of ['2026-09', october, november]) assert.equal(model.progressProjectVisible(legacy, month), true);
 assert.equal(model.progressProjectVisible(legacy, december), false);
@@ -125,7 +146,8 @@ const { initializeTestEnvironment, assertFails, assertSucceeds } = require('@fir
 const { initializeApp, deleteApp } = require('firebase/app');
 const { getAuth, connectAuthEmulator, createUserWithEmailAndPassword } = require('firebase/auth');
 const { getFirestore, connectFirestoreEmulator, doc, getDoc, getDocFromServer, setDoc, updateDoc, deleteDoc, runTransaction, writeBatch, serverTimestamp } = require('firebase/firestore');
-const rules = await read('firestore.rules');
+const rules = process.env.AIDB_REVIEW_RULES_FILE
+  ? await readFile(process.env.AIDB_REVIEW_RULES_FILE,'utf8') : await read('firestore.rules');
 const projectId = 'demo-haven-ai-review';
 const env = await initializeTestEnvironment({
   projectId,
@@ -372,7 +394,7 @@ try {
   const managerWriter = stageWriter(manager.db,doc,serverTimestamp,runTransaction,false);
   const adminWriter = stageWriter(admin,doc,serverTimestamp,runTransaction,false);
   const oldView = { ...snapshot, id: 'progress-site' };
-  const finish = { status: 'done', completionTypes: ['工程完成'], initialInspectionDate: pastDate };
+  const finish = { status: 'done', completionTypes: ['工程完成'], constructionStartDate: pastMonth+'-01', initialInspectionDate: pastDate };
   let attempts = 0;
   const racingWriter = stageWriter(admin,doc,serverTimestamp,(db,save)=>runTransaction(db,transaction=>{
     attempts++;
@@ -410,6 +432,7 @@ try {
   assert(saved.progressClosedAt.toDate() instanceof Date);
   assert.equal(saved.progressRoster.months[thisMonth].closedAt.toMillis(),saved.progressClosedAt.toMillis());
   assert.equal(saved.initialInspectionDate,pastDate);
+  assert.equal(saved.constructionStartDate,pastMonth+'-01');
   assert.deepEqual(saved.stageHistory,closureHistory);
   console.log('PASS: two authenticated clients, transaction retry rejects a stale closure, reordered fields save after re-reading.');
   await deny(updateDoc(adminProject,{progressLegacyClosedMonth:pastMonth}));
@@ -420,8 +443,14 @@ try {
   await deny(updateDoc(adminProject,{progressMonths:{},progressWriteMonths:[pastMonth,thisMonth,futureMonth]}));
   await deny(updateDoc(adminProject,{['progressMonths.'+pastMonth+'.siteNote']:'覆蓋其他月',progressWriteMonths:[thisMonth]}));
   await deny(deleteDoc(adminProject));
-  await allow(updateDoc(adminProject,{completionTypes:['工程完成'],initialInspectionDate:'2021-02-02'}));
-  assert.equal((await getDoc(adminProject)).data().progressClosedAt.toMillis(),saved.progressClosedAt.toMillis());
+  await allow(adminWriter.writeProjectStageChange({...saved,id:oldView.id},
+    {constructionStartDate:'2021-02-01',initialInspectionDate:'2021-02-02'},null));
+  const datesEdited=(await getDocFromServer(managerRef)).data();
+  assert.equal(datesEdited.constructionStartDate,'2021-02-01');
+  assert.equal(datesEdited.initialInspectionDate,'2021-02-02');
+  assert.equal(datesEdited.progressClosedAt.toMillis(),saved.progressClosedAt.toMillis());
+  assert.deepEqual(datesEdited.progressRoster,saved.progressRoster);
+  assert.deepEqual(datesEdited.stageHistory,saved.stageHistory);
   const order=doc(admin,'settings','designProjectOrder');
   await allow(adminApp.writeProgressOrder(['b','a']));
   await allow(adminApp.writeProgressOrder(['a','b'],pastMonth));

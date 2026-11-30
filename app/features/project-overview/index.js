@@ -160,6 +160,21 @@ function refreshSiteReportChecklist(changed){
   const stages=getBibleStages();
   if(stages.some(stage=>changed.has(project.id+'_'+stage)))list.innerHTML=renderSiteReportChecklist(project,stages);
 }
+function projectConstructionDurations(project){
+  let management=null,actual=null;
+  try{
+    const history=project.status==='done'&&projectStageHistory(project);
+    if(history?.segments.some(stage=>stage.status==='prog')&&
+      !(history.segments[0].status==='prog'&&(history.partial||history.baselineSource==='createdAt'))){
+      management=projectStageTotals(history,history.segments.at(-1).start).prog;
+    }
+  }catch{/* Legacy history may not establish the management period. */}
+  try{
+    const elapsed=projectStageDayNumber(project.initialInspectionDate)-projectStageDayNumber(project.constructionStartDate);
+    if(elapsed>=0)actual=elapsed+1;
+  }catch{/* Missing or invalid calendar dates cannot establish actual days. */}
+  return {management,actual};
+}
 function renderSiteReport(projId){
   const p=S.projects.find(x=>x.id===projId);
   if(!p)return`<div class="empty">找不到這個案件</div><button class="btn" onclick="closeSiteReport()">← 返回</button>`;
@@ -167,13 +182,17 @@ function renderSiteReport(projId){
   const schedule=progressAllSchedule(p).sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:0));
   const meetingEntries=getMeetingEntriesForProject(p);
   const closedOn=progressClosureLabel(p);
+  const {management,actual}=projectConstructionDurations(p);
+  const duration=days=>days===null?'尚無法計算':days+' 天';
   return`
   <button class="btn btn-sm" onclick="closeSiteReport()">← 返回案件總覽</button>
   <div class="card" style="margin-top:12px">
     <div class="card-hdr"><span class="card-title">${p.name} — 工地總報告表</span></div>
     <div style="font-size:13px;line-height:2;color:var(--text2)">
       業主姓名：${p.owner||'—'}　類型：${p.type||'—'}　設計師：${p.designer||'—'}<br>
-      預算：${p.budget||'—'}　合約完工日：${p.contractEnd||p.finish||'—'}　初驗日：${p.initialInspectionDate||'—'}<br>
+      預算：${p.budget||'—'}　合約起始日：${escAttr(p.contractStart||'—')}　合約完工日：${escAttr(p.contractEnd||p.finish||'—')}<br>
+      開工日：${escAttr(p.constructionStartDate||'尚未填寫')}　初驗日：${escAttr(p.initialInspectionDate||'尚未填寫')}<br>
+      工程管理天數：${duration(management)}　實際施工天數：${duration(actual)}<br>
       完工類型：${p.completionTypes&&p.completionTypes.length?p.completionTypes.join('、'):'—'}
       ${p.status==='done'?`<br>設定已完工日：${closedOn||'未留結案紀錄'}`:''}
     </div>
@@ -212,18 +231,20 @@ function getMeetingEntriesForProject(project){
   out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   return out;
 }
-window.updateStatus=async function(projId,v,completionTypes,inspDate){
-  const existing=S.projects.find(p=>p.id===projId);
+window.updateStatus=async function(projId,v,completionTypes,inspDate,startDate,observed){
+  const existing=observed??S.projects.find(p=>p.id===projId);
   if(!existing||existing.status===v||projectStageBusy.has(projId))return;
   if(v==='done'&&!isAdmin())return;
   const closingConstruction=existing.status==='prog'&&v==='done';
   if(existing?.status==='done'&&currentRole!=='manager')return alert('已完工案件僅限管理員變更狀態。');
   projectStageBusy.add(projId);
   try{
+  if(v==='done'&&completionTypes?.includes('工程完成'))validateProjectCompletionDates(startDate,inspDate);
   const history=await prepareProjectStageChange(existing,v);
   if(history===false){renderOverview();return;}
   setSyncing();
   const patch={status:v};
+  if(startDate)patch.constructionStartDate=startDate;
   if(v==='done'){
     if(completionTypes)patch.completionTypes=completionTypes;
     if(inspDate)patch.initialInspectionDate=inspDate;
@@ -332,7 +353,7 @@ function b1fProjectCompletionBlockedMessage(checkResult){
 // The status <select> in 案件總覽 routes through here so switching to
 // 已完工 can collect completion type(s) first, instead of committing
 // immediately. Any other status change goes straight through.
-window.handleStatusChange=function(projId,selectEl){
+window.handleStatusChange=async function(projId,selectEl){
   const v=selectEl.value;
   const proj=S.projects.find(p=>p.id===projId);
   if(proj?.status==='done'&&currentRole!=='manager'){
@@ -341,6 +362,7 @@ window.handleStatusChange=function(projId,selectEl){
     return;
   }
   const prevStatus=proj?proj.status:'design';
+  if(!proj||prevStatus===v)return;
   if(statusChangeNeedsConstructionManualCheck(prevStatus,v)){
     const isConstructionClose=prevStatus==='prog'&&v==='done';
     const checkResult=checkConstructionManualCompletion(projId,isConstructionClose?{startStageIndex:16,includeDesignProgress:false}:{});
@@ -367,37 +389,54 @@ window.handleStatusChange=function(projId,selectEl){
       }
     }
   }
+  if(prevStatus==='design'&&v==='prog'){
+    selectEl.value=prevStatus;
+    const startDate=await confirmConstructionStart(proj.constructionStartDate);
+    if(startDate!==undefined)await updateStatus(projId,v,undefined,undefined,startDate,proj);
+    return;
+  }
   if(v!=='done'){updateStatus(projId,v);return;}
-  const inspRow=`<div style="margin:2px 0 4px 26px">
-      <div style="font-size:11px;color:var(--text2);margin-bottom:2px">初驗日</div>
-      <div style="display:flex;align-items:center;gap:3px">
-        <input id="ct-insp-y" type="number" placeholder="年" style="width:70px">年
-        <input id="ct-insp-m" type="number" placeholder="月" min="1" max="12" style="width:50px">月
-        <input id="ct-insp-d" type="number" placeholder="日" min="1" max="31" style="width:50px">日
-      </div>
-    </div>`;
+  selectEl.value=prevStatus;
+  const dateRow=`<div id="ct-dates" hidden><div class="project-date-pair">${ymdInputs('ct-start','開工日')}${ymdInputs('ct-insp','初驗日')}</div></div>`;
   $('mo-content').innerHTML=`
     <div class="mo-title">標記為已完工</div>
     <div class="mo-sub">可複選：這個案子屬於哪一種完工？</div>
     <div style="display:flex;flex-direction:column;gap:8px;margin:10px 0">
       ${OVERVIEW_COMPLETION_TYPES.map((o,i)=>`<label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
         <input type="checkbox" id="ct-${i}" value="${o}"> ${o}
-      </label>${o==='工程完成'?inspRow:''}`).join('')}
+      </label>${o==='工程完成'?dateRow:''}`).join('')}
+      <p id="ct-error" role="alert" style="color:var(--red)" hidden></p>
     </div>
-    <div class="mo-footer"><button class="btn" onclick="cancelStatusChange('${projId}','${prevStatus}')">取消</button><button class="btn btn-p" onclick="confirmStatusDone('${projId}')">確定</button></div>`;
+    <div class="mo-footer"><button class="btn" onclick="cancelStatusChange()">取消</button><button class="btn btn-p" id="ct-confirm">確定</button></div>`;
+  const engineering=$('ct-'+OVERVIEW_COMPLETION_TYPES.indexOf('工程完成'));
+  engineering.onchange=()=>$('ct-dates').toggleAttribute('hidden',!engineering.checked);
+  ymdSetFields('ct-start',proj.constructionStartDate);
+  ymdSetFields('ct-insp',proj.initialInspectionDate);
+  $('ct-confirm').onclick=()=>confirmStatusDone(projId,proj);
   $('modal').style.display='flex';
 }
 window.cancelStatusChange=function(projId,prevStatus){
   closeMo();
   renderOverview();
 }
-window.confirmStatusDone=function(projId){
+function validateProjectCompletionDates(startDate,inspDate,today=projectStageToday()){
+  if(!startDate||!inspDate)throw new Error('工程完成前請填寫開工日及初驗日。');
+  projectStageDayNumber(startDate);
+  projectStageDayNumber(inspDate);
+  if(inspDate<startDate)throw new Error('初驗日不得早於開工日。');
+  if(startDate>today||inspDate>today)throw new Error('正式完工時，開工日及初驗日皆不得晚於今天。');
+}
+window.confirmStatusDone=function(projId,project){
   const selected=OVERVIEW_COMPLETION_TYPES.filter((o,i)=>{const el=$('ct-'+i);return el&&el.checked;});
-  const y=$('ct-insp-y'),m=$('ct-insp-m'),d=$('ct-insp-d');
-  let inspDate='';
-  if(y&&y.value&&m&&m.value&&d&&d.value){
-    inspDate=y.value+'-'+String(m.value).padStart(2,'0')+'-'+String(d.value).padStart(2,'0');
+  let startDate,inspDate;
+  if(selected.includes('工程完成')){
+    try{
+      startDate=projectDateInput('ct-start','開工日');inspDate=projectDateInput('ct-insp','初驗日');
+      validateProjectCompletionDates(startDate,inspDate);
+    }catch(error){
+      const message=$('ct-error');message.textContent=error.message;message.hidden=false;return;
+    }
   }
   closeMo();
-  updateStatus(projId,'done',selected,inspDate);
+  updateStatus(projId,'done',selected,inspDate,startDate,project);
 }

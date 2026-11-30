@@ -186,6 +186,9 @@ async function writeProjectStageChange(project,patch,history,validate){
   const check=fresh=>{
     if(!fresh||fresh.status!==project.status||projectStageFingerprint(fresh.stageHistory)!==expected)throw new Error('此案件狀態或階段紀錄已被更新，請重新整理後再試');
     if(Object.hasOwn(patch,'name')&&fresh.name!==project.name)throw new Error('案件名稱已被更新，請重新整理後再試。');
+    for(const field of ['constructionStartDate','initialInspectionDate']){
+      if(Object.hasOwn(patch,field)&&fresh[field]!==project[field])throw new Error('施工日期已被更新，請重新開啟後再試。');
+    }
   };
   const data={...patch,...(history?{stageHistory:history}:{})};
   const prepare=snapshot=>{
@@ -223,8 +226,45 @@ function ymdValue(prefix){
   if(!y||!m||!d)return'';
   return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 }
+function projectDateParts(prefix){
+  return ['y','m','d'].map(part=>$(prefix+'-'+part).value.trim());
+}
+function projectDateInput(prefix,label){
+  const parts=projectDateParts(prefix);
+  if(parts.every(part=>!part))return '';
+  const day=ymdValue(prefix);
+  try{projectStageDayNumber(day);}catch{throw new Error('請輸入完整且有效的'+label+'。');}
+  return day;
+}
+function confirmConstructionStart(savedDate){
+  return new Promise(resolve=>{
+    const dialog=document.createElement('dialog');
+    dialog.className='mo-box';
+    dialog.style.cssText='position:fixed;inset:0;margin:auto;width:min(480px,calc(100vw - 32px));box-sizing:border-box;border:1px solid var(--border);border-radius:12px;padding:22px;color:var(--text);background:var(--surface,#fff)';
+    dialog.innerHTML=`<div class="mo-title">設定開工日期</div><div style="margin:12px 0">${ymdInputs('cs-transition','開工日')}</div>
+      <p role="alert"></p><div class="mo-footer"><button class="btn" data-start-action="cancel">取消</button>
+      <button class="btn" data-start-action="later">稍後填寫</button><button class="btn btn-p" data-start-action="confirm">確認轉換</button></div>`;
+    const finish=value=>{dialog.remove();resolve(value);};
+    dialog.addEventListener('cancel',event=>{event.preventDefault();finish(undefined);});
+    dialog.addEventListener('click',event=>{
+      const action=event.target.closest('[data-start-action]')?.dataset.startAction;
+      if(action==='cancel')finish(undefined);
+      if(action==='later')finish(null);
+      if(action==='confirm'){
+        try{
+          const date=projectDateInput('cs-transition','開工日');
+          if(!date)throw new Error('請填寫開工日，或選擇稍後填寫。');
+          finish(date);
+        }catch(error){dialog.querySelector('[role=alert]').textContent=error.message;}
+      }
+    });
+    document.body.appendChild(dialog);
+    ymdSetFields('cs-transition',savedDate);
+    dialog.showModal();
+  });
+}
 function ymdSetFields(prefix,val){
-  if(!val)return;
+  if(typeof val!=='string'||!val)return;
   const parts=val.split('-');
   if(parts.length!==3)return;
   if($(`${prefix}-y`))$(`${prefix}-y`).value=parts[0];
@@ -246,12 +286,14 @@ window.showEditProject=function(projId){
   if(S.projects.find(p=>p.id===projId)?.status==='done'&&currentRole!=='manager')return alert('已完工案件僅限管理員編輯。');
   showProjectForm(projId);
 }
-let projectFormDraft=null;
+let projectFormDraft=null,projectFormDateBase=null;
 window.captureProjectFormDraft=function(){
   const ids=['np-referrer','np-name','np-site-tag','np-owner','np-phone','np-type-kind','np-type-building','np-address','np-panorama-url','np-designer','np-budget','np-area','np-price','np-render-url','np-contract-amount','np-process','np-status'];
+  for(const prefix of ['np-start','np-insp'])for(const part of ['y','m','d'])ids.push(prefix+'-'+part);
   const values={};ids.forEach(id=>{const el=$(id);if(el)values[id]=el.value;});
   values.budgetIncludeFurniture=!!$('np-budget-furniture')?.checked;values.budgetIncludeAC=!!$('np-budget-ac')?.checked;
-  values.contractStart=ymdValue('np-cs');values.contractEnd=ymdValue('np-ce');projectFormDraft=values;return values;
+  values.contractStart=ymdValue('np-cs');values.contractEnd=ymdValue('np-ce');
+  values.dateBase=projectFormDateBase;projectFormDraft=values;return values;
 }
 function restoreProjectFormDraft(draft){
   if(!draft)return;Object.entries(draft).forEach(([id,value])=>{const el=$(id);if(el&&id!=='budgetIncludeFurniture'&&id!=='budgetIncludeAC')el.value=value??'';});
@@ -291,6 +333,7 @@ function showProjectForm(projId,draft=null){
       <input id="np-render-url" type="text" inputmode="url" placeholder="3D 渲染圖網址（https://…）" value="${escAttr(p?.renderUrl||'')}">
       <input id="np-contract-amount" type="text" placeholder="工程合約金額" value="${escAttr(p?.contractAmount||'')}">
       <div class="project-date-pair">${ymdInputs('np-cs','合約起始日')}${ymdInputs('np-ce','合約完工日')}</div>
+      ${p?`<div class="project-date-pair">${ymdInputs('np-start','開工日')}${ymdInputs('np-insp','初驗日')}</div>`:''}
       <textarea id="np-process" placeholder="廠商施工流程…" rows="10" oninput="autoGrow(this)" style="font-family:inherit;padding:8px;border:1px solid var(--border);border-radius:var(--r);overflow-y:auto;resize:none;min-height:190px;max-height:340px">${escAttr(p?.process||'')}</textarea>
       ${photoEditor}
       <select id="np-status">
@@ -299,7 +342,12 @@ function showProjectForm(projId,draft=null){
     </div>
     <div class="mo-footer"><button class="btn" onclick="closeMo()">取消</button><button id="np-save-btn" class="btn btn-p" onclick="saveProjectForm(${p?`'${p.id}'`:'null'})" ${p?'':'disabled'}>${p?'儲存':'新增'}</button></div>`;
   $('mo-content').dataset.lockBackdrop='true';$('modal').style.display='flex';
-  if(draft)restoreProjectFormDraft(draft);else{ymdSetFields('np-cs',p?.contractStart);ymdSetFields('np-ce',p?.contractEnd||(!p?.contractStart?p?.finish:''));}if(!p)updateProjectTypeRequired();
+  if(draft)restoreProjectFormDraft(draft);else{ymdSetFields('np-cs',p?.contractStart);ymdSetFields('np-ce',p?.contractEnd||(!p?.contractStart?p?.finish:''));
+    ymdSetFields('np-start',p?.constructionStartDate);ymdSetFields('np-insp',p?.initialInspectionDate);}if(!p)updateProjectTypeRequired();
+  projectFormDateBase=p?(draft?.dateBase??{
+    constructionStartDate:{saved:p.constructionStartDate,input:projectDateParts('np-start').join('|')},
+    initialInspectionDate:{saved:p.initialInspectionDate,input:projectDateParts('np-insp').join('|')},
+  }):null;
   requestAnimationFrame(function(){const ta=$('np-process');if(ta)autoGrow(ta);});
 }
 window.updateProjectTypeRequired=function(){
@@ -341,7 +389,21 @@ window.saveProjectForm=async function(projId){
   projectStageBusy.add(projId);
   try{
   const existing=projId?S.projects.find(p=>p.id===projId):null;
+  if(projId&&!existing)throw new Error('案件已不存在。');
   if(data.status==='done'&&existing?.status!=='done')return alert('請在案件總覽的狀態選單確認結案。');
+  if(existing){
+    for(const [field,prefix,label] of [['constructionStartDate','np-start','開工日'],['initialInspectionDate','np-insp','初驗日']]){
+      const baseline=projectFormDateBase?.[field];
+      if(baseline?.input===projectDateParts(prefix).join('|'))continue;
+      if(baseline&&baseline.saved!==existing[field])throw new Error('施工日期已被更新，請重新開啟後再試。');
+      data[field]=projectDateInput(prefix,label);
+    }
+    if(existing.status==='design'&&data.status==='prog'){
+      const selected=await confirmConstructionStart(data.constructionStartDate??existing.constructionStartDate);
+      if(selected===undefined)return;
+      if(selected!==null)data.constructionStartDate=selected;
+    }
+  }
   const history=existing&&existing.status!==data.status?await prepareProjectStageChange(existing,data.status):null;
   if(history===false)return;
   setSyncing();

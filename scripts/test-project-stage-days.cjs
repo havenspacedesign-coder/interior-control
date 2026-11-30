@@ -141,6 +141,7 @@ async function main(){
   context.projectStageConfirmReturn=async()=> 'keep';
   vm.runInContext(shared.slice(shared.indexOf('window.saveProjectForm='),shared.indexOf('window.deleteProject=')),context);
   context.isAdmin=()=>true;context.canEditProjects=()=>true;context.ymdValue=()=>'';context.serverTimestamp=()=> 'server-time';context.collection=(_db,name)=>name;
+  context.projectFormDateBase=null;context.projectDateParts=()=>['','',''];context.projectDateInput=()=>'';
   const fields={'np-name':'New stage test','np-status':'contact','np-type-kind':'新成屋','np-type-building':'公寓'};
   context.$=id=>({value:fields[id]||'',checked:false});context.sortDesignProjs=()=>[];context.writeProgressOrder=async()=>{};
   let created;context.addDoc=async(collection,data)=>{assert.equal(collection,'projects');created=data;return{id:'new'};};

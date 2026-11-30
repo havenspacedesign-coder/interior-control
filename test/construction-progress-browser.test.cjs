@@ -32,6 +32,7 @@ window.progressTestFixture = {
     const source=S.projects[0];
     S.projects=['月份驗收案件','結案測試乙','結案測試丙','結案測試丁'].map((name,index)=>({
       ...structuredClone(source),id:index?'qa-close-'+index:'qa-site',name,initialInspectionDate:'2026-09-15',
+      ...([0,3].includes(index)?{constructionStartDate:'2026-09-01'}:{}),
       stageHistory:projectStageInitial('prog','2026-09-01')
     }));
     S.projectTradeSelections=Object.fromEntries(S.projects.map(project=>[project.id,{'qa-trade':{none:true}}]));
@@ -410,6 +411,7 @@ async function designOnlyCompletion(browser) {
       await status(name).waitFor({state:'hidden'});
     }
     await status(names[3]).selectOption('prog');
+    await page.getByRole('button',{name:'稍後填寫',exact:true}).click();
     await check(page,()=>window.progressTestFixture.read().projects.find(p=>p.id==='qa-design-3').status==='prog');
     await page.locator('[data-tab="progress"]').click();
     await visible(site(names[3]));
@@ -417,6 +419,9 @@ async function designOnlyCompletion(browser) {
     await page.locator('[data-tab="overview"]').click();
     await status(names[3]).selectOption('done');
     await page.locator('#ct-3').check();
+    await page.locator('#ct-start-y').fill('2026');
+    await page.locator('#ct-start-m').fill('11');
+    await page.locator('#ct-start-d').fill('9');
     await page.locator('#ct-insp-y').fill('2026');
     await page.locator('#ct-insp-m').fill('11');
     await page.locator('#ct-insp-d').fill('10');
@@ -433,6 +438,98 @@ async function designOnlyCompletion(browser) {
     assert.deepEqual(errors,[]);
     console.log('PASS browser: design-only closures never enter the construction roster; same-month entry and construction completion retain the row until next month.');
   } finally { await context.close(); }
+}
+
+async function constructionDates(browser){
+  const {page,context,errors}=await open(browser,'manager');
+  try{
+    const fixed=day=>page.clock.setFixedTime(new Date(day+'T12:00:00+08:00'));
+    await fixed('2026-11-30');
+    await page.evaluate(()=>window.progressTestFixture.seedDesignClosures());
+    await page.locator('[data-tab="overview"]').click();
+    const status=name=>page.locator('#panel-overview tr').filter({hasText:name}).locator('.status-sel');
+    const change=(id,expected)=>page.waitForFunction(({id,expected})=>window.progressTestFixture.read().projects.find(p=>p.id===id).status===expected,{id,expected});
+    const project=async id=>(await read(page)).projects.find(p=>p.id===id);
+    const fill=async(prefix,value)=>{
+      const parts=value.split('-');
+      for(const [i,part] of ['y','m','d'].entries())await page.locator('#'+prefix+'-'+part).fill(parts[i]||'');
+    };
+    const edit=id=>page.evaluate(id=>window.showEditProject(id),id);
+    const save=()=>page.locator('#np-save-btn').click();
+    const modal=page.locator('#mo-content');
+    const choose=name=>page.getByRole('button',{name,exact:true}).click();
+    const a='qa-design-3',b='qa-design-2',select=status('工程完成驗收案');
+    await edit(a);
+    await fill('np-start','2026-12-07');
+    await fill('np-insp','2027-01-21');
+    await save();
+    await page.locator('#modal').waitFor({state:'hidden'});
+    assert.equal((await project(a)).status,'design');
+    await select.selectOption('prog');
+    assert.equal(await page.locator('#cs-transition-d').inputValue(),'7');
+    await page.locator('dialog[open]').getByRole('button',{name:'取消'}).click();
+    assert.equal(await select.inputValue(),'design');
+    await select.selectOption('prog');
+    await choose('確認轉換');
+    await change(a,'prog');
+    assert.equal((await project(a)).constructionStartDate,'2026-12-07');
+    await status('設計完成驗收案').selectOption('prog');
+    await choose('稍後填寫');
+    await change(b,'prog');
+    assert.equal((await project(b)).constructionStartDate,undefined);
+    await edit(b);
+    await fill('np-start','2026-11-30');
+    await save();
+    await page.locator('#modal').waitFor({state:'hidden'});
+    assert.equal((await project(b)).constructionStartDate,'2026-11-30');
+    await page.locator('[data-tab="progress"]').click();
+    const futureStartCell=page.locator('#panel-progress tr').filter({hasText:'工程完成驗收案'}).locator('.ev-cell').nth(29);
+    await futureStartCell.locator('.add-ev-btn').click();
+    await futureStartCell.locator('.stage-search-item').filter({hasText:stage}).click();
+    await visible(futureStartCell.locator('.ev-chip'));
+    await page.locator('[data-tab="overview"]').click();
+
+    await select.selectOption('done');
+    await modal.locator('#ct-3').check();
+    assert.equal(await modal.locator('#ct-insp-y').inputValue(),'2027');
+    const finish=()=>modal.getByRole('button',{name:'確定',exact:true}).click();
+    await finish();
+    await visible(modal.getByText(/皆不得晚於今天/));
+    await fill('ct-start','');await finish();
+    await visible(modal.getByText(/填寫開工日及初驗日/));
+    await fill('ct-start','2026-12-07');await fill('ct-insp','');await finish();
+    await visible(modal.getByText(/填寫開工日及初驗日/));
+    await fill('ct-insp','2026-12-06');await finish();
+    await visible(modal.getByText(/不得早於開工日/));
+    await modal.getByRole('button',{name:'取消',exact:true}).click();
+    assert.equal((await project(a)).status,'prog');
+    await fixed('2027-01-21');
+    assert.equal((await project(a)).status,'prog');
+    await fixed('2027-01-31');
+    await select.selectOption('done');await modal.locator('#ct-3').check();
+    await fill('ct-insp','2027-01-20');await finish();await change(a,'done');
+    const closed=await project(a);
+    assert.equal(closed.initialInspectionDate,'2027-01-20');
+    await edit(a);
+    assert.equal(await page.locator('#np-insp-d').inputValue(),'20');
+    await fill('np-insp','2027-01-21');await save();
+    await page.locator('#modal').waitFor({state:'hidden'});
+    await page.reload();
+    await page.locator('[data-tab="overview"]').click();
+    const saved=await project(a);
+    assert.equal(saved.status,'done');
+    assert.equal(saved.progressClosedAt,closed.progressClosedAt);
+    assert.deepEqual(saved.stageHistory,closed.stageHistory);
+    assert.deepEqual(saved.completionTypes,['工程完成']);
+    assert.equal(saved.initialInspectionDate,'2027-01-21');
+    await fixed('2027-02-14');
+    await page.evaluate(id=>window.showSiteReport(id),a);
+    const overview=page.locator('#panel-overview');
+    await visible(overview.getByText(/工程管理天數：62 天/));
+    await visible(overview.getByText(/實際施工天數：46 天/));
+    assert.deepEqual(errors,[]);
+    console.log('PASS browser: construction dates, cancellation, optional start, advance scheduling, completion validation, reload and frozen report days.');
+  }finally{await context.close();}
 }
 
 async function completedFilters(browser) {
@@ -1070,6 +1167,7 @@ async function crossMonthDrag(browser) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
     for (const [label, test] of [
+      ['construction dates',constructionDates],
       ['completion', completion], ['completed filters',completedFilters], ['new unsigned project',createAndCloseUnsignedProject], ['design-only completion',designOnlyCompletion], ['legacy completion dates', legacyCompletionDates], ['staff desktop', b => employee(b, 'staff', false)],
       ['staff mobile', b => employee(b, 'staff', true)],
       ['supervisor desktop', b => employee(b, 'supervisor', false)],
