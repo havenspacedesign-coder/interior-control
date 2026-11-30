@@ -1,6 +1,14 @@
 export const LEARNING_BATCH_SIZE=5;
 export const LEARNING_ANSWER_LIMIT=4000;
 export const LEARNING_TOPIC_LABELS={design:'設計',materials:'材料',construction:'施工',budget:'預算'};
+export const LEARNING_INTENT_REASONS={
+  designIntent:'補足配置背後的使用需求與設計取捨。',
+  materialTradeoff:'了解選材時的使用、保養或施工考量。',
+  fieldExperience:'留下可供後續案件參考的現場做法與限制。',
+  changeRationale:'補足變更的決策過程及影響。',
+  improvement:'記錄下次遇到相同條件時可改善的做法。',
+  budgetTradeoff:'了解預算限制下如何安排優先順序與取捨。',
+};
 export const learningBatch=rows=>rows.reduce((latest,row)=>Math.max(latest,Number(row.batch)||0),0);
 const idPattern=/^[a-zA-Z0-9_-]{1,120}$/;
 const sourceKinds=['basic','drawing','quote','change','knowledge','answer'];
@@ -12,14 +20,26 @@ export function newLearningQuestions(candidates,previous,allowedSources=sourceKi
   const topics=new Set(previous.map(row=>canonical(row.topicKey||'')));
   const messages=new Set(previous.map(row=>canonical(row.originalQuestion||'')));
   const selected=[];
+  let hasBudget=false;
   for(const candidate of Array.isArray(candidates)?candidates:[]){
     const text=trimmed(candidate?.originalQuestion,350),topicKey=trimmed(candidate?.topicKey,100);
     const topic=canonical(topicKey),message=canonical(text);
     const sources=Array.isArray(candidate?.sources)?[...new Set(candidate.sources.filter(source=>allowedSources.includes(source)))]:[];
     if(!message||!topic||!sources.length||messages.has(message)||topics.has(topic)||
+      (typeof candidate?.proposedQuestion==='string'&&messages.has(canonical(candidate.proposedQuestion)))||
       !Object.hasOwn(LEARNING_TOPIC_LABELS,candidate?.category))continue;
+    const background=trimmed(candidate.background,350);
+    const intent=Object.hasOwn(LEARNING_INTENT_REASONS,candidate.intent)?candidate.intent:null;
+    const budget=Boolean(intent)&&(candidate.category==='budget'||intent==='budgetTradeoff');
+    if(budget&&hasBudget)continue;
+    hasBudget||=budget;
     topics.add(topic);messages.add(message);
-    selected.push({topicKey,originalQuestion:text,category:candidate.category,sources});
+    const page=Number.isSafeInteger(candidate.sourcePage)&&candidate.sourcePage>0?candidate.sourcePage:null;
+    selected.push({topicKey,originalQuestion:text,category:candidate.category,sources,
+      ...(background&&intent?{background,intent,sourcePage:page}:{}),
+      ...(typeof candidate.sourceAnswerRevisionId==='string'&&idPattern.test(candidate.sourceAnswerRevisionId)
+        &&sources.includes('answer')?{sourceAnswerRevisionId:candidate.sourceAnswerRevisionId}:{}),
+    });
     if(selected.length===LEARNING_BATCH_SIZE)break;
   }
   return selected;
@@ -44,7 +64,8 @@ function saveBatch(state,p,project,rows,user,now){
   const documents=state.files.filter(file=>file.caseId===project.id&&sourceKinds.includes(file.kind))
     .map(({id,kind,name})=>({kind,id,name:name||kind}));
   const sourceRunId=idPattern.test(p.sourceRunId??'')?p.sourceRunId:null;
-  const allowed=['basic',...documents.map(file=>file.kind),...(sourceRunId?['knowledge']:[]),...(rows.length?['answer']:[])];
+  const allowed=['basic',...documents.map(file=>file.kind),...(sourceRunId?['knowledge']:[]),
+    ...(rows.some(row=>row.status==='answered'&&row.answerRevisionId)?['answer']:[])];
   const questions=newLearningQuestions(p.questions,rows,allowed);
   const questionIds=p.questionIds??[];
   if(questions.length!==questionIds.length||new Set(questionIds).size!==questionIds.length||
@@ -56,7 +77,7 @@ function saveBatch(state,p,project,rows,user,now){
   }
   questions.forEach(({sources,...row},index)=>state.questions.push({...row,id:questionIds[index],caseId:project.id,batch:batch+1,position:index,
     status:'pending',createdAt:now,createdBy:user.uid,updatedAt:now,updatedBy:user.uid,
-    sourceRevision:p.sourceRevision,sourceRunId:sources.includes('knowledge')?sourceRunId:null,
+    sourceRevision:p.sourceRevision,sourceRunId:sources.some(source=>source==='knowledge'||source==='drawing')?sourceRunId:null,
     sourceFiles:documents.filter(file=>sources.includes(file.kind)),sources}));
 }
 
@@ -76,6 +97,12 @@ export function applyLearningCommand(state,command,project,user,now){
   if(command.type==='learning.batch')return saveBatch(state,p,project,rows,user,now);
   const row=rows.find(item=>item.id===p.questionId);
   if(!row)throw Error('此案件沒有這個學習問題。');
+  if(command.type==='learning.skip'){
+    if(row.status!=='pending')throw Error('只能略過尚未回答的學習問題。');
+    Object.assign(row,{status:'skipped',skippedAt:now,skippedBy:user.uid,updatedAt:now,updatedBy:user.uid});
+    return;
+  }
+  if(row.status==='skipped')throw Error('此問題已略過。');
   if((row.answerRevisionId??null)!==p.expectedRevisionId)throw Error('回答已被修改，請重新載入後再儲存。');
   if(command.type==='learning.share'){
     const suggestion=row.sharingSuggestion;

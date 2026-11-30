@@ -1,14 +1,14 @@
 import {newId} from './model.js';
 import {date,esc} from './ui-utils.js';
-import {LEARNING_ANSWER_LIMIT,LEARNING_TOPIC_LABELS,learningBatch} from './learning-model.js';
+import {LEARNING_ANSWER_LIMIT,LEARNING_INTENT_REASONS,LEARNING_TOPIC_LABELS,learningBatch} from './learning-model.js';
 
 const sourceLabels={basic:'案件基本資料',knowledge:'已驗證案件知識',answer:'管理員回答'};
 const timestamp=value=>value?date(value):'—';
 const localQuestions=[
-  {topicKey:'design-priority',category:'design',sources:['basic'],originalQuestion:'這個示範案件最優先解決的使用需求是什麼？'},
-  {topicKey:'material-conditions',category:'materials',sources:['basic'],originalQuestion:'選擇主要材料時，需要優先考量哪些使用或保養條件？'},
-  {topicKey:'installation-notes',category:'construction',sources:['answer'],originalQuestion:'依已確認的做法，現場安裝前要先核對哪些條件？'},
-  {topicKey:'budget-scope',category:'budget',sources:['answer'],originalQuestion:'預算口徑中有哪些費用需要先與業主確認？'},
+  {topicKey:'design-priority',category:'design',intent:'designIntent',sources:['basic'],originalQuestion:'這個示範案件最優先解決的使用需求是什麼？'},
+  {topicKey:'material-conditions',category:'materials',intent:'materialTradeoff',sources:['basic'],originalQuestion:'選擇主要材料時，需要優先考量哪些使用或保養條件？'},
+  {topicKey:'installation-notes',category:'construction',intent:'fieldExperience',sources:['answer'],originalQuestion:'這個案件現場安裝前，有哪些條件值得先核對？'},
+  {topicKey:'next-case',category:'design',intent:'improvement',sources:['answer'],originalQuestion:'下次遇到相同需求，有哪些做法值得保留或改善？'},
 ];
 
 async function requestLearning(caseId,previousBatch,getIdToken){
@@ -32,20 +32,25 @@ async function requestLearning(caseId,previousBatch,getIdToken){
 
 function renderSource(row){
   const origins=(row.sources??[]).flatMap(key=>sourceLabels[key]?[sourceLabels[key]]:[]);
-  const names=[...origins,...(row.sourceFiles??[]).map(file=>file.name)];
+  const names=[...origins,...(row.sourceFiles??[]).map(file=>file.name+(row.sourcePage?' · 第 '+row.sourcePage+' 頁':''))];
   return names.length?`<small class="aidb-muted">提問來源 ${names.map(esc).join('、')}</small>`:'';
 }
 
 function renderCard(row,revisions,answerDraft,shareDraft){
-  const id=esc(row.id),answered=row.status==='answered';
+  const id=esc(row.id),answered=row.status==='answered',skipped=row.status==='skipped';
   const suggestion=row.sharingSuggestion?.answerRevisionId===row.answerRevisionId?row.sharingSuggestion:null;
   const answerForm=`<form data-learning-form="answer" data-id="${id}">
     <label>管理員回答<textarea name="answer" rows="3" required maxlength="${LEARNING_ANSWER_LIMIT}">${esc(answerDraft?.value??row.mainAnswer??'')}</textarea></label>
-    <button class="btn btn-sm btn-p" type="submit">${answered?'儲存新版回答':'儲存回答'}</button>
+    <div class="aidb-actions">
+      <button class="btn btn-sm btn-p" type="submit">${answered?'儲存新版回答':'儲存回答'}</button>
+      ${answered?'':`<button class="btn btn-sm" type="button" data-learning-action="skip" data-id="${id}">略過／無效問題</button>`}
+    </div>
   </form>`;
   return `<article class="aidb-analysis-block aidb-learning-card">
-    <small class="aidb-muted">第 ${esc(row.batch)} 批 · ${esc(LEARNING_TOPIC_LABELS[row.category]??'案件')} · ${answered?'已回答':'待回答'}</small>
+    <small class="aidb-muted">第 ${esc(row.batch)} 批 · ${esc(LEARNING_TOPIC_LABELS[row.category]??'案件')} · ${answered?'已回答':skipped?'已略過':'待回答'}</small>
     <h3>${esc(row.originalQuestion)}</h3>
+    ${row.background?`<small>案件背景 ${esc(row.background)}</small>`:''}
+    ${LEARNING_INTENT_REASONS[row.intent]?`<small class="aidb-muted">提問理由 ${esc(LEARNING_INTENT_REASONS[row.intent])}</small>`:''}
     ${renderSource(row)}
     <small class="aidb-muted">建立 ${esc(timestamp(row.createdAt))}${answered?'｜最後修改 '+esc(timestamp(row.updatedAt)):''}</small>
     ${answered?`<p class="aidb-learning-answer">${esc(row.mainAnswer)}</p>
@@ -56,7 +61,7 @@ function renderCard(row,revisions,answerDraft,shareDraft){
       ${suggestion&&row.scope!=='company'?`<details ${shareDraft?'open':''}><summary>AI 建議公司共用</summary><form data-learning-form="share" data-id="${id}">
         <label>適用及排除條件<textarea name="conditions" rows="3" required maxlength="400">${esc(shareDraft?.value??suggestion.conditions)}</textarea></label>
         <button class="btn btn-sm" type="submit">確認為公司共用</button></form></details>`:''}`
-    :answerForm}
+    :skipped?`<small class="aidb-muted">略過 ${esc(timestamp(row.skippedAt))}</small>`:answerForm}
   </article>`;
 }
 
@@ -71,6 +76,7 @@ export function createLearningController(root,{getCaseId,getState,getMode,canMan
     if(!history||!queue||!state||!caseId||!canManage())return;
     const rows=rowsFor(state,caseId),answered=rows.filter(row=>row.status==='answered');
     const pending=rows.filter(row=>row.status==='pending').sort((a,b)=>a.position-b.position);
+    const skipped=rows.filter(row=>row.status==='skipped').sort((a,b)=>String(b.skippedAt).localeCompare(String(a.skippedAt)));
     const records=[...answered].sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));
     const message=messages.get(caseId);
     const buttonLabel=rows.length?'繼續 AI 學習':'開始 AI 學習';
@@ -80,7 +86,9 @@ export function createLearningController(root,{getCaseId,getState,getMode,canMan
       ${message?`<p ${message.error?'role="alert"':'role="status"'} class="aidb-learning-status">${esc(message.text)}</p>`:''}
       ${records.length?records.map(row=>renderCard(row,state.answerRevisions.filter(revision=>revision.questionId===row.id)
         .sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))),
-      drafts.get(draftKey('answer',row.id)),drafts.get(draftKey('share',row.id)))).join(''):'<p class="aidb-muted">尚無學習紀錄。</p>'}`;
+      drafts.get(draftKey('answer',row.id)),drafts.get(draftKey('share',row.id)))).join(''):'<p class="aidb-muted">尚無學習紀錄。</p>'}
+      ${skipped.length?`<details><summary>已略過／無效問題（${skipped.length}）</summary>
+        <div class="aidb-learning-list">${skipped.map(row=>renderCard(row,[])).join('')}</div></details>`:''}`;
     queue.innerHTML=pending.length?pending.map(row=>renderCard(row,[],drafts.get(draftKey('answer',row.id)))).join('')
       :'<p class="aidb-muted">目前沒有待回答問題。</p>';
     if(busy)root.querySelectorAll('[data-learning-form] textarea,[data-learning-form] button').forEach(node=>{node.disabled=true;});
@@ -102,15 +110,29 @@ export function createLearningController(root,{getCaseId,getState,getMode,canMan
     return commit(command);
   }
   root.addEventListener('click',event=>{
-    if(!event.target.closest('[data-learning-action="generate"]'))return;
+    const button=event.target.closest('[data-learning-action]');
+    if(button?.dataset.learningAction==='skip'){
+      const id=button.dataset.id,key=draftKey('answer',id);
+      if(drafts.get(key)?.value.trim()&&!confirm('此題有尚未儲存的回答，確定略過嗎？'))return;
+      void perform(async project=>{
+        await save({type:'learning.skip',payload:{id:project.id,questionId:id}});
+        drafts.delete(key);
+        return '問題已略過。';
+      });
+      return;
+    }
+    if(button?.dataset.learningAction!=='generate')return;
     void perform(async(project,rows)=>{
       if(hasUnsavedCase())throw Error('請先儲存案件基本資料，再開始 AI 學習。');
       if(rows.some(row=>row.status==='pending'))return '請先回答目前的問題。';
       const previousBatch=learningBatch(rows);
       let batch;
       if(getMode()==='local'){
-        const questions=localQuestions.slice(previousBatch*2,previousBatch*2+2);
         const answer=rows.find(row=>row.status==='answered'&&row.scope!=='company');
+        const questions=localQuestions.slice(previousBatch*2,previousBatch*2+2).map(row=>({...row,
+          sources:[answer&&row.sources.includes('answer')?'answer':'basic'],
+          background:answer&&row.sources.includes('answer')?answer.mainAnswer.slice(0,100):'本機示範案件 '+project.name,
+        }));
         batch={previousBatch,sourceRevision:project.contentRevision,sourceRunId:null,questions,
           suggestions:answer&&previousBatch===1?[{questionId:answer.id,answerRevisionId:answer.answerRevisionId,
             conditions:'本機測試：需具備與示範案件相同的使用需求。'}]:[]};

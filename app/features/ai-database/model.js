@@ -75,6 +75,7 @@ export function applyCommand(previous,command,user,now=new Date().toISOString())
     case 'file.delete':{project();const f=state.files.find(x=>x.id===p.fileId&&x.caseId===id);if(!f)throw Error('檔案已不存在。');state.cleanupPaths.push(...filePaths(f));state.files=state.files.filter(x=>x.id!==f.id);touch(project());break;}
     case 'learning.batch':
     case 'learning.answer':
+    case 'learning.skip':
     case 'learning.share':applyLearningCommand(state,command,project(),user,now);break;
     case 'cleanup.done':state.cleanupPaths=state.cleanupPaths.filter(path=>!p.paths.includes(path));break;
     default:throw Error('不支援的操作。');

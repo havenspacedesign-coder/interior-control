@@ -61,11 +61,14 @@ test('local browser saves questions, incremental answers, edits and suggestion c
       await history.getByText('新版：保留通行寬度，再安排收納。',{exact:true}).first().waitFor();
       await history.getByText('回答版本紀錄（2）').click();
       assert.equal(await history.getByText('初版：改善進門的收納。',{exact:true}).isVisible(),true);
-      await queue.locator('textarea').fill('優先考量耐用性。');
-      await queue.getByRole('button',{name:'儲存回答',exact:true}).click();
+      assert.match(await queue.innerText(),/案件背景 .*提問理由/su);
+      await queue.getByRole('button',{name:'略過／無效問題',exact:true}).click();
       await queue.getByText('目前沒有待回答問題。').waitFor();
+      assert.equal(await generate.isEnabled(),true);
+      await history.getByText('已略過／無效問題（1）',{exact:true}).click();
+      await history.getByText('選擇主要材料時，需要優先考量哪些使用或保養條件？').waitFor();
       await generate.click();
-      await queue.getByText('依已確認的做法，現場安裝前要先核對哪些條件？').waitFor();
+      await queue.getByText('這個案件現場安裝前，有哪些條件值得先核對？').waitFor();
       assert.equal(await queue.locator('form').count(),2);
       assert.equal(await queue.getByText('這個示範案件最優先解決的使用需求是什麼？').count(),0);
       await history.getByText('AI 建議公司共用',{exact:true}).click();
@@ -74,6 +77,7 @@ test('local browser saves questions, incremental answers, edits and suggestion c
       await history.getByText(/已確認為公司共用｜適用條件/).waitFor();
       await page.reload();await select();
       await history.getByText(/限玄關寬度與使用需求相同的案件/).waitFor();
+      await history.getByText('已略過／無效問題（1）',{exact:true}).waitFor();
       assert.equal(await queue.locator('form').count(),2);
       assert.deepEqual(cloudCalls,[]);
       assert.deepEqual(errors,[]);

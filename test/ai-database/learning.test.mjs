@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {test} from 'node:test';
+import {PDFDocument} from 'pdf-lib';
 import handler from '../../api/ai-case-analyze.js';
 import {applyCommand,initialState} from '../../app/features/ai-database/model.js';
 
@@ -8,7 +9,6 @@ const manager={uid:'test-manager',role:'manager',status:'active'};
 const first='2026-11-30T01:00:00Z',second='2026-11-30T02:00:00Z';
 const makeQuestion=(topicKey,originalQuestion,sources=['basic'])=>({topicKey,originalQuestion,sources,category:'design'});
 const material=makeQuestion('material-choice','選材時要先考量哪些使用條件？',['quote']);
-const design=makeQuestion('layout-choice','為什麼選擇這個平面配置？',['drawing','knowledge']);
 const command=(type,payload)=>({type,payload:{id:'case-a',...payload}});
 const apply=(state,type,payload,at=first)=>applyCommand(state,command(type,payload),manager,at);
 const create=(state=initialState(),id='case-a')=>applyCommand(state,{type:'case.create',payload:{id,categoryId:'cases',fields:{name:'虛構案例'}}},manager,first);
@@ -63,18 +63,48 @@ test('stale batches and repeats are rejected, and sharing requires confirmation 
   assert.throws(()=>applyCommand(state,command('learning.answer',{}),{...manager,role:'staff'}),{code:'aidb/permission-denied'});
 });
 
+test('skipping an old question retains its record, creates no answer, and permits the next batch',()=>{
+  let state=create();
+  const question=makeQuestion('wall-finish','牆面如何整理？');
+  state=apply(state,'learning.batch',{sourceRevision:1,previousBatch:0,questions:[question],questionIds:['q1']});
+  state=apply(state,'learning.skip',{questionId:'q1'},second);
+  assert.equal(state.questions[0].status,'skipped');
+  assert.equal(state.questions[0].skippedBy,manager.uid);
+  assert.equal(state.questions[0].skippedAt,second);
+  assert.equal(state.questions[0].originalQuestion,question.originalQuestion);
+  assert.deepEqual(state.knowledge,[]);
+  assert.deepEqual(state.answerRevisions,[]);
+  assert.throws(()=>saveAnswer(state,'q1','v1','不可回答已略過的問題'),/已略過/);
+  assert.throws(()=>apply(state,'learning.batch',{sourceRevision:1,previousBatch:1,
+    questions:[{...question,originalQuestion:'牆面怎麼做？'}],questionIds:['retry']}),/重新產生/);
+  state=apply(state,'learning.batch',{sourceRevision:1,previousBatch:1,
+    questions:[makeQuestion('cabinet','櫃體設計有哪些考量？')],questionIds:['q2']});
+  assert.deepEqual(state.questions.map(row=>[row.status,row.batch]),[['skipped',1],['pending',2]]);
+});
+
 const encode=value=>Array.isArray(value)?{arrayValue:{values:value.map(encode)}}:value===null?{nullValue:null}:
   typeof value==='object'?{mapValue:{fields:fields(value)}}:typeof value==='boolean'?{booleanValue:value}:
     Number.isSafeInteger(value)?{integerValue:String(value)}:{stringValue:value};
 const fields=value=>Object.fromEntries(Object.entries(value).map(([key,v])=>[key,encode(v)]));
 const doc=(id,value)=>({name:'documents/'+id,fields:fields(value),updateTime:first});
 const json=value=>new Response(JSON.stringify(value));
-const pdf=Buffer.from('%PDF-1.4\nSynthetic fixture');
+const drawingText='Entrance storage cabinet';
+const changeText='Shower accessory replacement';
+const budgetText='Custom kitchen cabinetry';
+const document=await PDFDocument.create();
+document.addPage().drawText([drawingText,changeText,budgetText].join('\n'),{x:40,y:740,lineHeight:32});
+document.addPage().drawText(drawingText,{x:40,y:740});
+const pdf=Buffer.from(await document.save());
 const hash=createHash('sha256').update(pdf).digest('hex');
 const verified=(text,sourceId,status='verified')=>({text,verificationStatus:status,referenceEligible:true,
   citations:[{source:'drawing',sourceId,page:1}]});
 
-async function request({role='manager',status='active',previousBatch=0,pending=false,token='synthetic-token',output,hasPdfs=true}={}){
+const grounded=(topicKey,originalQuestion,source,page,excerpt,options={})=>({topicKey,originalQuestion,category:'design',
+  intent:'designIntent',answerAvailability:'missing',basis:{source,page,excerpt},...options});
+const drawingQuestion=grounded('layout-choice','為什麼選擇這個平面配置？','drawing',1,drawingText);
+
+async function request({role='manager',status='active',previousBatch=0,pending=false,token='synthetic-token',output,
+  hasPdfs=true,hasRecognizedDrawing=true,savedHash=hash,skipped=false}={}){
   const originalFetch=globalThis.fetch,originalKey=process.env.OPENAI_API_KEY;
   process.env.OPENAI_API_KEY='test-only';
   const captured=[];
@@ -84,16 +114,24 @@ async function request({role='manager',status='active',previousBatch=0,pending=f
     if(!hasPdfs&&url.endsWith('/aiKnowledge/latest'))return new Response(null,{status:404});
     if(url.endsWith('/aiKnowledge/latest'))return json(doc('latest',{
       evidencePolicyVersion:1,publicationPolicyVersion:1,latestRunId:'run-a',caseUpdatedAt:first,
-      sources:[{fileId:'drawing-a',kind:'drawing',sha256:hash},{fileId:'old-drawing',kind:'drawing',sha256:hash}],
+      sources:[{fileId:'drawing-a',kind:'drawing',sha256:savedHash},{fileId:'old-drawing',kind:'drawing',sha256:hash}],
+      drawing:{sourceId:'drawing-a'},
       overview:[verified('可引用的已驗證資料','drawing-a'),verified('未確認資料','drawing-a','needs_review'),
         verified('舊檔案資料','old-drawing')],
     }));
     if(url.endsWith('/aiDbCases/case-a'))return json(doc('case-a',{name:'虛構案例',contentRevision:9,area:20,scopes:['玄關']}));
     if(url.endsWith(':runQuery')){
       const query=JSON.parse(options.body).structuredQuery;
+      if(query.from[0].collectionId==='drawingPages'){
+        assert.match(url,/aiDbCases\/case-a\/aiKnowledgeRuns\/run-a:runQuery$/u);
+        return json([{document:doc('1',{
+          page:1,status:hasRecognizedDrawing?'recognized':'incomplete',sourceFileId:'drawing-a',
+          drawingType:'平面圖',plans:[drawingText],elevations:['立面標註'],dimensions:['W 900 mm'],materials:['木紋櫃片'],
+        })},{document:doc('2',{page:2,status:'unreadable',sourceFileId:'drawing-a'})}]);
+      }
       assert.equal(query.where.fieldFilter.value.stringValue,'case-a');
       if(query.from[0].collectionId==='aiDbQuestions')return json(previousBatch||pending?[{document:doc('answered',{
-        batch:1,topicKey:material.topicKey,originalQuestion:material.originalQuestion,status:pending?'pending':'answered',
+        batch:1,topicKey:material.topicKey,originalQuestion:material.originalQuestion,status:pending?'pending':skipped?'skipped':'answered',
         answerRevisionId:'answer-current',mainAnswer:'虛構確認回答',updatedAt:first,
       })}]:[]);
       assert.equal(query.from[0].collectionId,'aiDbFiles');
@@ -103,7 +141,7 @@ async function request({role='manager',status='active',previousBatch=0,pending=f
     if(url.startsWith('https://firebasestorage.googleapis.com/'))return new Response(pdf);
     assert.equal(url,'https://api.openai.com/v1/responses');
     captured.push(JSON.parse(options.body));
-    return json({status:'completed',output_text:JSON.stringify(output??{questions:[design],suggestions:[]})});
+    return json({status:'completed',output_text:JSON.stringify(output??{questions:[drawingQuestion],suggestions:[]})});
   };
   try{
     const response={setHeader(){},status(code){this.code=code;return this;},json(body){this.body=body;return this;}};
@@ -125,34 +163,83 @@ test('explicit learning request uses the case PDFs and only current verified con
   assert.equal(ask.store,false);
   assert.equal(ask.text.format.name,'case_learning');
   assert.equal(ask.input[0].content.filter(row=>row.type==='input_file').length,3);
-  const {basic,verifiedKnowledge}=JSON.parse(ask.input[0].content[0].text);
+  assert.equal(ask.input[0].content.find(row=>row.type==='input_file').detail,'high');
+  const {basic,verifiedKnowledge,drawingRecognition}=JSON.parse(ask.input[0].content[0].text);
   assert.equal(basic.name,'虛構案例');
   assert.deepEqual(verifiedKnowledge.overview.map(row=>row.text),['可引用的已驗證資料']);
-  assert.deepEqual(response.body.learning,{previousBatch:0,sourceRevision:9,sourceRunId:'run-a',questions:[design],suggestions:[]});
+  assert.equal(drawingRecognition.pages.length,1);
+  assert.deepEqual(drawingRecognition.pages[0].elevations,['立面標註']);
+  assert.deepEqual(drawingRecognition.pages[0].dimensions,['W 900 mm']);
+  assert.deepEqual(drawingRecognition.pages[0].materials,['木紋櫃片']);
+  assert.equal(response.body.learning.sourceRunId,'run-a');
+  assert.deepEqual(response.body.learning.questions,[{
+    topicKey:'layout-choice',originalQuestion:'關於「Entrance storage cabinet」，當時是依據哪些使用需求或配置考量做決定的？',
+    category:'design',sources:['drawing'],background:drawingText,intent:'designIntent',sourcePage:1,
+  }]);
 });
 
 test('a case without PDF analysis can still produce questions from basic data',async()=>{
-  const question=makeQuestion('basic-needs','這個案例有什麼收納需求？');
-  const {response,captured}=await request({hasPdfs:false,output:{questions:[question,design],suggestions:[]}});
+  const question=grounded('basic-needs','這個案例有什麼收納需求？','basic',null,'玄關');
+  const {response,captured}=await request({hasPdfs:false,output:{questions:[question,drawingQuestion],suggestions:[]}});
   assert.equal(response.code,200);
   assert.equal(captured[0].input[0].content.length,1);
-  assert.deepEqual(response.body.learning.questions,[question]);
+  assert.deepEqual(response.body.learning.questions.map(row=>row.background),['玄關']);
   assert.equal(response.body.learning.sourceRunId,null);
 });
 
 test('next batch removes repeat topics and only accepts suggestions for the exact active answer',async()=>{
   const {response,captured}=await request({previousBatch:1,output:{
-    questions:[{...material,originalQuestion:'這裡如何評估材料的使用條件？'},
-      makeQuestion('different','選材時要先考量哪些使用條件'),design],
+    questions:[grounded(material.topicKey,'這裡如何評估材料的使用條件？','quote',1,budgetText),
+      grounded('different','選材時要先考量哪些使用條件','quote',1,budgetText),drawingQuestion],
     suggestions:[{questionId:'answered',answerRevisionId:'answer-current',conditions:'須確認相同施工條件'},
       {questionId:'answered',answerRevisionId:'stale',conditions:'無效'}],
   }});
   assert.equal(response.code,200);
   assert.equal(JSON.parse(captured[0].input[0].content[0].text).answers[0].answer,'虛構確認回答');
-  assert.deepEqual(response.body.learning.questions,[design]);
+  assert.deepEqual(response.body.learning.questions.map(row=>row.topicKey),[drawingQuestion.topicKey]);
   assert.deepEqual(response.body.learning.suggestions,[{questionId:'answered',answerRevisionId:'answer-current',conditions:'須確認相同施工條件'}]);
 });
 
+test('learning rejects financial lookups, documented answers, and false or unreadable page anchors',async()=>{
+  const budget={category:'budget',intent:'budgetTradeoff'};
+  const {response}=await request({output:{suggestions:[],questions:[
+    grounded('raw-price','這筆單價是多少，如何計算？','quote',1,budgetText,budget),
+    grounded('raw-payment','請款尾款要在哪一期付款？','change',1,changeText,budget),
+    grounded('documented','當時為何調整螺絲？','change',1,changeText,{answerAvailability:'documented'}),
+    grounded('unreadable','當時有哪些配置考量？','drawing',2,drawingText),
+    grounded('hallucinated','當時為什麼設置電梯？','drawing',1,'Elevator lobby'),
+    grounded('change-experience','當時做決定的考量？','change',1,changeText,{intent:'changeRationale'}),
+    grounded('budget-order','預算限制時如何安排優先順序？','quote',1,budgetText,budget),
+    grounded('another-budget','追加減時如何取捨？','change',1,changeText,budget),
+  ]}});
+  assert.equal(response.code,200);
+  assert.deepEqual(response.body.learning.questions.map(row=>row.topicKey),['change-experience','budget-order']);
+  const [change]=response.body.learning.questions;
+  assert.equal(change.sourcePage,1);
+  assert.equal(change.background,changeText);
+  assert.match(change.originalQuestion,/如果這項做法曾調整/);
+});
+
+test('no reliable saved drawing means no drawing question even when the full PDF is attached',async()=>{
+  for(const options of [{hasRecognizedDrawing:false},{savedHash:'older-revision'}]){
+    const {response,captured}=await request(options);
+    assert.equal(response.code,200);
+    assert.deepEqual(response.body.learning.questions,[]);
+    const {availableSources,drawingRecognition}=JSON.parse(captured[0].input[0].content[0].text);
+    assert.ok(!availableSources.includes('drawing'));
+    assert.equal(drawingRecognition.status,'no_reliable_saved_page');
+    assert.equal(captured[0].input[0].content.filter(row=>row.type==='input_file').length,3);
+  }
+});
+
+test('a skipped topic stays in the next prompt without becoming an answer',async()=>{
+  const {response,captured}=await request({previousBatch:1,skipped:true,output:{suggestions:[],
+    questions:[grounded(material.topicKey,'有哪些材料取捨考量？','quote',1,budgetText),drawingQuestion]}});
+  const context=JSON.parse(captured[0].input[0].content[0].text);
+  assert.equal(context.previousQuestions[0].status,'skipped');
+  assert.deepEqual(context.answers,[]);
+  assert.deepEqual(response.body.learning.questions.map(row=>row.topicKey),[drawingQuestion.topicKey]);
+});
 test('staff, resigned, anonymous and a pending batch cannot trigger an AI request',async()=>{
   for(const [options,code] of [[{role:'staff'},403],[{status:'resigned'},403],[{token:null},401],[{pending:true},409]]){
     const {response,captured}=await request(options);
