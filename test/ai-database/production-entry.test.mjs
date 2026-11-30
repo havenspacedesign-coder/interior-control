@@ -78,6 +78,9 @@ try{
   // Restore Node's timer while fetching the generated Blob URL.
   globalThis.setTimeout=originalSetTimeout;
   assert.equal(await (await fetch(preview.url)).text(),'%PDF-1.4');
+  globalThis.setTimeout=callback=>scheduled.push(callback);
+  await openFile({getBlob:async()=>new Blob(['%PDF-1.4'],{type:'application/pdf'})},file,false,()=>true,2);
+  assert.match(preview.url,/^blob:.*#page=2$/u);
   await openFile({getBlob:async()=>new Blob(['private'])},file,false,()=>false);
   assert.equal(preview.closed,true);
   assert.equal(preview.url,undefined);

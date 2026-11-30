@@ -326,8 +326,14 @@ export function mountAiDatabase(root,session){
     });}
     if(key==='cleanup')return action(()=>cleanupFiles(context));
     if(key==='category.restoreCases')return action(async()=>{const categoryId=newId();await context.commit({type:key,payload:{id:categoryId}});selectedCategory=categoryId;selectedCase='';});
-    const file=context.state.files.find(f=>f.id===id);if(!file)return;
-    if(key==='file.open'){openFile(context.store,file,false,()=>!disposed&&session.canManage()).catch(error);return;}
+    const file=context.state.files.find(f=>f.id===id);
+    if(key==='file.open'){
+      if(!file){error(Error('原始檔案已替換或移除，無法開啟本版來源。'));return;}
+      const page=button.dataset.page===undefined?null:Number(button.dataset.page);
+      if(page!==null&&(file.caseId!==selectedCase||!['quote','change'].includes(file.kind)))return;
+      openFile(context.store,file,false,()=>!disposed&&session.canManage(),page).catch(error);return;
+    }
+    if(!file)return;
     if(!leaveDraft())return;
     if(key==='file.delete'&&confirm(`確定刪除原始檔案「${file.name}」？此操作會移除儲存的檔案。`))return action(async()=>{await context.commit({type:key,payload:{id:file.caseId,fileId:id}});await cleanupFiles(context);});
   });

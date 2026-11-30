@@ -6,6 +6,8 @@ const basicFields={
 };
 const labeled={
   amount:['金額','金額|小計|amount|subtotal','money'],
+  unitPrice:['單價','單價|unit price','money'],
+  unit:['單位','單位|unit','unit'],
   width:['寬度','淨寬|寬度|clear width|width','length'],
   height:['高度','淨高|高度|clear height|height','length'],
   length:['長度','長度|length','length'],
@@ -22,7 +24,7 @@ const totalLabels={
   changeNet:['追加減淨額','追加減淨額|變更淨額|net change|net adjustment','change'],
 };
 const headings={overview:['caseName','houseType','area','year','scope'],costs:['settlement','quotedTotal','changeNet','amount'],
-  work:['work','amount','quantity'],materials:['brand','model','productName','series','colorCode'],drawings:['width','height','length','depth','quantity','work']};
+  work:['work','amount','quantity','unitPrice','unit'],materials:['brand','model','productName','series','colorCode'],drawings:['width','height','length','depth','quantity','work']};
 const string={type:'string'};
 const nullableString={type:['string','null']};
 const properties={
@@ -127,7 +129,7 @@ function pdfClaim(claim,line,excerpt){
     if(!actual)return formatError;
     return actual===normalizeFact(value)?{text,value,unit:null}:valueError;
   }
-  if(!unit)return formatError;
+  if(type==='unit'||!unit)return formatError;
   const actual=line.match(new RegExp('^'+prefix+'\\s*'+numeric+'\\s*'+(type==='length'?lengthUnit:quantityUnit)+'$','iu'));
   const axis={width:'w',height:'h',length:'l',depth:'d'}[kind];
   const measurement=actual?.slice(1)??(axis?combinedDimensions(annotation(subject,excerpt))?.get(axis):null);
@@ -139,9 +141,17 @@ function pdfClaim(claim,line,excerpt){
 
 function tableClaim(claim,row){
   const {kind,value,unit}=claim;
+  if(row.invoice)return formatError;
+  if(row.cancelled||row.visualReview)return {reason:'PDF_VISUAL_REVIEW'};
+  if(kind==='work'||kind==='productName'||kind==='unit'){
+    const expected=kind==='unit'?row.unit:row.item;
+    if(unit!==null)return formatError;
+    return normalizeFact(expected)===normalizeFact(value)
+      ?{text:kind==='unit'?row.item+' 單位 '+row.unit:row.item,value:expected,unit:null}:valueError;
+  }
   if(uncertain.test(row.quote)||!unit)return formatError;
-  if(kind==='amount'&&(row.currency!=='TWD'||!/^(?:twd|nt\$|新臺幣|新台幣|元)$/iu.test(unit)))return formatError;
-  const sourceUnit=kind==='amount'?row.currency:row.unit;
+  if(kind!=='quantity'&&(row.currency!=='TWD'||!/^(?:twd|nt\$|新臺幣|新台幣|元)$/iu.test(unit)))return formatError;
+  const sourceUnit=kind==='quantity'?row.unit:row.currency;
   if(!sameEvidenceNumber(value,row[kind])||kind==='quantity'&&canonicalUnit(unit)!==canonicalUnit(sourceUnit))return numberError;
   return {text:row.item+' '+labeled[kind][0]+' '+value+' '+sourceUnit,value:number(value),unit:sourceUnit};
 }
@@ -167,9 +177,11 @@ export function verifySummaryClaim(section,claim,citations,documents,basic,fail=
   for(const ref of citations){
     if(ref.source==='basic')continue;
     if(totalLabels[kind]&&ref.source!==totalLabels[kind][2]){fail(ref,'SOURCE_NOT_ALLOWED');continue;}
-    const table=['amount','quantity'].includes(kind)&&safeText(claim.subject)
-      ?evidenceTableRows(ref,documents).filter(row=>normalizeFact(row.item)===normalizeFact(claim.subject)):[];
-    const record=table.find(row=>matchesTableQuote(row,literal));
+    const tableSubject=kind==='work'||kind==='productName'?claim.subject??value:claim.subject;
+    const table=['amount','quantity','unitPrice','unit','work','productName'].includes(kind)&&safeText(tableSubject)
+      ?evidenceTableRows(ref,documents).filter(row=>normalizeFact(row.item)===normalizeFact(tableSubject)):[];
+    const matching=table.filter(row=>matchesTableQuote(row,literal));
+    const record=matching.length===1?matching[0]:null;
     const excerpt=record?.quote??(!table.length?factBlocks(ref,documents,block=>block===literal,3,true):null);
     if(!excerpt){fail(ref,'EVIDENCE_QUOTE_MISMATCH');continue;}
     const supported=record?tableClaim({...claim,value},record):pdfClaim({...claim,value},literal,excerpt);

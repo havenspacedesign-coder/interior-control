@@ -2,6 +2,7 @@ import {createRequire} from 'node:module';
 import {dirname,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {readEvidenceTableRows} from './ai-case-evidence-table.js';
+import {readFinancialAmounts} from './ai-case-financial-summary.js';
 
 const require=createRequire(import.meta.url);
 const string={type:'string'};
@@ -76,7 +77,7 @@ export const evidenceInstructions=[
   'issues 只回傳可定位到本案原始 PDF 的候選項目。不要提供一般施工建議、假設風險或沒有具體項目的提醒。沒有候選項目就填空陣列。',
   'type 為 conflict（兩份文件有具體不同值）、missing（某頁明載項目缺漏）、review（有原文但需核對比較口徑）、unreadable（指定文件頁的內容無法可靠辨識）。item、metric 填原文可找到的具體工項與欄位。conflict 提供不同 PDF 各一則 evidence，scope 填雙方原文共同明示的版次或比較口徑，沒有則填空。不要把報價、追加減、原施工圖不同階段自動認定為矛盾。',
   'evidence.quote 是 PDF 相應頁面逐字連續摘錄，須包含工項、實際欄位與原值，不可改寫或補字。value 與 unit 用原文，無數值填 null。頁碼為從 1 開始的 PDF 頁序。unreadable 的 quote 可留空，但仍需指定實際檔案與頁碼。',
-  'changes 每筆以 item、direction、evidence 回傳。只取追加減工程 PDF 可核對的原始摘錄，direction 取 addition、deduction 或 neutral。不將報價或施工圖反推為追加減；沒有證據就填空陣列。',
+  'changes 只取追加減工程 PDF 可核對的原始摘錄。direction 取 addition、deduction、neutral 或 cancelled（明確取消）。需要依字色、刪除線或其他視覺標記才能判讀的新舊或取消項目，visualDependent 填 true，交由原頁核對。不要把請款、尾款或總計當成追加減明細；沒有證據就填空陣列。',
 ].join('\n');
 
 export function evidenceSchema(sources){
@@ -86,7 +87,8 @@ export function evidenceSchema(sources){
     quote:string,value:nullableString,unit:nullableString,
   });
   return {
-    changes:shape({item:string,originalItem:nullableString,direction:{type:'string',enum:['addition','deduction','neutral']},evidence:proof}),
+    changes:shape({item:string,originalItem:nullableString,direction:{type:'string',enum:['addition','deduction','neutral','cancelled']},
+      visualDependent:{type:'boolean'},evidence:proof}),
     issues:shape({type:{type:'string',enum:['conflict','missing','review','unreadable']},item:string,metric:string,
       scope:string,evidence:{type:'array',items:proof}}),
   };
@@ -124,6 +126,7 @@ export async function inspectPdfEvidence(pdfBytes,output,sources,loadParser=load
     const diagnostics=result.diagnostics.filter(row=>row.source===source.kind);
     return {source:source.kind,sourceId:source.fileId,open:doc?'opened':'failed',pageCount:doc?.pageCount??null,
       requestedPages:[...(requested.get(source.kind)??[])].sort((a,b)=>a-b),
+      processedPages:doc?[...doc.texts.keys()].sort((a,b)=>a-b):[],
       extractedPages:doc?[...doc.texts].filter(([,value])=>Boolean(value)).map(([page])=>page).sort((a,b)=>a-b):[],
       diagnostics};
   };
@@ -149,9 +152,14 @@ export async function inspectPdfEvidence(pdfBytes,output,sources,loadParser=load
       });
       deadline.addEventListener('abort',abort,{once:true});
       const document=await loading.promise;
-      const texts=new Map(),layoutRows=new Map(),tableRows=new Map();
-      result.set(source.kind,{...source,pageCount:document.numPages,texts,layoutRows,tableRows});
-      for(const number of requested.get(source.kind)??[]){
+      const texts=new Map(),layoutRows=new Map(),tableRows=new Map(),financialAmounts=[],invoicePages=new Set();
+      const financial=['quote','change'].includes(source.kind);
+      const metadata={currency:null,adjustment:false};
+      result.set(source.kind,{...source,pageCount:document.numPages,texts,layoutRows,tableRows,financialAmounts,invoicePages});
+      const selected=new Set(requested.get(source.kind)??[]);
+      if(financial)selected.add(1);
+      if(source.kind==='change')for(let page=1;page<=document.numPages;page++)selected.add(page);
+      for(const number of [...selected].sort((a,b)=>a-b)){
         if(number>document.numPages){report(source,'PAGE_OUT_OF_RANGE',number);continue;}
         if(deadline.aborted){report(source,'INDEX_TIMEOUT',number);continue;}
         try{
@@ -167,10 +175,22 @@ export async function inspectPdfEvidence(pdfBytes,output,sources,loadParser=load
           if(line.length)lines.push(clean(line.join(' ')));
           const original=lines.filter(Boolean).join('\n');
           texts.set(number,original);
-          const financial=['quote','change'].includes(source.kind);
-          const layout=readLayoutRows(items,financial);
+          const normalized=normalizeFact(original);
+          const invoice=/裝修工程請款單/u.test(normalized);
+          if(invoice)invoicePages.add(number);
+          const foreignCurrency=/(?:\busd\b|us\$|美元|美金|人民幣)/u.test(normalized);
+          if(financial&&!foreignCurrency&&/新台幣|新臺幣|nt\$/u.test(normalized))metadata.currency='TWD';
+          if(source.kind==='change'&&!invoice&&/裝修工程追加減單|工程追加合計|工程追減合計/u.test(normalized))metadata.adjustment=true;
+          const context={...metadata,currency:foreignCurrency?null:metadata.currency,invoice,
+            adjustment:metadata.adjustment&&!invoice,quoteCover:/裝修工程估價單總表/u.test(normalized),lastPage:number===document.numPages};
+          const annotations=financial&&typeof page.getAnnotations==='function'
+            ?await page.getAnnotations().catch(()=>[]):[];
+          const layout=readLayoutRows(items,financial,context,annotations);
           layoutRows.set(number,layout.rows);
-          if(financial)tableRows.set(number,layout.table);
+          if(financial){
+            tableRows.set(number,layout.table);
+            financialAmounts.push(...readFinancialAmounts(layout.cells,normalizeFact,source.kind,number,context));
+          }
           if(!original)report(source,'NO_TEXT_LAYER',number);
         }catch(error){
           texts.set(number,null);
@@ -216,7 +236,7 @@ export function sameEvidenceNumber(expected,actual){
   return canonical!==null&&canonical===evidenceNumber(actual);
 }
 
-function readLayoutRows(items,financial){
+function readLayoutRows(items,financial,context,annotations){
   const cells=items.flatMap(({str,transform,width})=>{
     if(typeof str!=='string'||!str.trim()||!Array.isArray(transform)||!Number.isFinite(width)||width<=0)return [];
     const [a,b,c,d,x,y]=transform;
@@ -243,7 +263,15 @@ function readLayoutRows(items,financial){
     if(splitColumns&&signatures.get(signature(row))<2)return [];
     return [row.map(cell=>cell.text).join(' ')];
   });
-  return {rows:visual,table:financial?readEvidenceTableRows(rows,normalizeFact):[]};
+  const table=financial?readEvidenceTableRows(rows,normalizeFact,context):[];
+  for(const row of table){
+    const cells=rows.find(cells=>cells[0].y===row.mainY);
+    if(!cells)continue;
+    const mark=annotations.some(({subtype,rect})=>subtype==='StrikeOut'&&rect?.length===4&&
+      row.mainY>=rect[1]-6&&row.mainY<=rect[3]+3&&cells.some(cell=>cell.x<rect[2]&&cell.end>rect[0]));
+    if(mark)row.visualReview=true;
+  }
+  return {rows:visual,cells:rows,table};
 }
 
 function factContains(original,value){
@@ -281,7 +309,8 @@ export function evidenceTableRows(reference,documents){
 }
 
 export function matchesTableQuote(row,literal){
-  return normalizeFact(row.quote)===literal||normalizeFact(row.quote.split('\n')[0])===literal;
+  const lines=row.quote.split('\n');
+  return normalizeFact(row.quote)===literal||normalizeFact(lines.slice(0,row.mainLines??1).join('\n'))===literal;
 }
 
 // A wrapped row must account for its text with the proposed fields and known column
@@ -415,21 +444,35 @@ export function verifyChanges(candidates,documents,verify=verifyQuote,readAmount
 export function readOrdinaryChanges(candidates,documents){
   return candidates.slice(0,4).flatMap(candidate=>{
     const item=clean(candidate?.item),direction=candidate?.direction;
-    if(item.length<2||item.length>80||hypothetical.test(item)||!['addition','deduction','neutral'].includes(direction))return [];
+    if(item.length<2||item.length>80||hypothetical.test(item)||!['addition','deduction','neutral','cancelled'].includes(direction))return [];
     if(!documents.has('change')&&!documents.diagnostics?.some(row=>row.source==='change'))return [];
     const originalItem=clean(candidate.originalItem)||item;
-    let tableRow,reason='EVIDENCE_FIELD_FORMAT';
+    const reference=locateCitation(candidate.evidence,documents);
+    const quote=clean(candidate.evidence?.quote);
+    const proposed=proposedReferences([candidate.evidence]);
+    const changeRef=reference?.source==='change'?reference:null;
+    const pending=reason=>[{item,direction,amount:null,currency:null,text:quote.slice(0,550)||item,
+      ...markOrdinaryFact(proposed,changeRef?[changeRef]:[],documents,()=>null,()=>reason)}];
+    if(candidate.visualDependent===true)return pending('PDF_VISUAL_REVIEW');
+    if(changeRef&&documents.get('change').invoicePages?.has(changeRef.page))return pending('EVIDENCE_FIELD_FORMAT');
+    const table=changeRef?evidenceTableRows(changeRef,documents):[];
+    const items=table.filter(row=>normalizeFact(row.item)===normalizeFact(originalItem));
+    const matches=items.filter(row=>matchesTableQuote(row,normalizeFact(quote)));
+    if(items.length){
+      if(matches.length!==1)return pending('EVIDENCE_QUOTE_MISMATCH');
+      const result=verifyTableChange(matches[0],table,candidate,changeRef);
+      return result.reason?pending(result.reason):[result];
+    }
+    let reason='EVIDENCE_FIELD_FORMAT';
     const verified=verifyChanges([{...candidate,item:originalItem}],documents,(proof,index)=>{
       const hasOriginalItem=typeof candidate.originalItem==='string'&&!!candidate.originalItem.trim();
       const reference=locateCitation(proof,index);
       const quote=clean(proof?.quote);
       if(!reference||quote.length<4||quote.length>550)return null;
-      const table=evidenceTableRows(reference,index).filter(row=>normalizeFact(row.item)===normalizeFact(originalItem));
-      tableRow=table.find(row=>matchesTableQuote(row,normalizeFact(quote)));
-      const strict=!table.length&&!hasOriginalItem?verifyQuote(proof,index):null;
+      const strict=!hasOriginalItem?verifyQuote(proof,index):null;
       if(strict)return strict;
-      const original=tableRow?.quote??(!table.length?factBlocks(reference,index,
-        block=>hasOriginalItem?block===normalizeFact(quote):factContains(block,quote),3,hasOriginalItem):null);
+      const original=factBlocks(reference,index,
+        block=>hasOriginalItem?block===normalizeFact(quote):factContains(block,quote),3,hasOriginalItem);
       if(!original)reason='EVIDENCE_QUOTE_MISMATCH';
       return original?{...reference,quote:clean(original),value:clean(proof.value)||null,unit:clean(proof.unit)||null}:null;
     },proof=>{
@@ -437,21 +480,38 @@ export function readOrdinaryChanges(candidates,documents){
       const raw=normalizeFact(proof.value);
       if(!RAW_NUMBER.test(raw)||Math.abs(Number(raw))>Number.MAX_SAFE_INTEGER)return null;
       reason='EVIDENCE_NUMBER_MISMATCH';
-      if(tableRow){
-        if(tableRow.currency!=='TWD'||!/^(?:nt\$|twd|新臺幣|新台幣)$/iu.test(proof.unit))return null;
-        return sameEvidenceNumber(raw,tableRow.amount)?Number(tableRow.amount):null;
-      }
       const value=(/^\d/u.test(raw)?'\\+?':'')+esc(raw),unit=esc(normalizeFact(proof.unit));
       const label='(?:金額|amount)';
       const numberEnd='(?![0-9.]|,\\d)';
       const pattern=new RegExp(label+'\\s*(?:'+unit+'\\s*'+value+numberEnd+'|'+value+numberEnd+'\\s*'+unit+')','u');
       return pattern.test(normalizeFact(proof.quote))?Number(raw):null;
-    },proof=>tableRow?tableRow.item+' '+tableRow.amount:proof.quote);
+    });
     if(verified.length)return verified.map(row=>({...row,summaryText:item}));
-    const proposed=proposedReferences([candidate.evidence]);
-    const reference=proposed[0]?.source==='change'?locateCitation(proposed[0],documents):null;
-    const quote=clean(candidate.evidence?.quote).slice(0,550);
-    return [{item,direction,amount:null,currency:null,text:quote||item,
-      ...markOrdinaryFact(proposed,reference?[reference]:[],documents,()=>null,()=>reason)}];
+    return pending(reason);
   });
+}
+
+function verifyTableChange(row,table,candidate,reference){
+  if(row.invoice||hypothetical.test(row.quote))return {reason:'EVIDENCE_FIELD_FORMAT'};
+  const direction=candidate.direction,amount=Number(row.amount);
+  if(row.cancelled&&direction==='cancelled'){
+    return summaryPoint(row.item+'｜原文明示取消',[{...reference,quote:row.quote}],
+      {item:row.item,direction,amount:null,currency:null,...status('verified',true)});
+  }
+  if(row.visualReview||row.cancelled||direction==='cancelled')return {reason:'PDF_VISUAL_REVIEW'};
+  if(!/^(?:nt\$|twd|新臺幣|新台幣|元)$/iu.test(candidate.evidence?.unit??'')||row.currency!=='TWD'||
+    !sameEvidenceNumber(clean(candidate.evidence?.value),row.amount))return {reason:'EVIDENCE_NUMBER_MISMATCH'};
+  const actual=amount<0?'deduction':amount>0&&(row.adjustment||row.amount.startsWith('+')||
+    /追加|加作|新增|增加/u.test(row.item))?'addition':amount===0&&/不增減|無增減|零元調整|等價變更/u.test(row.item)?'neutral':null;
+  if(actual!==direction)return {reason:'EVIDENCE_FIELD_FORMAT'};
+  const group=row.code&&row.section&&row.adjustment?table.filter(entry=>entry.code===row.code&&entry.section===row.section):[];
+  const opposite=group.length===2?group.find(entry=>entry!==row&&!entry.cancelled&&!entry.visualReview&&
+    entry.currency===row.currency&&Number(entry.amount)*amount<0&&normalizeFact(entry.item)===normalizeFact(row.item)&&
+    sameEvidenceNumber(entry.quantity,row.quantity)&&normalizeFact(entry.unit)===normalizeFact(row.unit)&&
+    entry.description&&row.description&&normalizeFact(entry.description)!==normalizeFact(row.description)):null;
+  const role=direction==='addition'?'新增':direction==='deduction'?'減項':'無增減';
+  const proof={...reference,quote:row.quote};
+  return summaryPoint(`${row.item}${row.description?' '+row.description:''}｜${opposite?'替換'+role:role} ${new Intl.NumberFormat('zh-TW').format(amount)} 元`,
+    [proof],{item:row.item,direction,amount,currency:'TWD',...(opposite?{replacementEvidence:{...reference,quote:opposite.quote}}:{}),
+      ...status('verified',true)});
 }

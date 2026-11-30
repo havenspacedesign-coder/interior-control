@@ -10,6 +10,8 @@ const REASONS={
   EVIDENCE_NUMBER_MISMATCH:'數值或單位與原文不一致',
   EVIDENCE_VALUE_MISMATCH:'欄位內容與原文不一致',
   PAGE_OUT_OF_RANGE:'頁碼無效或超出檔案頁數',DRAWING_PAGE_NOT_RECOGNIZED:'引用的施工圖頁尚無可靠辨識紀錄',
+  PDF_VISUAL_REVIEW:'需要核對原頁顏色、刪除線或取消標記',
+  PDF_FINANCIAL_TOTAL_CONFLICT:'PDF 內的總額記載不一致',
   PDF_EVIDENCE_UNAVAILABLE:'PDF 證據無法讀取',NO_TEXT_LAYER:'頁面缺少可核對的文字',
   PDF_OPEN_FAILED:'無法開啟 PDF',PARSER_LOAD_FAILED:'無法載入 PDF 解析模組',PAGE_TEXT_FAILED:'頁面文字抽取失敗',
   PDF_CANVAS_INIT_FAILED:'PDF 解析器的 Canvas 原生模組初始化失敗',
@@ -51,7 +53,9 @@ export function renderAnalysisDiagnostics(trace,modelOutput){
       .filter(Boolean).join('｜'));
     const stacks=[...new Set(file.diagnostics.map(entry=>entry.errorStack).filter(Boolean))];
     const details=stacks.length?`<details><summary>技術詳細資訊</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(stacks.join('\n\n'))}</pre></details>`:'';
-    return `<li>${esc(fileLabel(file.source))}｜${esc(state(file.open))}｜共 ${esc(file.pageCount??'未知')} 頁｜引用 ${esc(file.requestedPages.length)} 頁｜已抽取 ${esc(file.extractedPages.length)} 頁${diagnostics.length?`<small>${esc(diagnostics.join('、'))}</small>`:''}${details}</li>`;
+    const processed=file.processedPages?`｜已處理 ${esc(file.processedPages.length)} 頁`:'';
+    const verified=file.verifiedPages?`｜原文驗證成功 ${esc(file.verifiedPages.length)} 頁`:'';
+    return `<li>${esc(fileLabel(file.source))}｜${esc(state(file.open))}｜共 ${esc(file.pageCount??'未知')} 頁${processed}｜有原文 ${esc(file.extractedPages.length)} 頁｜AI 引用 ${esc(file.requestedPages.length)} 頁${verified}${diagnostics.length?`<small>${esc(diagnostics.join('、'))}</small>`:''}${details}</li>`;
   });
   const counts=Object.entries(trace?.validationCounts??{}).map(([key,value])=>{
     const [group,section]=key.split('.');
@@ -62,7 +66,12 @@ export function renderAnalysisDiagnostics(trace,modelOutput){
     const heading=[row.group==='knowledge'?'結構化':'摘要',label(row.section),`第 ${row.item} 筆`].join('｜');
     const codes=(row.citations??[]).map(ref=>[`${fileLabel(ref.source)}`,ref.page? `第 ${ref.page} 頁`:'',diagnosticReason(ref.reason)].filter(Boolean).join('｜'));
     const reason=row.unverifiedFields?.length?`待核對欄位 ${row.unverifiedFields.map(label).join('、')}`:diagnosticReason(row.reason);
-    return `<li>${esc(heading)}｜${row.status==='excluded'?'已排除｜':''}${esc(reason)}${codes.length?`<small>${esc(codes.join('、'))}</small>`:''}</li>`;
+    const previews=(row.citations??[]).flatMap(ref=>{
+      const file=trace?.pdf?.find(file=>file.source===ref.source);
+      return ref.reason==='PDF_VISUAL_REVIEW'&&file?.sourceId&&Number.isSafeInteger(ref.page)&&ref.page>0&&ref.page<=file.pageCount
+        ?[`<button class="btn btn-sm" type="button" data-action="file.open" data-id="${esc(file.sourceId)}" data-page="${ref.page}">核對原 PDF 第 ${ref.page} 頁</button>`]:[];
+    });
+    return `<li>${esc(heading)}｜${row.status==='excluded'?'已排除｜':''}${esc(reason)}${codes.length?`<small>${esc(codes.join('、'))}</small>`:''}${previews.join('')}</li>`;
   });
   const originals=trace?.json?.sections?Object.entries(trace.json.sections).map(([key,value])=>`${label(key)} ${value} 筆`).join('、'):'';
   const save=trace?.firestore;

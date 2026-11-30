@@ -1,5 +1,6 @@
 import {evidenceTableRows,factBlocks,factTextMatches,locateCitation,markOrdinaryFact,normalizeFact,proposedReferences,sameEvidenceNumber,wrappedRowMatches} from './ai-case-evidence.js';
 import {readCompactProduct} from './ai-case-summary-claims.js';
+import {documentFinancials} from './ai-case-financial-summary.js';
 
 const string={type:'string'};
 const nullableString={type:['string','null']};
@@ -16,10 +17,11 @@ const object=properties=>({type:'object',additionalProperties:false,required:Obj
 export const knowledgeInstructions=[
   'knowledge 是案件知識欄位，與畫面用摘要分開。只保存能由來源支持的資訊，各陣列最多 8 筆。金額用文件原幣別的數字，不轉幣、不加總猜測、不把未列金額填 0。未標明的金額、品牌、型號、幣別或規格填 null，含稅狀態不明填 unknown。',
   'quotedTotal 只取正式報價單明載的工程總額；changeNet 只取追加減工程文件明載的淨額；完工實際結算由系統讀取基本資料。workItems 保存代表性工項與可核對的小計。materials 保存材料、品牌、型號與規格。spaces 保存施工圖可確認的空間、配置、相鄰關係，只引用已辨識的施工圖頁面。結構化追加減由系統從已核對的 changes 摘錄建立。各項均引用實際支持的檔案與頁碼，缺少資料回傳空陣列或 null。',
+  '任何結構化項目若依賴字色、刪除線或其他視覺標記判定，visualDependent 填 true。其餘填 false。',
 ].join('\n');
 
 export function knowledgeSchema(citation){
-  const withCitations=fields=>object({...fields,citations:{type:'array',items:citation}});
+  const withCitations=fields=>object({...fields,visualDependent:{type:'boolean'},citations:{type:'array',items:citation}});
   const total={anyOf:[withCitations(money),{type:'null'}]};
   return object({
     quotedTotal:total,changeNet:total,
@@ -58,17 +60,19 @@ export function readKnowledge(value,documents,drawingPages=[],verifiedChanges=[]
         if(schema.type==='string'&&result[key]===null)return null;
       }
     }
+    if(row.visualDependent===true)return {...result,...markOrdinaryFact(proposed,citations,documents,()=>null,()=> 'PDF_VISUAL_REVIEW')};
     const review=candidate=>{
       const failures=new Map();
       return markOrdinaryFact(proposed,citations,documents,ref=>{
         const table=matchTable?evidenceTableRows(ref,documents).filter(entry=>normalizeFact(entry.item)===normalizeFact(candidate.name)):[];
         if(table.length){
-          const details=table.filter(entry=>!candidate.category&&(!candidate.description||
+          const usable=table.filter(entry=>!entry.cancelled&&!entry.visualReview&&!entry.invoice);
+          const details=usable.filter(entry=>!candidate.category&&(!candidate.description||
             [entry.item,entry.description].some(text=>normalizeFact(text)===normalizeFact(candidate.description))));
           const compatible=details.filter(entry=>candidate.tax==='unknown'&&(!candidate.currency||entry.currency===candidate.currency)&&
             (candidate.amount===null||entry.currency!==null));
           const excerpt=compatible.find(entry=>candidate.amount===null||sameEvidenceNumber(String(candidate.amount),entry.amount));
-          if(!excerpt)failures.set(ref.source+':'+ref.page,compatible.length?'EVIDENCE_NUMBER_MISMATCH'
+          if(!excerpt)failures.set(ref.source+':'+ref.page,!usable.length?'PDF_VISUAL_REVIEW':compatible.length?'EVIDENCE_NUMBER_MISMATCH'
             :details.length?'EVIDENCE_FIELD_FORMAT':'EVIDENCE_VALUE_MISMATCH');
           return excerpt?.quote??null;
         }
@@ -139,9 +143,21 @@ export function readKnowledge(value,documents,drawingPages=[],verifiedChanges=[]
     record(key,index,row,row?.verificationReason??(row?null:reason));
     return row;
   };
+  const {fields:confirmed,conflicts}=documentFinancials(documents);
+  const financialTotal=(key,source)=>{
+    const candidate=value[key]==null?null:total(value[key],source);
+    const original=confirmed[key];
+    if(value[key]!=null)track(key,0,candidate);
+    if(conflicts.has(key))return null;
+    if(!original)return candidate;
+    return {amount:original.value,currency:'TWD',tax:candidate?.referenceEligible&&
+      candidate.amount===original.value?candidate.tax:'unknown',
+      verificationStatus:'verified',referenceEligible:true,citations:[original.ref],
+      evidence:[{...original.ref,quote:original.quote}]};
+  };
   return {
-    quotedTotal:value.quotedTotal==null?null:track('quotedTotal',0,total(value.quotedTotal,'quote')),
-    changeNet:value.changeNet==null?null:track('changeNet',0,total(value.changeNet,'change')),
+    quotedTotal:financialTotal('quotedTotal','quote'),
+    changeNet:financialTotal('changeNet','change'),
     ...Object.fromEntries(Object.entries(LISTS).map(([key,fields])=>[
       key,(Array.isArray(value[key])?value[key]:[]).map((row,index)=>index>=8?track(key,index,null,'SECTION_LIMIT')
         :track(key,index,item(row,fields,allowed[key],matchList[key],withoutOptional[key],key!=='spaces',key==='workItems'))).filter(Boolean),

@@ -4,6 +4,7 @@ import {drawingProgress} from '../server/ai-drawing-progress.js';
 import {plainSummary,readSummary,summaryFormat,summaryInstructions} from '../server/ai-case-summary.js';
 import {PDF_LABELS} from '../app/features/ai-database/summary-format.js';
 import {randomUUID} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {knowledgeInstructions,readKnowledge} from '../server/ai-case-knowledge-fields.js';
 import {saveCaseKnowledge,saveFailedCaseRun} from '../server/ai-case-knowledge.js';
 import {finishValidation,logAnalysisTrace,recordParsedAnalysis,traceVerification} from '../server/ai-case-diagnostics.js';
@@ -11,8 +12,10 @@ import {evidenceInstructions,inspectPdfEvidence} from '../server/ai-case-evidenc
 import {EVIDENCE_POLICY_VERSION} from '../app/features/ai-database/summary-format.js';
 import {runPdfParserSelfTest} from '../server/ai-pdf-self-test.js';
 import {loadCaseAnalysisRules,withAnalysisRules} from '../server/ai-case-analysis-rules.js';
-const PROJECT='have000';
-const WEB_API_KEY='AIzaSyA6W_C2H84heiVwDe_a6ElMwuEjvbR0aRo';
+const firebaseConfig=readFileSync(new URL('../app/shared/firebase-config.js',import.meta.url),'utf8');
+const PROJECT=firebaseConfig.match(/\bprojectId\s*:\s*"([^"]+)"/)?.[1];
+const WEB_API_KEY=firebaseConfig.match(/\bapiKey\s*:\s*"([^"]+)"/)?.[1];
+if(!PROJECT||!WEB_API_KEY)throw new Error('Firebase client configuration is unavailable');
 export const maxDuration=180;
 const firestoreCodes=new Set(['PERMISSION_DENIED','FIRESTORE_LATEST_READ_FAILED','FIRESTORE_PAYLOAD_TOO_LARGE',
   'FIRESTORE_COMMIT_FAILED','FIRESTORE_PRECONDITION_RETRY_LIMIT']);
@@ -114,7 +117,8 @@ export default async function handler(request,response){
       }
     }
     const drawingPages=drawingReview?.pages.filter(({status})=>status==='recognized')
-      .map(({page,drawingType,content})=>({page,drawingType,content}));
+      .map(({page,drawingType,content,spaceNames,dimensions,materials,plans,elevations,equipment,cabinetry,ceilings})=>
+        ({page,drawingType,content,spaceNames,dimensions,materials,plans,elevations,equipment,cabinetry,ceilings}));
     const input=pdfs?[{role:'user',content:[{type:'input_text',text:JSON.stringify({
       basic,provided:sources.map(({kind,label})=>({kind,label})),missing,drawingPages,
     })},...pdfs.content]}]:JSON.stringify(basic);
@@ -160,6 +164,12 @@ export default async function handler(request,response){
       }
     }catch{throw failure(502,'AI 回傳的摘要格式不正確，請重試。');}
     finally{finishValidation(trace);}
+    const confirmed=[...Object.values(sections).flat(),...Object.values(structured??{}).flat()]
+      .filter(row=>row?.verificationStatus==='verified'&&row.referenceEligible);
+    for(const file of trace.pdf){
+      file.verifiedPages=[...new Set(confirmed.flatMap(row=>row.citations)
+        .filter(ref=>ref.source===file.source&&file.extractedPages.includes(ref.page)).map(ref=>ref.page))].sort((a,b)=>a-b);
+    }
     trace.failure=null;
     let knowledgeSave;
     if(pdfs){

@@ -10,6 +10,14 @@ export const SUMMARY_SECTIONS={
 export const PDF_LABELS={drawing:'施工圖',quote:'正式報價單',change:'追加減工程'};
 export const BASIC_LABEL='案件基本資料';
 
+const moneyTerms=/(?:\$|[0-9零一二三四五六七八九十百千萬億]\s*元|金額|總價|單價|小計|結算|請款|尾款|\d[\d,]*,\d{3}|[0-9一二三四五六七八九十][千萬億]|\b(?:twd|ntd|usd|total price|unit price)\b)/iu;
+export function analysisPointText(row,section){
+  if(row.verificationStatus==='needs_review'&&
+    (section==='costs'||section==='changes'||['EVIDENCE_NUMBER_MISMATCH','PDF_VISUAL_REVIEW'].includes(row.verificationReason)||
+      moneyTerms.test(row.text)))return '此項尚待核對原文。';
+  return row.text;
+}
+
 export function formatCitation({source,page}){
   return source==='basic'?BASIC_LABEL:`${PDF_LABELS[source]}｜第 ${page} 頁`;
 }

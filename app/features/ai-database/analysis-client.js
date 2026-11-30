@@ -1,5 +1,5 @@
 import {esc} from './ui-utils.js';
-import {SUMMARY_SECTIONS,BASIC_LABEL,formatCitation,emptySection,verifiedKnowledgeItems,EVIDENCE_POLICY_VERSION} from './summary-format.js';
+import {SUMMARY_SECTIONS,BASIC_LABEL,analysisPointText,formatCitation,emptySection,verifiedKnowledgeItems,EVIDENCE_POLICY_VERSION} from './summary-format.js';
 import {diagnosticReason,renderAnalysisDiagnostics,renderAnalysisVersion} from './analysis-diagnostics.js';
 
 export async function analyzeBasicCase(project,getIdToken){
@@ -54,7 +54,7 @@ function renderDrawingReview(review){
     if(status==='incomplete')return `<li>第 ${esc(page)} 頁辨識不完整｜${esc(cleanText(drawingType))}<small class="aidb-muted">${esc(cleanText(content))}</small>${detail}</li>`;
     return `<li>第 ${esc(page)} 頁｜${esc(cleanText(drawingType))}<small class="aidb-muted">${esc(cleanText(content))}</small></li>`;
   });
-  return `<small>施工圖共 ${esc(totalPages)} 頁，已分析 ${esc(reviewedPages)} 頁${status?`（${status}）`:''}</small><details class="aidb-drawing-review"><summary>逐頁分析紀錄</summary><ol>${items.join('')}</ol></details>`;
+  return `<small>施工圖共 ${esc(totalPages)} 頁，已分析 ${esc(reviewedPages)} 頁${status?`（${status}）`:''}｜辨識有內容 ${esc(review.recognizedPages??pages.filter(row=>row.status==='recognized').length)} 頁</small><details class="aidb-drawing-review"><summary>逐頁分析紀錄</summary><ol>${items.join('')}</ol></details>`;
 }
 
 export function renderAnalysisResult(report){
@@ -77,8 +77,9 @@ export function renderAnalysisResult(report){
       }).join('')}</ul>`).join('');
       return `<section class="aidb-analysis-block"><h4>${index+1}. ${title}</h4>${confirmed.length?'':`<p class="aidb-muted">${esc(emptySection(key,sources))}</p>`}${content}</section>`;
     }
-    const items=sections[key].map(({text,citations,verificationStatus,verificationReason})=>{
-      const content=cleanText(text);
+    const items=sections[key].map(row=>{
+      const {citations,verificationStatus,verificationReason}=row;
+      const content=cleanText(analysisPointText(row,key));
       if(!content)return '';
       const links=citations.map(formatCitation).join('、');
       const label=verificationStatus==='needs_review'

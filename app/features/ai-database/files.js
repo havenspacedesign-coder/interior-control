@@ -36,7 +36,7 @@ export async function cleanupFiles(context){
   const done=[];for(const path of paths){try{await context.store.deleteBlob(path);done.push(path);}catch{/* Keep persistent cleanup intent for an administrator to retry. */}}
   if(done.length)await context.commit({type:'cleanup.done',payload:{paths:done}});
 }
-export async function openFile(store,file,download=false,canOpen=()=>true){
+export async function openFile(store,file,download=false,canOpen=()=>true,page=null){
   // Open the preview during the click gesture, before the protected download.
   const preview=download?null:window.open('about:blank','_blank');
   if(!download&&!preview)throw Error('請允許瀏覽器開啟預覽視窗後再試。');
@@ -47,7 +47,10 @@ export async function openFile(store,file,download=false,canOpen=()=>true){
     if(preview?.closed)return;
     const url=URL.createObjectURL(blob);
     setTimeout(()=>URL.revokeObjectURL(url),120000);
-    if(preview){preview.location.replace(url);return;}
+    if(preview){
+      preview.location.replace(Number.isSafeInteger(page)&&page>0?url+'#page='+page:url);
+      return;
+    }
     const link=document.createElement('a');
     link.href=url;link.download=file.name;link.rel='noopener';
     document.body.append(link);link.click();link.remove();

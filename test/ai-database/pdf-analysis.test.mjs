@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import handler from '../../api/ai-case-analyze.js';
@@ -28,8 +27,10 @@ const knowledge={
   spaces:[{name:'客廳',layout:'開放式',relationships:['連接餐廳'],citations:[{source:'drawing',page:1}]}],
   changes:[],
 };
-const fixture=await readFile(new URL('./fixtures/verification.pdf',import.meta.url));
 const {PDFDocument,StandardFonts}=createRequire(import.meta.url)('pdf-lib');
+const fixtureDocument=await PDFDocument.create();
+fixtureDocument.addPage([595,842]).drawText('Synthetic PDF verification fixture');
+const fixture=Buffer.from(await fixtureDocument.save());
 const reviewedPage=page=>page===4
   ?{page,readable:true,complete:true,drawingType:'天花配置圖',content:'天花局部降板。'}
   :{page,readable:true,complete:true,drawingType:'平面配置圖',content:'客廳與餐廳相連。',spaceNames:['客廳'],dimensions:['走道 900 mm']};
@@ -320,6 +321,7 @@ try{
   assert.equal(mixed.response.data.diagnostics.validationCounts['summary.drawings'].pending,4);
   assert.equal(mixed.response.data.knowledgeSave.isLatest,true);
   assert.deepEqual(mixed.response.data.diagnostics.pdf[0].extractedPages,[2,4]);
+  assert.deepEqual(mixed.response.data.diagnostics.pdf[0].verifiedPages,[4]);
   assert.equal(mixed.response.data.diagnostics.firestore.latestWritten.groups.drawing,1);
   const published=JSON.parse(mixed.calls.find(call=>call.url.endsWith(':commit')).options.body).writes
     .find(write=>write.update.name.endsWith('/aiKnowledge/latest')).update.fields;

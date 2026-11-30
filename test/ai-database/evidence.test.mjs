@@ -148,7 +148,7 @@ test('reproduces the PDF.js cold-start ReferenceError and indexes three PDFs wit
   const program=`
     import assert from 'node:assert/strict';
     import Module from 'node:module';
-    import {readFile} from 'node:fs/promises';
+    import {PDFDocument} from 'pdf-lib';
     import {inspectPdfEvidence,locateCitation} from './server/ai-case-evidence.js';
     const legacy=process.argv[1]==='legacy';
     for(const name of ['DOMMatrix','ImageData','Path2D'])delete globalThis[name];
@@ -161,7 +161,9 @@ test('reproduces the PDF.js cold-start ReferenceError and indexes three PDFs wit
     };
     const sourceNames=['drawing','quote','change'];
     const sources=sourceNames.map(kind=>({kind,fileId:kind,name:kind+'.pdf'}));
-    const bytes=await readFile('./test/ai-database/fixtures/verification.pdf');
+    const document=await PDFDocument.create();
+    document.addPage().drawText('Synthetic PDF verification fixture');
+    const bytes=await document.save();
     const output={work:sourceNames.map(source=>({citations:[{source,page:1}]}))};
     const input=new Map(sourceNames.map(kind=>[kind,bytes]));
     const indexed=await inspectPdfEvidence(input,output,sources,legacy?()=>import('pdfjs-dist/legacy/build/pdf.mjs'):undefined);
@@ -179,7 +181,7 @@ test('reproduces the PDF.js cold-start ReferenceError and indexes three PDFs wit
       assert.equal(indexed.size,3);
       assert.deepEqual(indexed.diagnostics,[]);
       for(const kind of sourceNames){
-        assert.match(indexed.get(kind).texts.get(1),/AI Database Upload Verification/);
+        assert.match(indexed.get(kind).texts.get(1),/Synthetic PDF verification fixture/);
         assert.equal(locateCitation({source:kind,page:1},indexed).sourceId,kind);
         assert.equal(locateCitation({source:kind,page:2},indexed),null);
       }
@@ -196,7 +198,8 @@ test('index failures leave an admin summary with pending evidence and a concrete
     throw Object.assign(Error('test error'),{code:'ERR_MODULE_NOT_FOUND'});
   });
   const summary=readSummary(originalModel,indexed);
-  assert.equal(summary.costs[0].text,originalModel.costs[0].text);
+  assert.equal(summary.costs[0].summaryText,originalModel.costs[0].text);
+  assert.equal(summary.costs[0].text,'此項尚待核對原文。');
   assert.equal(summary.materials[0].text,originalModel.materials[0].text);
   assert.equal(summary.costs[0].verificationReason,'PARSER_LOAD_FAILED');
   assert.equal(summary.costs[0].verificationStatus,'needs_review');
