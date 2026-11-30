@@ -12,6 +12,7 @@ import {openThumbnailMaintenance} from './thumbnail-maintenance.js';
 import {observePhotoCards} from './photo-view.js';
 import {renderPdfSelfTest,requestPdfSelfTest} from './pdf-self-test.js';
 import {openAnalysisRules} from './analysis-rules-dialog.js';
+import {createLearningController} from './learning.js';
 export function mountAiDatabase(root,session){
   const emulatorMode=!session.createStore&&new URL(location.href).searchParams.get('aiStore')==='emulator';
   if(!document.querySelector('[data-ai-database-style]')){const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./ai-database.css',import.meta.url);link.dataset.aiDatabaseStyle='true';document.head.append(link);}
@@ -105,6 +106,12 @@ export function mountAiDatabase(root,session){
   }
   const identity=()=>({...session.user(),role:session.canManage()?'manager':'staff',status:'active'});
   const context={state:null,store:null,async commit(command){const next=await context.store.commit(command,context.state.revision);context.state=next;return next;}};
+  const learning=createLearningController(root,{
+    getCaseId:()=>selectedCase,getState:()=>context.state,getMode:()=>context.store?.mode,
+    canManage:()=>!disposed&&!denied&&session.canManage(),canAct:()=>!busy&&!captionSaving,hasUnsavedCase:()=>dirty,
+    getIdToken:session.getIdToken,
+    commit:command=>context.commit(command),
+  });
   function error(error){if(disposed)return;if(['aidb/permission-denied','permission-denied','storage/unauthorized'].includes(error?.code)){denied=true;dirty=false;context.state=null;session.onDenied?.();render();return;}notice=error?.message||'操作失敗，請稍後重試。';const el=root.querySelector('.aidb-notice');if(el){el.textContent=notice;el.hidden=false;}}
   async function initialize(){
     if(disposed||!session.canManage())return;
@@ -116,17 +123,18 @@ export function mountAiDatabase(root,session){
       if(disposed||!session.canManage())return;
       context.state=state;
       session.onReady?.();
-      unsubscribe=context.store.subscribe(async()=>{try{if(disposed||!session.canManage())return;const next=await context.store.load();if(disposed||!session.canManage())return;if(dirty||busy||captionSaving||captionDrafts.size||root.querySelector('dialog[open]')){if(!busy&&!captionSaving)error(Error('其他管理員或視窗已更新資料。請先保留編輯內容，再按「重新載入」。'));return;}context.state=next;if(captionFocused())captionRenderPending=true;else render();}catch(e){error(e);}});
+      unsubscribe=context.store.subscribe(async()=>{try{if(disposed||!session.canManage())return;const next=await context.store.load();if(disposed||!session.canManage())return;if(dirty||busy||captionSaving||captionDrafts.size||learning.isBusy()||learning.isDirty()||root.querySelector('dialog[open]')){if(!busy&&!captionSaving&&!learning.isBusy())error(Error('其他管理員或視窗已更新資料。請先保留編輯內容，再按「重新載入」。'));return;}context.state=next;if(captionFocused())captionRenderPending=true;else render();}catch(e){error(e);}});
       await cleanupFiles(context);render();
     })().catch(e=>{initializing=null;error(e);});
     return initializing;
   }
   async function action(work){if(busy||captionSaving||!session.canManage())return;busy=true;root.setAttribute('aria-busy','true');try{await work();notice='已儲存';dirty=false;render();}catch(e){error(e);}finally{busy=false;root.removeAttribute('aria-busy');}}
   function leaveDraft(){
-    if(captionSaving)return false;
-    if(!dirty&&!captionDrafts.size)return true;
+    if(captionSaving||learning.isBusy())return false;
+    if(!dirty&&!captionDrafts.size&&!learning.isDirty())return true;
     if(!confirm('目前有尚未儲存的修改，確定離開嗎？'))return false;
     captionDrafts.clear();
+    learning.clearDrafts();
     return true;
   }
   async function saveCaptionDrafts(){
@@ -197,6 +205,7 @@ export function mountAiDatabase(root,session){
     root.innerHTML=`<div class="aidb-header"><div><h1>AI 資料庫</h1><p class="aidb-muted">公司案件原始資料與設計知識管理</p></div><div class="aidb-actions"><button class="btn btn-sm" data-action="thumbnails.manage">照片縮圖工具</button><button class="btn btn-sm" data-action="reload">重新載入</button></div></div><p class="aidb-environment">${esc(context.store.label)}</p><p class="aidb-notice" role="status" ${notice?'':'hidden'}>${esc(notice)}</p>${context.state.cleanupPaths.length?'<p class="aidb-update-note">部分原始檔案尚待清理，資料已隱藏。<button class="btn btn-sm" data-action="cleanup">重試檔案清理</button></p>':''}<div class="aidb-layout"><aside class="aidb-sidebar card"><div class="aidb-sidebar-heading"><strong>知識分類</strong><button class="btn btn-sm" data-action="category.create">＋新增分類</button></div><nav aria-label="AI 資料庫分類與案件">${renderNavigation(context.state,{selectedCategory,selectedCase,collapsed,canManageRules:canManageRules()&&!!context.store.analysisRules})}</nav>${context.state.categories.some(c=>c.moduleType==='cases')?'':'<button class="btn btn-sm" data-action="category.restoreCases">建立案件資料庫</button>'}<p class="aidb-sort-hint">拖曳分類或案件可調整順序。<br>鍵盤：選取列後按 Alt＋↑／↓。</p></aside><main class="aidb-content">${renderCaseContent(context.state,{selectedCategory,selectedCase})}</main></div>`;
     updateAnalysis();
     void loadSavedAnalysis();
+    learning.render();
     if(session.canRunPdfSelfTest?.()){
       const panel=document.createElement('section');
       panel.dataset.pdfSelfTest='';
@@ -347,7 +356,7 @@ export function mountAiDatabase(root,session){
   root.addEventListener('dragover',event=>{if(!event.dataTransfer.types.includes('application/x-haven-ai'))return;const row=event.target.closest('[data-drag-kind]');if(row){event.preventDefault();event.dataTransfer.dropEffect='move';}});
   root.addEventListener('drop',event=>{const row=event.target.closest('[data-drag-kind]');if(!row)return;event.preventDefault();try{const from=JSON.parse(event.dataTransfer.getData('application/x-haven-ai'));if(from.kind!==row.dataset.dragKind||(from.kind==='case'&&from.parent!==row.dataset.parent))return;reorder(from.kind,from.id,row.dataset.id,from.parent);}catch{/* Ignore unrelated drag data. */}});
   root.addEventListener('keydown',event=>{const row=event.target.closest('[data-drag-kind]');if(!row||!event.altKey||!['ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();const kind=row.dataset.dragKind,parent=row.dataset.parent,rows=sorted(kind==='category'?context.state.categories:context.state.cases.filter(c=>c.categoryId===parent)),i=rows.findIndex(c=>c.id===row.dataset.id),other=rows[i+(event.key==='ArrowUp'?-1:1)];if(other)reorder(kind,row.dataset.id,other.id,parent);});
-  const warnBeforeUnload=event=>{if(dirty||captionSaving||captionDrafts.size||ruleDialog?.isDirty()){event.preventDefault();event.returnValue='';}};
+  const warnBeforeUnload=event=>{if(dirty||captionSaving||captionDrafts.size||learning.isBusy()||learning.isDirty()||ruleDialog?.isDirty()){event.preventDefault();event.returnValue='';}};
   window.addEventListener('beforeunload',warnBeforeUnload);
   return {
     render,
@@ -361,6 +370,7 @@ export function mountAiDatabase(root,session){
       unsubscribe?.();
       thumbnailMaintenance?.dispose();
       ruleDialog?.dispose();
+      learning.dispose();
       stopPhotoView?.();photoReadSession=null;
       window.removeEventListener('beforeunload',warnBeforeUnload);
       photoLoader.dispose();

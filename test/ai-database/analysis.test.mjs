@@ -69,6 +69,7 @@ const root={innerHTML:'',contains:()=>false,
   addEventListener(name,callback){if(!handlers[name])handlers[name]=callback;},
 };
 const sandbox={document:{querySelector:()=>true,activeElement:null},URL,Map,Set,queueMicrotask,createPhotoLoader,
+  createLearningController:()=>({render(){},isBusy:()=>false,isDirty:()=>false}),
   window:{addEventListener(){}},esc:x=>x,renderNavigation:()=>'',renderCaseContent:()=>'',cleanupFiles:async()=>{},LEARNING_SCHEMA:{version:1},
   renderAnalysisResult,renderAnalysisDiagnostics,renderAnalysisHistory,
   analyzeBasicCase:()=>{requests++;return new Promise((yes,no)=>{resolve=yes;reject=no;});},

@@ -31,6 +31,7 @@ const store={
   async commit(command){state={...state,revision:state.revision+1,files:state.files.map(file=>file.id===command.payload.fileId?{...file,caption:command.payload.caption}:file)};return state;},
 };
 const sandbox={document,queueMicrotask,URL,Map,Set,console,createPhotoLoader,
+  createLearningController:()=>({render(){},isBusy:()=>false,isDirty:()=>false}),
   window:{addEventListener(){},removeEventListener(){}},
   renderNavigation:()=>'',renderCaseContent:()=>'',esc:x=>x,
   cleanupFiles:async()=>{},LEARNING_SCHEMA:{version:1},

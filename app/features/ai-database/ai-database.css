@@ -103,3 +103,11 @@
 .aidb-analysis-block small{display:block;margin-top:2px}
 .aidb-section .aidb-drawing-review>summary{padding:4px 0;border:0;font-weight:500}
 .aidb-drawing-review ol{margin:2px 0 8px;padding-inline-start:20px;list-style:none}
+.aidb-learning-list{display:grid;gap:12px}
+.aidb-learning-card{overflow-wrap:anywhere}
+.aidb-learning-card form{display:grid;gap:8px;margin-top:8px;justify-items:start}
+.aidb-learning-card label{display:grid;gap:4px;width:100%}
+.aidb-learning-card textarea{resize:vertical;box-sizing:border-box}
+.aidb-learning-answer{white-space:pre-wrap}
+.aidb-learning-card details>summary,.aidb-section[open] .aidb-learning-card details>summary{padding:4px 0;border:0;font-weight:500}
+.aidb-learning-status[role=alert]{color:var(--red)}

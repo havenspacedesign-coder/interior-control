@@ -12,6 +12,7 @@ import {evidenceInstructions,inspectPdfEvidence} from '../server/ai-case-evidenc
 import {EVIDENCE_POLICY_VERSION} from '../app/features/ai-database/summary-format.js';
 import {runPdfParserSelfTest} from '../server/ai-pdf-self-test.js';
 import {loadCaseAnalysisRules,withAnalysisRules} from '../server/ai-case-analysis-rules.js';
+import {generateCaseLearning} from '../server/ai-case-learning.js';
 const firebaseConfig=readFileSync(new URL('../app/shared/firebase-config.js',import.meta.url),'utf8');
 const PROJECT=firebaseConfig.match(/\bprojectId\s*:\s*"([^"]+)"/)?.[1];
 const WEB_API_KEY=firebaseConfig.match(/\bapiKey\s*:\s*"([^"]+)"/)?.[1];
@@ -23,6 +24,12 @@ const writeFailure=error=>({state:'failed',latestUpdated:false,
   reason:firestoreCodes.has(error.code)?error.code:'FIRESTORE_WRITE_FAILED',httpStatus:error.httpStatus??null});
 
 function failure(status,message){return Object.assign(new Error(message),{status});}
+function askCaseModel(model,body,signal){
+  return fetch('https://api.openai.com/v1/responses',{
+    method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${process.env.OPENAI_API_KEY}`},signal,
+    body:JSON.stringify({model,store:false,...body}),
+  });
+}
 function basicText(body){
   const input=body?.basic;
   if(!input||typeof input!=='object'||Array.isArray(input))throw failure(400,'案件基本資料格式不正確。');
@@ -61,6 +68,12 @@ export default async function handler(request,response){
       const pdfSelfTest=await runPdfParserSelfTest();
       return response.status(pdfSelfTest.ok?200:503).json({pdfSelfTest});
     }
+    if(request.body?.operation==='generate-case-learning'){
+      if(!process.env.OPENAI_API_KEY)throw failure(503,'AI 學習服務尚未設定。');
+      const {caseId,previousBatch}=request.body;
+      const ask=(body,signal)=>askCaseModel(process.env.AI_CASE_MODEL||'gpt-4o-mini',body,signal);
+      return response.status(200).json({learning:await generateCaseLearning({caseId,previousBatch,token,ask})});
+    }
     let basic=basicText(request.body),pdfs=null;
     const startedAt=new Date().toISOString();
     const {drawingMode,sessionId,ruleFingerprint}=request.body;
@@ -88,11 +101,7 @@ export default async function handler(request,response){
     const model=process.env.AI_CASE_MODEL||'gpt-4o-mini';
     const sources=pdfs?.sources??[],missing=pdfs?.missing??Object.values(PDF_LABELS);
     const budget=AbortSignal.timeout(segmented?75000:pdfs?.drawingBytes?110000:pdfs?100000:40000);
-    const ask=(requestBody,signal)=>fetch('https://api.openai.com/v1/responses',{
-      method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${process.env.OPENAI_API_KEY}`},
-      signal,
-      body:JSON.stringify({model,store:false,...requestBody}),
-    });
+    const ask=(requestBody,signal)=>askCaseModel(model,requestBody,signal);
     let drawingReview;
     if(step&&!pdfs?.drawingBytes)return response.status(200).json({drawingStep:{done:true,ruleFingerprint:rulePlan.fingerprint}});
     if(trace)trace.failure='DRAWING_PREPARATION_FAILED';

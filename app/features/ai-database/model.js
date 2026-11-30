@@ -1,3 +1,5 @@
+import {applyLearningCommand} from './learning-model.js';
+
 export const HOUSE_TYPES=['新成屋','中古屋','老屋翻新','預售屋客變','其他'];
 export const SCOPES=['玄關','客廳','餐廳','廚房','主臥','次臥','書房','浴室','陽台','其他'];
 export const FILE_TYPES={quote:'正式報價單 PDF',drawing:'施工圖 PDF',change:'追加減工程 PDF',photo:'完工照片'};
@@ -71,6 +73,9 @@ export function applyCommand(previous,command,user,now=new Date().toISOString())
       f.thumbnailPath=p.thumbnailPath;break;
     }
     case 'file.delete':{project();const f=state.files.find(x=>x.id===p.fileId&&x.caseId===id);if(!f)throw Error('檔案已不存在。');state.cleanupPaths.push(...filePaths(f));state.files=state.files.filter(x=>x.id!==f.id);touch(project());break;}
+    case 'learning.batch':
+    case 'learning.answer':
+    case 'learning.share':applyLearningCommand(state,command,project(),user,now);break;
     case 'cleanup.done':state.cleanupPaths=state.cleanupPaths.filter(path=>!p.paths.includes(path));break;
     default:throw Error('不支援的操作。');
   }
