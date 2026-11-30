@@ -896,8 +896,33 @@ async function nativeCrossMonthDrag(browser,viewport) {
     await page.reload();
     await goToProgress(page);
     for(const entry of entries)await visible(entry(from));
+    const beforeCopy=(await read(page)).notes;
+    for(const [type,text] of [['work','13212123'],['personal','測試私人記事']]){
+      const item=chip(type,from,text);
+      const beforeDrop=(await read(page)).notes;
+      const point=await startAtMonthEnd(item,'right');
+      await page.keyboard.down('Control');
+      try{
+        await page.mouse.move(point.right+6,point.y,{steps:20});
+        await visible(hint.getByText('複製至 2026/12/01，放開即可複製'));
+        assert.deepEqual((await read(page)).notes,beforeDrop);
+      }finally{
+        await page.mouse.up();
+        await page.keyboard.up('Control');
+      }
+      await visible(notice.getByText('已複製至 2026/12/01'));
+      await visible(item.and(page.locator('[style*="color:#534AB7"]')));
+      assert.equal(await item.evaluate(el=>getComputedStyle(el).color),'rgb(83, 74, 183)');
+    }
+    await page.reload();
+    await goToProgress(page);
+    const copied=(await read(page)).notes;
+    for(const type of ['work','personal']){
+      assert.deepEqual(copied[type][from],[{...beforeCopy[type][from][0],color:'#534AB7'}]);
+      assert.deepEqual(copied[type][to],[...(beforeCopy[type][to]||[]),beforeCopy[type][from][0]]);
+    }
     assert.deepEqual(errors,[]);
-    console.log('PASS native mouse: '+viewport.width+'x'+viewport.height+', four types round trip, edge cancellation and reload.');
+    console.log('PASS native mouse: '+viewport.width+'x'+viewport.height+', four types round trip, Ctrl copies, edge cancellation and reload.');
   }finally{await context.close();}
 }
 
@@ -928,7 +953,7 @@ async function crossMonthDrag(browser) {
         await drag.evaluate(({scroller,data},{type,side,offset})=>{
           const box=scroller.getBoundingClientRect();
           scroller.dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,dataTransfer:data,
-            clientX:side==='left'?box.left+offset:box.right-offset,clientY:Math.max(0,box.top)+12,ctrlKey:true}));
+            clientX:side==='left'?box.left+offset:box.right-offset,clientY:Math.max(0,box.top)+12}));
         },{type,side,offset});
       },
       async end(){

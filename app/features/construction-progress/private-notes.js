@@ -685,15 +685,20 @@ function privateNoteAtNewDate(item,notes,type,date){
   }
   return moved;
 }
-async function movePrivateNoteAcrossMonth(from,date){
+function updatePrivateNoteDragSource(items,from,date,copy){
+  if(!copy)items.splice(from.idx,1);
+  else if(date>from.ds)items[from.idx]={...items[from.idx],color:'#534AB7'};
+}
+async function movePrivateNoteAcrossMonth(from,date,copy){
   const uid=currentUser?.uid;
   if(!uid)throw new Error('請先登入。');
   function prepare(before){
     const notes=before[from.type]||{};
     const source=[...(notes[from.ds]||[])];
     if(!progressCheckDataEqual(progressClone(source[from.idx]),from.item))throw new Error('記事已被更新，請重新拖曳。');
-    const [item]=source.splice(from.idx,1);
+    const item=source[from.idx];
     const target=[...(notes[date]||[]),privateNoteAtNewDate(item,before,from.type,date)];
+    updatePrivateNoteDragSource(source,from,date,copy);
     return {before,after:{...before,[from.type]:{...notes,[from.ds]:source,[date]:target}}};
   }
   setSyncing();
@@ -716,7 +721,7 @@ async function movePrivateNoteAcrossMonth(from,date){
   }
   S.privateSelected={};S.privateEditing=null;
   if(formulaBarState?.type===from.type)updateFormulaBar(null);
-  progressUndoPush({action:'pnDrop',label:'移動個人記事',targets:[{kind:'private',key:uid,...change}]});
+  progressUndoPush({action:'pnDrop',label:copy?'複製個人記事':'移動個人記事',targets:[{kind:'private',key:uid,...change}]});
 }
 window.pnDrop=async function(e,toType,toDs,insertAt){
   var context=pnCaptureDropContext(e),from=context.from;
@@ -748,19 +753,9 @@ window.pnDrop=async function(e,toType,toDs,insertAt){
   var newPn=Object.assign({},pn);
   newPn[toType]=Object.assign({},pn[toType]||{});
   newPn[toType][toDs]=toItems;
-  if(!context.copy){
-    fromItems.splice(from.idx,1);
-    newPn[from.type]=Object.assign({},newPn[from.type]||{});
-    newPn[from.type][from.ds]=fromItems;
-  }else{
-    // Copied forward to a later date (multi-day task) — mark the earlier
-    // day's item blue so it's clear the task continues past this date.
-    if(toDs>from.ds){
-      fromItems[from.idx]=Object.assign({},fromItems[from.idx],{color:'#534AB7'});
-    }
-    newPn[from.type]=Object.assign({},newPn[from.type]||{});
-    newPn[from.type][from.ds]=fromItems;
-  }
+  updatePrivateNoteDragSource(fromItems,from,toDs,context.copy);
+  newPn[from.type]=Object.assign({},newPn[from.type]||{});
+  newPn[from.type][from.ds]=fromItems;
   S.privateNotes=newPn;
   pnSelectDropTarget(toType,toDs,toItems.length-1,movedItem);
   await setDoc(doc(db,'privateNotes',currentUser.uid),newPn);

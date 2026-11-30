@@ -571,7 +571,7 @@ function progressMonthDropTarget(drag,x,y){
   }
   return {rect,side,date};
 }
-function showProgressMonthDragHint(target,y){
+function showProgressMonthDragHint(target,y,copy){
   if(!target){clearProgressMonthDragHint();return;}
   if(!progressMonthDragHint){
     const edge=document.createElement('div');
@@ -588,7 +588,7 @@ function showProgressMonthDragHint(target,y){
   progressMonthDragHint.style.top=top+'px';
   progressMonthDragHint.style.height=(Math.min(window.innerHeight,rect.bottom)-top)+'px';
   tip.style.top=Math.max(0,Math.min(y-top+16,Math.min(window.innerHeight,rect.bottom)-top-34))+'px';
-  tip.textContent='移至 '+date.replaceAll('-','/')+'，放開即可移動';
+  tip.textContent=(copy?'複製至 ':'移至 ')+date.replaceAll('-','/')+(copy?'，放開即可複製':'，放開即可移動');
 }
 function scrollProgressMonthDrag(){
   progressMonthDragFrame=0;
@@ -597,7 +597,7 @@ function scrollProgressMonthDrag(){
   const rect=progressMonthDragBounds(drag,point.x,point.y);
   if(!rect)return;
   const target=progressMonthDropTarget(drag,point.x,point.y);
-  showProgressMonthDragHint(target,point.y);
+  showProgressMonthDragHint(target,point.y,point.copy);
   if(target){if(drag.kind==='private')pnStopDragAutoScroll();return;}
   if(drag.kind==='private'||point.x<rect.left||point.x>rect.right)return;
   const edge=Math.min(72,rect.width/3);
@@ -611,13 +611,14 @@ function scrollProgressMonthDrag(){
 document.addEventListener('dragover',function(event){
   const drag=progressMonthDrag;
   if(!drag)return;
-  drag.point={x:event.clientX,y:event.clientY};
+  const copy=drag.kind==='private'&&event.ctrlKey;
+  drag.point={x:event.clientX,y:event.clientY,copy};
   const target=progressMonthDropTarget(drag,event.clientX,event.clientY);
-  showProgressMonthDragHint(target,event.clientY);
+  showProgressMonthDragHint(target,event.clientY,copy);
   if(target){
     event.preventDefault();
     event.stopImmediatePropagation();
-    event.dataTransfer.dropEffect='move';
+    event.dataTransfer.dropEffect=copy?'copy':'move';
     pnStopDragAutoScroll();
     document.querySelectorAll('.meet-drop-active').forEach(el=>el.classList.remove('meet-drop-active'));
   }else if(!progressMonthDragFrame){
@@ -626,7 +627,7 @@ document.addEventListener('dragover',function(event){
 },true);
 document.addEventListener('scroll',function(event){
   const drag=progressMonthDrag,point=drag?.point;
-  if(point&&event.target===drag.scroller)showProgressMonthDragHint(progressMonthDropTarget(drag,point.x,point.y),point.y);
+  if(point&&event.target===drag.scroller)showProgressMonthDragHint(progressMonthDropTarget(drag,point.x,point.y),point.y,point.copy);
 },true);
 document.addEventListener('dragleave',function(event){
   if(!progressMonthDrag||event.relatedTarget)return;
@@ -654,22 +655,23 @@ document.addEventListener('drop',async function(event){
   const target=drag&&progressMonthDropTarget(drag,event.clientX,event.clientY);
   endProgressMonthDrag();
   if(!target)return;
+  const copy=drag.kind==='private'&&event.ctrlKey;
   event.preventDefault();
   event.stopImmediatePropagation();
   pnStopDragAutoScroll();
   progressMonthMoveBusy=true;
   try{
     const {source,kind}=drag,{date}=target;
-    if(kind==='private')await movePrivateNoteAcrossMonth(source,date);
+    if(kind==='private')await movePrivateNoteAcrossMonth(source,date,copy);
     else if(kind==='meeting')await moveMeetingAcrossMonth(source,date);
     else{
       const moved=await moveScheduleEntry(source,source.projId,date,false);
       if(!moved?.length)throw new Error('找不到要移動的工程項目。');
       progressUndoPush({action:'evDrop',label:'移動工程項目',targets:moved});
     }
-    showProgressMonthMoveNotice('已移至 '+date.replaceAll('-','/'));
+    showProgressMonthMoveNotice((copy?'已複製至 ':'已移至 ')+date.replaceAll('-','/'));
   }catch(error){
-    showProgressMonthMoveNotice('移動未儲存：'+error.message,true);
+    showProgressMonthMoveNotice((copy?'複製未儲存：':'移動未儲存：')+error.message,true);
   }finally{
     progressMonthMoveBusy=false;
     setSynced();

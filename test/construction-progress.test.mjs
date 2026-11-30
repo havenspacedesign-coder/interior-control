@@ -199,14 +199,26 @@ try {
         [first]: [original], [second]: [occupied],
       });
 
+      await moveNote({ type, ds: first, idx: 0, item: original }, second, true);
+      const copied = (await getDocFromServer(ref)).data()[type];
+      assert.deepEqual(copied, {
+        [first]: [{ ...original, color: '#534AB7' }], [second]: [occupied, original],
+      });
+
+      await moveNote({ type, ds: second, idx: 1, item: original }, first, true);
+      const copiedBack = (await getDocFromServer(ref)).data()[type];
+      assert.deepEqual(copiedBack, { ...copied, [first]: [...copied[first], original] });
+
+      await setDoc(ref, { [type]: { [first]: [original], [second]: [occupied] } });
       const edited = { ...original, color: '#ee1122' };
       await updateDoc(ref, { [type + '.' + first]: [edited] });
       await assert.rejects(moveNote({ type, ds: first, idx: 0, item: original }, second), /記事已被更新/);
+      await assert.rejects(moveNote({ type, ds: first, idx: 0, item: original }, second, true), /記事已被更新/);
       assert.deepEqual((await getDocFromServer(ref)).data()[type], {
         [first]: [edited], [second]: [occupied],
       });
     }
-    console.log('PASS: Firestore cross-month work and personal note round trips survive map key reordering and reject concurrent edits.');
+    console.log('PASS: Firestore cross-month work and personal note moves and copies preserve note data and reject concurrent edits.');
   }
   for (const role of roles) {
     const { db, uid } = accounts.get(role);
