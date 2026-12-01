@@ -104,7 +104,7 @@ const grounded=(topicKey,originalQuestion,source,page,excerpt,options={})=>({top
 const drawingQuestion=grounded('layout-choice','為什麼選擇這個平面配置？','drawing',1,drawingText);
 
 async function request({role='manager',status='active',previousBatch=0,pending=false,token='synthetic-token',output,
-  hasPdfs=true,hasRecognizedDrawing=true,savedHash=hash,skipped=false}={}){
+  hasPdfs=true,hasRecognizedDrawing=true,savedHash=hash,skipped=false,otherSkippedCount=0,modelHttpStatus=200}={}){
   const originalFetch=globalThis.fetch,originalKey=process.env.OPENAI_API_KEY;
   process.env.OPENAI_API_KEY='test-only';
   const captured=[];
@@ -133,7 +133,9 @@ async function request({role='manager',status='active',previousBatch=0,pending=f
       if(query.from[0].collectionId==='aiDbQuestions')return json(previousBatch||pending?[{document:doc('answered',{
         batch:1,topicKey:material.topicKey,originalQuestion:material.originalQuestion,status:pending?'pending':skipped?'skipped':'answered',
         answerRevisionId:'answer-current',mainAnswer:'虛構確認回答',updatedAt:first,
-      })}]:[]);
+      })},...Array.from({length:otherSkippedCount},(_,index)=>({document:doc('skipped-'+index,{
+        batch:1,topicKey:'skipped-'+index,originalQuestion:'略過的經驗問題 '+index,status:'skipped',
+      })}))]:[]);
       assert.equal(query.from[0].collectionId,'aiDbFiles');
       return json((hasPdfs?['drawing','quote','change']:[]).map(kind=>({document:doc(kind+'-a',
         {id:kind+'-a',caseId:'case-a',kind,storagePath:'aiDatabase/cases/case-a/'+kind,name:kind+'.pdf',size:pdf.length})})));
@@ -141,6 +143,7 @@ async function request({role='manager',status='active',previousBatch=0,pending=f
     if(url.startsWith('https://firebasestorage.googleapis.com/'))return new Response(pdf);
     assert.equal(url,'https://api.openai.com/v1/responses');
     captured.push(JSON.parse(options.body));
+    if(modelHttpStatus!==200)return new Response(null,{status:modelHttpStatus});
     return json({status:'completed',output_text:JSON.stringify(output??{questions:[drawingQuestion],suggestions:[]})});
   };
   try{
@@ -233,12 +236,40 @@ test('no reliable saved drawing means no drawing question even when the full PDF
 });
 
 test('a skipped topic stays in the next prompt without becoming an answer',async()=>{
-  const {response,captured}=await request({previousBatch:1,skipped:true,output:{suggestions:[],
+  const {response,captured}=await request({previousBatch:1,skipped:true,otherSkippedCount:4,output:{suggestions:[],
     questions:[grounded(material.topicKey,'有哪些材料取捨考量？','quote',1,budgetText),drawingQuestion]}});
   const context=JSON.parse(captured[0].input[0].content[0].text);
-  assert.equal(context.previousQuestions[0].status,'skipped');
+  assert.deepEqual(context.previousQuestions.map(row=>row.status),Array(5).fill('skipped'));
   assert.deepEqual(context.answers,[]);
   assert.deepEqual(response.body.learning.questions.map(row=>row.topicKey),[drawingQuestion.topicKey]);
+  assert.deepEqual(response.body.learning.diagnostics.rejected,{duplicate_skipped:1});
+});
+
+test('an empty model reply is distinguishable from a batch with every question rejected',async()=>{
+  let result=await request({previousBatch:1,skipped:true,hasPdfs:false,output:{questions:[],suggestions:[]}});
+  assert.deepEqual(result.response.body.learning.diagnostics,{
+    stage:'complete',modelStatus:'completed',modelHttpStatus:200,rawQuestions:0,acceptedQuestions:0,rejected:{},
+    context:{pdfCount:0,verifiedRows:0,drawingPages:0,skippedQuestions:1},
+  });
+  result=await request({previousBatch:1,skipped:true,hasRecognizedDrawing:false,output:{suggestions:[],questions:[
+    drawingQuestion,
+    grounded(material.topicKey,'有哪些材料取捨考量？','quote',1,budgetText),
+    grounded('invalid-page','現場有哪些施工考量？','change',50,changeText),
+    grounded('unmatched','現場有哪些施工考量？','change',1,'Nonexistent acoustic duct'),
+  ]}});
+  const {questions,diagnostics}=result.response.body.learning;
+  assert.deepEqual(questions,[]);
+  assert.equal(diagnostics.rawQuestions,4);
+  assert.equal(diagnostics.acceptedQuestions,0);
+  assert.deepEqual(diagnostics.rejected,{drawing_page_unavailable:1,duplicate_skipped:1,invalid_page:1,excerpt_not_found:1});
+});
+
+test('an upstream error remains an API error rather than an empty batch',async()=>{
+  const {response,captured}=await request({modelHttpStatus:429});
+  assert.equal(captured.length,1);
+  assert.equal(response.code,429);
+  assert.match(response.body.message,/無法產生學習問題/u);
+  assert.equal(response.body.learning,undefined);
 });
 test('staff, resigned, anonymous and a pending batch cannot trigger an AI request',async()=>{
   for(const [options,code] of [[{role:'staff'},403],[{status:'resigned'},403],[{token:null},401],[{pending:true},409]]){

@@ -16,24 +16,27 @@ const canonical=value=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{
 const trimmed=(value,length)=>typeof value==='string'&&value.trim().length<=length?value.trim():'';
 
 // Recheck both the AI response and the current case state before writing.
-export function newLearningQuestions(candidates,previous,allowedSources=sourceKinds){
-  const topics=new Set(previous.map(row=>canonical(row.topicKey||'')));
-  const messages=new Set(previous.map(row=>canonical(row.originalQuestion||'')));
+export function newLearningQuestions(candidates,previous,allowedSources=sourceKinds,onReject=()=>{}){
+  const topics=new Map(previous.map(row=>[canonical(row.topicKey||''),row.status??'previous']));
+  const messages=new Map(previous.map(row=>[canonical(row.originalQuestion||''),row.status??'previous']));
   const selected=[];
   let hasBudget=false;
   for(const candidate of Array.isArray(candidates)?candidates:[]){
     const text=trimmed(candidate?.originalQuestion,350),topicKey=trimmed(candidate?.topicKey,100);
     const topic=canonical(topicKey),message=canonical(text);
     const sources=Array.isArray(candidate?.sources)?[...new Set(candidate.sources.filter(source=>allowedSources.includes(source)))]:[];
-    if(!message||!topic||!sources.length||messages.has(message)||topics.has(topic)||
-      (typeof candidate?.proposedQuestion==='string'&&messages.has(canonical(candidate.proposedQuestion)))||
-      !Object.hasOwn(LEARNING_TOPIC_LABELS,candidate?.category))continue;
+    if(!message||!topic||!sources.length||!Object.hasOwn(LEARNING_TOPIC_LABELS,candidate?.category)){
+      onReject('invalid_question');continue;
+    }
+    const duplicate=messages.get(message)??topics.get(topic)??
+      (typeof candidate?.proposedQuestion==='string'?messages.get(canonical(candidate.proposedQuestion)):undefined);
+    if(duplicate){onReject(duplicate==='skipped'?'duplicate_skipped':'duplicate_question');continue;}
     const background=trimmed(candidate.background,350);
     const intent=Object.hasOwn(LEARNING_INTENT_REASONS,candidate.intent)?candidate.intent:null;
     const budget=Boolean(intent)&&(candidate.category==='budget'||intent==='budgetTradeoff');
-    if(budget&&hasBudget)continue;
+    if(budget&&hasBudget){onReject('budget_limit');continue;}
     hasBudget||=budget;
-    topics.add(topic);messages.add(message);
+    topics.set(topic,'current');messages.set(message,'current');
     const page=Number.isSafeInteger(candidate.sourcePage)&&candidate.sourcePage>0?candidate.sourcePage:null;
     selected.push({topicKey,originalQuestion:text,category:candidate.category,sources,
       ...(background&&intent?{background,intent,sourcePage:page}:{}),

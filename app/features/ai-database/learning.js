@@ -4,6 +4,28 @@ import {LEARNING_ANSWER_LIMIT,LEARNING_INTENT_REASONS,LEARNING_TOPIC_LABELS,lear
 
 const sourceLabels={basic:'案件基本資料',knowledge:'已驗證案件知識',answer:'管理員回答'};
 const timestamp=value=>value?date(value):'—';
+const rejectionLabels={
+  answer_documented:'文件或既有回答已有答案',answer_uncertain:'無法確認答案是否已有記載',
+  not_experience:'屬於查資料或非經驗問題',invalid_question:'題目格式不符',invalid_excerpt:'來源摘錄格式不符',
+  invalid_source:'來源缺失或格式不符',invalid_page:'來源頁碼無效',pdf_unavailable:'無法開啟來源 PDF',
+  pdf_text_unavailable:'無法取得來源頁的文字',excerpt_not_found:'摘錄與來源不符',
+  drawing_page_unavailable:'缺少可用的施工圖逐頁辨識紀錄',duplicate_skipped:'與已略過的題目重複',
+  duplicate_question:'與本批或既有題目重複',budget_limit:'超出本批預算題上限',batch_limit:'超出本批處理上限',
+};
+
+function emptyLearningMessage(diagnostics,mode){
+  if(!Number.isSafeInteger(diagnostics?.rawQuestions)){
+    return mode==='local'?'本機示範題目已用完。':'目前沒有新的學習問題，本次回覆未提供原因。';
+  }
+  const {rawQuestions,rejected,context}=diagnostics;
+  if(!rawQuestions){
+    const counts=context?(`本次可用資料包含 ${context.pdfCount} 份 PDF、${context.verifiedRows} 筆已驗證知識及 ${context.drawingPages} 頁已辨識施工圖。`):'';
+    return '模型本次回傳 0 題，未新增學習問題。'+counts;
+  }
+  const reasons=Object.entries(rejectionLabels).flatMap(([key,label])=>
+    Number.isSafeInteger(rejected?.[key])&&rejected[key]>0?[`${label} ${rejected[key]} 題`]:[]);
+  return `模型產生 ${rawQuestions} 題，通過篩選 0 題。`+(reasons.length?reasons.join('、')+'。':'本次回覆未提供篩選原因。');
+}
 const localQuestions=[
   {topicKey:'design-priority',category:'design',intent:'designIntent',sources:['basic'],originalQuestion:'這個示範案件最優先解決的使用需求是什麼？'},
   {topicKey:'material-conditions',category:'materials',intent:'materialTradeoff',sources:['basic'],originalQuestion:'選擇主要材料時，需要優先考量哪些使用或保養條件？'},
@@ -137,10 +159,11 @@ export function createLearningController(root,{getCaseId,getState,getMode,canMan
           suggestions:answer&&previousBatch===1?[{questionId:answer.id,answerRevisionId:answer.answerRevisionId,
             conditions:'本機測試：需具備與示範案件相同的使用需求。'}]:[]};
       }else batch=await requestLearning(project.id,previousBatch,getIdToken);
-      if(batch.questions.length||batch.suggestions.length)await save({type:'learning.batch',
-        payload:{...batch,id:project.id,questionIds:batch.questions.map(()=>newId())}});
-      return batch.questions.length?`已儲存 ${batch.questions.length} 題新問題。`
-        :batch.suggestions.length?'目前沒有新問題，已更新公司共用建議。':'目前沒有新的學習問題。';
+      const {diagnostics,...result}=batch;
+      if(result.questions.length||result.suggestions.length)await save({type:'learning.batch',
+        payload:{...result,id:project.id,questionIds:result.questions.map(()=>newId())}});
+      if(result.questions.length)return `已儲存 ${result.questions.length} 題新問題。`;
+      return emptyLearningMessage(diagnostics,getMode())+(result.suggestions.length?'已更新公司共用建議。':'');
     });
   });
   function remember(form){

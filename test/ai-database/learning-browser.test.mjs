@@ -13,6 +13,7 @@ const html=`<!doctype html><meta charset="utf-8"><main id="panel-ai-database"></
     user:()=>({uid:'synthetic-manager'}),canManage:()=>true,
     getIdToken:()=>{throw Error('The local preview must never request a production token.');},
   });
+
   app.render();
 </script>`;
 
@@ -81,5 +82,46 @@ test('local browser saves questions, incremental answers, edits and suggestion c
       assert.equal(await queue.locator('form').count(),2);
       assert.deepEqual(cloudCalls,[]);
       assert.deepEqual(errors,[]);
+    }finally{await browser.close();}
+  });
+
+test('the learning screen distinguishes zero model questions from zero questions surviving filters',
+  {skip:!playwright,timeout:20000},async()=>{
+    const {chromium}=createRequire(import.meta.url)(playwright);
+    const browser=await chromium.launch({channel:'chrome',headless:true});
+    try{
+      const page=await browser.newPage();
+      const screen=origin+'/case-learning-zero-harness';
+      const responses=[
+        {rawQuestions:0,context:{pdfCount:3,verifiedRows:0,drawingPages:0},rejected:{}},
+        {rawQuestions:5,rejected:{duplicate_skipped:2,drawing_page_unavailable:3}},
+      ];
+      await page.route('**/*',route=>{
+        const url=route.request().url();
+        if(url===screen)return route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html>
+          <main><div data-learning-history></div><div data-learning-queue></div></main>
+          <script type="module">
+          import {createLearningController} from '/app/features/ai-database/learning.js';
+          const state={cases:[{id:'case-a',contentRevision:9}],answerRevisions:[],questions:
+            Array.from({length:5},(_,i)=>({id:'q'+i,caseId:'case-a',batch:1,status:'skipped',originalQuestion:'Skipped '+i}))};
+          createLearningController(document.querySelector('main'),{getCaseId:()=> 'case-a',
+            getState:()=>state,getMode:()=> 'production',canManage:()=>true,canAct:()=>true,
+            hasUnsavedCase:()=>false,getIdToken:()=> 'synthetic-token',
+            commit:()=>{throw Error('An empty batch must not be saved');}}).render();
+          </script>`});
+        if(url===origin+'/api/ai-case-analyze'){
+          assert.equal(route.request().postDataJSON().previousBatch,1);
+          return route.fulfill({json:{learning:{previousBatch:1,sourceRevision:9,questions:[],suggestions:[],diagnostics:responses.shift()}}});
+        }
+        return url.startsWith(origin+'/')?route.continue():route.abort();
+      });
+      await page.goto(screen);
+      const generate=page.getByRole('button',{name:'繼續 AI 學習'});
+      await generate.click();
+      await page.getByRole('status').filter({hasText:/模型本次回傳 0 題.*0 筆已驗證知識/u}).waitFor();
+      await generate.click();
+      await page.getByRole('status').filter({hasText:/模型產生 5 題.*辨識紀錄 3 題.*略過的題目重複 2 題/u}).waitFor();
+      assert.equal(await page.getByText('已略過／無效問題（5）').count(),1);
+      assert.equal(await generate.isEnabled(),true);
     }finally{await browser.close();}
   });

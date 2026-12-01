@@ -93,27 +93,36 @@ const experienceQuestions={
   budgetTradeoff:'當時如何決定哪些需求要優先保留，哪些可以調整？',
 };
 
-function groundedQuestion(row,{basic,answers,pages,documents,verified}){
+function groundedQuestion(row,{basic,answers,pages,documents,verified,documentTypes},reject){
   const {source,page,excerpt}=row?.basis??{};
   const question=row?.originalQuestion;
+  if(row?.answerAvailability==='documented')return reject('answer_documented');
+  if(row?.answerAvailability==='uncertain')return reject('answer_uncertain');
   if(row?.answerAvailability!=='missing'||!Object.hasOwn(LEARNING_INTENT_REASONS,row.intent)||
-    typeof question!=='string'||!experience.test(question)||lookupSubject.test(question)&&lookup.test(question)||
-    typeof excerpt!=='string'||excerpt.length>100||(excerpt.match(/\p{L}/gu)?.length??0)<(source==='basic'?2:4))return null;
+    typeof question!=='string')return reject('invalid_question');
+  if(!experience.test(question)||lookupSubject.test(question)&&lookup.test(question))return reject('not_experience');
+  if(typeof excerpt!=='string'||excerpt.length>100||
+    (excerpt.match(/\p{L}/gu)?.length??0)<(source==='basic'?2:4))return reject('invalid_excerpt');
   let answer;
   if(pdfKinds.includes(source)){
+    if(!documentTypes.includes(source))return reject('invalid_source');
+    if(!Number.isSafeInteger(page)||page<1)return reject('invalid_page');
+    if(source==='drawing'&&!pages.some(row=>row.page===page))return reject('drawing_page_unavailable');
+    const document=documents.get(source);
+    if(!document)return reject('pdf_unavailable');
     const reference=locateCitation({source,page},documents);
-    if(!reference||source==='drawing'&&!pages.some(row=>row.page===page))return null;
+    if(!reference)return reject('invalid_page');
     const literal=factBlocks(reference,documents,original=>factTextMatches(original,excerpt),3,true);
     const verifiedDrawing=source==='drawing'&&verified.some(item=>typeof item.text==='string'&&
       item.citations.some(ref=>ref.source==='drawing'&&ref.page===page)&&factTextMatches(normalizeFact(item.text),excerpt));
-    if(!literal&&!verifiedDrawing)return null;
+    if(!literal&&!verifiedDrawing)return reject(document.texts.get(page)?'excerpt_not_found':'pdf_text_unavailable');
   }else if(source==='basic'&&page===null){
     if(![basic.houseType,basic.note,...(Array.isArray(basic.scopes)?basic.scopes:[])].some(value=>
-      typeof value==='string'&&factTextMatches(normalizeFact(value),excerpt)))return null;
+      typeof value==='string'&&factTextMatches(normalizeFact(value),excerpt)))return reject('excerpt_not_found');
   }else if(source==='answer'&&page===null){
     answer=answers.find(row=>factTextMatches(normalizeFact(row.answer),excerpt));
-    if(!answer)return null;
-  }else return null;
+    if(!answer)return reject('excerpt_not_found');
+  }else return reject('invalid_source');
   const background=excerpt.replace(/\s+/gu,' ').trim();
   // Use only the checked excerpt as the question's premise.
   return {...row,proposedQuestion:question,originalQuestion:`關於「${background}」，${experienceQuestions[row.intent]}`,
@@ -121,10 +130,24 @@ function groundedQuestion(row,{basic,answers,pages,documents,verified}){
     ...(answer?{sourceAnswerRevisionId:answer.answerRevisionId}:{})};
 }
 
-export async function generateCaseLearning({caseId,previousBatch,token,ask}){
+export async function generateCaseLearning(options){
+  const diagnostics={stage:'request',modelStatus:'not_requested',rawQuestions:null,acceptedQuestions:0,rejected:{}};
+  try{
+    return await buildCaseLearning(options,diagnostics);
+  }catch(error){
+    diagnostics.failed=true;
+    throw error;
+  }finally{
+    // Vercel request logs contain counts and fixed labels only.
+    console.info('ai_case_learning',JSON.stringify(diagnostics));
+  }
+}
+
+async function buildCaseLearning({caseId,previousBatch,token,ask},diagnostics){
   if(typeof caseId!=='string'||!/^[a-zA-Z0-9_-]{1,120}$/.test(caseId)||!Number.isSafeInteger(previousBatch)||previousBatch<0)
     throw fail(400,'案件學習請求格式不正確。');
   const signal=AbortSignal.timeout(145000);
+  diagnostics.stage='read_history';
   const result=await firestoreInput(ROOT+':runQuery',token,signal,{structuredQuery:{
     from:[{collectionId:'aiDbQuestions'}],
     where:{fieldFilter:{field:{fieldPath:'caseId'},op:'EQUAL',value:{stringValue:caseId}}},
@@ -133,6 +156,7 @@ export async function generateCaseLearning({caseId,previousBatch,token,ask}){
   const batch=learningBatch(previous);
   if(batch!==previousBatch||previous.some(row=>row.status==='pending'))throw fail(409,'學習問題已變更。請重新載入並回答目前批次。');
   const casePath=ROOT+'/aiDbCases/'+caseId;
+  diagnostics.stage='read_sources';
   const [pdfs,latestDocument]=await Promise.all([
     readCasePdfs(caseId,token,signal),
     firestoreInput(casePath+'/aiKnowledge/latest',token,signal),
@@ -146,24 +170,44 @@ export async function generateCaseLearning({caseId,previousBatch,token,ask}){
     .sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0,20)
     .map(({id,answerRevisionId,originalQuestion,mainAnswer,scope})=>({questionId:id,answerRevisionId,originalQuestion,answer:mainAnswer,scope}));
   const allowed=['basic',...pdfs.documentTypes.filter(kind=>kind!=='drawing'||pages.length),...(answers.length?['answer']:[])];
+  const verified=Object.values(knowledge??{}).flat();
+  diagnostics.context={pdfCount:pdfs.documentTypes.length,verifiedRows:verified.length,drawingPages:pages.length,
+    skippedQuestions:previous.filter(row=>row.status==='skipped').length};
+  diagnostics.stage='model_request';
+  diagnostics.modelStatus='requested';
   const response=await ask({instructions,text:{format},max_output_tokens:2700,input:[{role:'user',content:[
     {type:'input_text',text:JSON.stringify({basic,availableSources:allowed,previousQuestions,answers,verifiedKnowledge:knowledge,
       drawingRecognition:{status:pages.length?'saved_recognition_available':'no_reliable_saved_page',pages}})},
     ...pdfs.content,
   ]}]},signal);
-  if(!response.ok)throw fail(response.status===429?429:502,'無法產生學習問題，請稍後再試。');
+  diagnostics.modelHttpStatus=response.status;
+  if(!response.ok){
+    diagnostics.modelStatus='http_error';
+    throw fail(response.status===429?429:502,'無法產生學習問題，請稍後再試。');
+  }
+  diagnostics.stage='model_response';
+  diagnostics.modelStatus='invalid_response';
   const data=await response.json();
   let output;
   try{if(data.status==='completed')output=JSON.parse(responseText(data));}catch{/* Invalid output is never saved. */}
   if(!Array.isArray(output?.questions)||!Array.isArray(output?.suggestions))throw fail(502,'AI 未回傳完整的學習問題，請重試。');
+  diagnostics.modelStatus='completed';
+  diagnostics.rawQuestions=output.questions.length;
+  diagnostics.stage='filter_questions';
   const candidates=output.questions.slice(0,8);
   const citations=candidates.flatMap(row=>allowed.includes(row?.basis?.source)&&pdfKinds.includes(row.basis.source)
     ?[{citations:[row.basis]}]:[]);
   const documents=citations.length?await inspectPdfEvidence(pdfs.pdfBytesByKind,{work:citations},
     pdfs.sources.filter(file=>citations.some(row=>row.citations[0].source===file.kind))):new Map();
-  const verified=Object.values(knowledge??{}).flat();
-  const grounded=candidates.map(row=>groundedQuestion(row,{basic,answers,pages,documents,verified})).filter(Boolean);
+  const reject=reason=>{diagnostics.rejected[reason]=(diagnostics.rejected[reason]??0)+1;return null;};
+  const grounded=candidates.map(row=>groundedQuestion(row,{basic,answers,pages,documents,verified,
+    documentTypes:pdfs.documentTypes},reject)).filter(Boolean);
+  const questions=newLearningQuestions(grounded,previous,allowed,reject);
+  diagnostics.acceptedQuestions=questions.length;
+  const overLimit=diagnostics.rawQuestions-questions.length-Object.values(diagnostics.rejected).reduce((total,count)=>total+count,0);
+  if(overLimit)diagnostics.rejected.batch_limit=overLimit;
+  diagnostics.stage='complete';
   return {previousBatch:batch,sourceRevision:pdfs.project.contentRevision,sourceRunId:publishedKnowledgeRun(latest),
-    questions:newLearningQuestions(grounded,previous,allowed),suggestions:learningSuggestions(output.suggestions,answers
+    diagnostics,questions,suggestions:learningSuggestions(output.suggestions,answers
       .map(row=>({id:row.questionId,status:'answered',answerRevisionId:row.answerRevisionId})))};
 }
