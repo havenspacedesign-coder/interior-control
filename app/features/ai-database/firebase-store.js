@@ -1,6 +1,7 @@
 import {initialState,applyCommand,assertManager} from './model.js';
 import {publishedKnowledgeRun} from './summary-format.js';
 import {createFirestoreAnalysisRules} from './analysis-rule-store.js';
+const PRODUCTION_COSTS='aiDbDesignCosts';
 export const EMULATOR_PROJECT='demo-haven-ai';
 export const COLLECTIONS={categories:'aiDbTestCategories',cases:'aiDbTestCases',files:'aiDbTestFiles',knowledge:'aiDbTestKnowledge',analysisRuns:'aiDbTestAnalysisRuns',questions:'aiDbTestQuestions',answerRevisions:'aiDbTestAnswerRevisions'};
 const productionCollections={
@@ -63,19 +64,34 @@ function createFirebaseStore({db,auth,storage,fs,storageSdk,collections,metaColl
       ||parts.slice(2).some(id=>!id||id==='.'||id==='..'))throw Error('AI 檔案路徑不正確。');
     return storageSdk.ref(storage,path);
   }
-  async function load(){
-    await identity();
+  async function loadState(user){
+    const canManageDesignCosts=mode==='production'&&user.role==='manager';
+    const stateFields={canManageDesignCosts};
     for(let attempt=0;attempt<3;attempt++){
-      const before=await fs.getDocFromServer(meta);if(!before.exists())return initialState();
-      const state={...initialState(),revision:before.data().revision,cleanupPaths:before.data().cleanupPaths||[]};
-      await Promise.all(Object.entries(collections).map(async([key,name])=>{const result=await fs.getDocsFromServer(fs.collection(db,name));state[key]=result.docs.map(doc=>{const {serverUpdatedAt,...data}=doc.data();return data;});}));
+      const before=await fs.getDocFromServer(meta);if(!before.exists())return {...initialState(),...stateFields};
+      const state={...initialState(),...stateFields,revision:before.data().revision,cleanupPaths:before.data().cleanupPaths||[]};
+      const read=async(key,name)=>{const result=await fs.getDocsFromServer(fs.collection(db,name));state[key]=result.docs.map(doc=>{const {serverUpdatedAt,...data}=doc.data();return data;});};
+      const reads=Object.entries(collections).map(([key,name])=>read(key,name));
+      if(canManageDesignCosts)reads.push(read('designCosts',PRODUCTION_COSTS).catch(()=>{
+        state.designCostLoadError='無法載入設計成本案例。請確認存取權限，或重新載入後再試。';
+      }));
+      await Promise.all(reads);
       const after=await fs.getDocFromServer(meta);if(after.data()?.revision===state.revision)return state;
     }throw Error('其他管理員正在更新資料，請稍後再試。');
   }
+  async function load(){return loadState(await identity());}
   return {
     mode,label,load,filePath,identity,
     analysisRules:createFirestoreAnalysisRules({db,auth,fs,identity,categories:collections.categories}),
-    ...(mode==='production'?{async listCaseAnalysis(caseId,cursor=null){
+    ...(mode==='production'?{async loadDesignCostEvidence(caseId){
+      const {uid,role}=await identity();
+      if(role!=='manager')throw Error('只有管理員可以讀取成本案例的驗證工項。');
+      const snapshot=await fs.getDocFromServer(fs.doc(db,collections.cases,caseId,'aiKnowledge','latest'));
+      if(auth.currentUser?.uid!==uid)assertManager(null);
+      const latest=snapshot.data(),runId=publishedKnowledgeRun(latest);
+      return runId?{runId,sections:latest.summary,sources:latest.sources,evidencePolicyVersion:latest.evidencePolicyVersion,
+        knowledgeSave:{publication:{trustedRunId:runId}}}:null;
+    },async listCaseAnalysis(caseId,cursor=null){
       const {uid}=await identity();
       const path=[collections.cases,caseId];
       const pageSize=20;
@@ -134,11 +150,15 @@ function createFirebaseStore({db,auth,storage,fs,storageSdk,collections,metaColl
       };
     },
     async commit(command,expectedRevision){
-      const user=await identity(),before=await load();if(before.revision!==expectedRevision)throw Error('資料已由其他管理員修改，請重新載入後再儲存。');
+      const user=await identity(),before=await loadState(user);
+      if(before.revision!==expectedRevision)throw Error('資料已由其他管理員修改，請重新載入後再儲存。');
+      if(command.type.startsWith('designCost.')&&(!before.canManageDesignCosts||before.designCostLoadError))
+        throw Error(before.designCostLoadError||'只有管理員可以管理設計成本案例。');
       const next=applyCommand(before,command,user);
+      const writable=before.canManageDesignCosts&&!before.designCostLoadError?{...collections,designCosts:PRODUCTION_COSTS}:collections;
       await fs.runTransaction(db,async tx=>{
         const snapshot=await tx.get(meta);if((snapshot.data()?.revision||0)!==expectedRevision)throw Error('資料已由其他管理員修改，請重新載入後再儲存。');
-        for(const [key,name] of Object.entries(collections)){
+        for(const [key,name] of Object.entries(writable)){
           const old=new Map(before[key].map(row=>[row.id,row])),fresh=new Map(next[key].map(row=>[row.id,row]));
           for(const row of next[key])if(!snapshot.exists()||JSON.stringify(old.get(row.id))!==JSON.stringify(row))tx.set(fs.doc(db,name,row.id),{...row,serverUpdatedAt:fs.serverTimestamp()});
           for(const row of before[key])if(!fresh.has(row.id))tx.delete(fs.doc(db,name,row.id));

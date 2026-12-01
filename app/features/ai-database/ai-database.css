@@ -111,3 +111,12 @@
 .aidb-learning-answer{white-space:pre-wrap}
 .aidb-learning-card details>summary,.aidb-section[open] .aidb-learning-card details>summary{padding:4px 0;border:0;font-weight:500}
 .aidb-learning-status[role=alert]{color:var(--red)}
+.aidb-dialog.aidb-cost-dialog{width:720px;max-width:calc(100vw - 24px);box-sizing:border-box}
+.aidb-cost-dialog .aidb-form-grid{padding:0}
+.aidb-cost-dialog .aidb-cost-field{display:grid;gap:12px;border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-top:14px;min-width:0}
+.aidb-cost-dialog .aidb-cost-field legend{padding:0 4px;font-weight:600}
+.aidb-cost-dialog .aidb-cost-field .aidb-actions{justify-content:flex-start;margin-top:0}
+.aidb-cost-dialog [data-cost-options]:empty,.aidb-cost-dialog [data-cost-lines]:empty{display:none}
+.aidb-cost-dialog .aidb-scope label{flex-direction:row;align-items:center}
+.aidb-cost-dialog .aidb-scope input[type=checkbox]{width:auto}
+.aidb-cost-dialog [hidden]{display:none}

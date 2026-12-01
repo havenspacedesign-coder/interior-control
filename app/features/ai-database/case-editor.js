@@ -3,6 +3,7 @@ import {categoryModule} from './module-registry.js';
 import {esc,date} from './ui-utils.js';
 import {renderFile as fileMarkup} from './file-view.js';
 import {renderAnalysis} from './analysis-client.js';
+import {renderDesignCosts} from './design-cost.js';
 const FILE_DISPLAY_ORDER=['drawing','quote','change','photo'];
 
 function renderFileGroup(kind,files){
@@ -16,7 +17,7 @@ function renderFileGroup(kind,files){
     ${group.length?`<div class="${photo?'aidb-photo-grid':'aidb-document-list'}">${group.map(fileMarkup).join('')}</div>`:'<p class="aidb-muted aidb-small">尚未上傳</p>'}
   </section>`;
 }
-export function renderCaseContent(state,{selectedCategory,selectedCase,analysis}){
+export function renderCaseContent(state,{selectedCategory,selectedCase,analysis,canManageDesignCosts=false}){
     const category=state.categories.find(c=>c.id===selectedCategory),project=state.cases.find(c=>c.id===selectedCase);
     if(!category)return '<section class="card aidb-empty">請選擇左側分類，或新增大分類。</section>';
     if(!categoryModule(category).supportsCases)return `<section class="card aidb-empty"><h2>${esc(category.name)}</h2><p>此分類的專屬內容尚未建立。</p></section>`;
@@ -27,5 +28,6 @@ export function renderCaseContent(state,{selectedCategory,selectedCase,analysis}
     <details class="card aidb-section" open><summary>2. 案件檔案</summary><div class="aidb-section-body">${FILE_DISPLAY_ORDER.map(kind=>renderFileGroup(kind,files)).join('')}</div></details>
     <details class="card aidb-section" open><summary>3. AI 理解摘要</summary><div class="aidb-section-body">${renderAnalysis(analysis)}</div></details>
     <details class="card aidb-section" open><summary>4. AI 學習紀錄</summary><div class="aidb-section-body aidb-learning-list" data-learning-history></div></details>
-    <details class="card aidb-section" open><summary>5. AI 待回答問題</summary><div class="aidb-section-body aidb-learning-list" data-learning-queue></div></details>`;
+    <details class="card aidb-section" open><summary>5. AI 待回答問題</summary><div class="aidb-section-body aidb-learning-list" data-learning-queue></div></details>
+    ${canManageDesignCosts?renderDesignCosts(state.designCosts,project,files,state.designCostLoadError):''}`;
   }

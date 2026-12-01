@@ -1,5 +1,13 @@
 import {initialState,applyCommand,assertManager} from './model.js';
 import {createLocalAnalysisRules} from './analysis-rule-store.js';
+import {DESIGN_COST_KIND} from './design-cost-model.js';
+function previewState(state){
+  if(!state)return initialState();
+  const old=state.knowledge.filter(row=>row.kind===DESIGN_COST_KIND);
+  const current=state.designCosts??[];
+  return {...state,knowledge:state.knowledge.filter(row=>row.kind!==DESIGN_COST_KIND),
+    designCosts:[...current,...old.filter(row=>!current.some(saved=>saved.id===row.id))]};
+}
 // Local preview persists original Blob data, never a temporary object URL.
 export async function createLocalStore(identity,rulesIdentity=identity){
   const request=indexedDB.open('havenAiDatabaseTestV1',1);
@@ -12,11 +20,11 @@ export async function createLocalStore(identity,rulesIdentity=identity){
   const store={
     mode:'local',label:'本機預覽：資料與檔案保存在此瀏覽器；尚未連接管理員共用資料庫。',
     analysisRules:createLocalAnalysisRules(db,rulesIdentity),
-    async load(){return await read('state','main')||initialState();},
+    async load(){return previewState(await read('state','main'));},
     async commit(command,expectedRevision){
       access();return new Promise((resolve,reject)=>{
         const tx=db.transaction('state','readwrite'),os=tx.objectStore('state'),r=os.get('main');let next,failure;
-        r.onsuccess=()=>{try{const current=r.result||initialState();if(current.revision!==expectedRevision)throw Error('資料已由其他視窗修改，請重新載入後再儲存。');next=applyCommand(current,command,identity());os.put(next,'main');}catch(error){failure=error;tx.abort();}};
+        r.onsuccess=()=>{try{const current=previewState(r.result);if(current.revision!==expectedRevision)throw Error('資料已由其他視窗修改，請重新載入後再儲存。');next=applyCommand(current,command,identity());os.put(next,'main');}catch(error){failure=error;tx.abort();}};
         tx.oncomplete=()=>{channel?.postMessage('changed');resolve(next);};tx.onabort=()=>reject(failure||tx.error||Error('資料保存失敗。'));tx.onerror=()=>{};
       });
     },

@@ -1,4 +1,5 @@
 import {applyLearningCommand} from './learning-model.js';
+import {applyDesignCost,flagStaleDesignCosts} from './design-cost-model.js';
 
 export const HOUSE_TYPES=['新成屋','中古屋','老屋翻新','預售屋客變','其他'];
 export const SCOPES=['玄關','客廳','餐廳','廚房','主臥','次臥','書房','浴室','陽台','其他'];
@@ -6,7 +7,7 @@ export const FILE_TYPES={quote:'正式報價單 PDF',drawing:'施工圖 PDF',cha
 export const clone=value=>structuredClone(value);
 export const newId=()=>crypto.randomUUID();
 const filePaths=file=>[file.storagePath,file.thumbnailPath].filter(Boolean);
-export function initialState(){return {schemaVersion:1,revision:0,categories:[{id:'cases',name:'案件資料庫',moduleType:'cases',sortOrder:0}],cases:[],files:[],knowledge:[],analysisRuns:[],questions:[],answerRevisions:[],cleanupPaths:[]};}
+export function initialState(){return {schemaVersion:1,revision:0,categories:[{id:'cases',name:'案件資料庫',moduleType:'cases',sortOrder:0}],cases:[],files:[],knowledge:[],designCosts:[],analysisRuns:[],questions:[],answerRevisions:[],cleanupPaths:[]};}
 export function assertManager(identity){if(!identity?.uid||!['manager','admin'].includes(identity.role)||identity.status!=='active'){const error=Error('沒有 AI 資料庫管理權限。');error.code='aidb/permission-denied';throw error;}}
 export function caseFields(input){
   const name=String(input.name||'').trim();if(!name)throw Error('請輸入案件名稱。');if(name.length>120)throw Error('案件名稱不可超過 120 字。');
@@ -20,6 +21,7 @@ export function caseFields(input){
 export function sorted(rows){return [...rows].sort((a,b)=>a.sortOrder-b.sortOrder||a.id.localeCompare(b.id));}
 export function applyCommand(previous,command,user,now=new Date().toISOString()){
   assertManager(user);const state=clone(previous),p=command.payload||{},id=p.id;
+  state.designCosts??=[];
   const category=()=>{const value=state.categories.find(x=>x.id===id);if(!value)throw Error('分類已不存在。');return value;};
   const project=()=>{const value=state.cases.find(x=>x.id===id);if(!value)throw Error('案件已不存在。');return value;};
   const stamp=value=>Object.assign(value,{updatedAt:now,updatedBy:user.uid});
@@ -27,6 +29,7 @@ export function applyCommand(previous,command,user,now=new Date().toISOString())
   function discardCases(ids,keepGeneral){
     const removed=state.files.filter(f=>ids.includes(f.caseId));state.cleanupPaths.push(...removed.flatMap(filePaths));
     state.files=state.files.filter(f=>!ids.includes(f.caseId));state.cases=state.cases.filter(c=>!ids.includes(c.id));
+    state.designCosts=state.designCosts.filter(row=>!ids.includes(row.caseId));
     state.knowledge=state.knowledge.flatMap(k=>!ids.includes(k.caseId)?[k]:(keepGeneral&&k.scope==='company'&&k.confirmation==='confirmed'?[{...k,caseId:null,sourceCaseDeleted:true,sourceFiles:[],sourceCaseName:null}]:[]));
     const runIds=state.analysisRuns.filter(r=>ids.includes(r.caseId)).map(r=>r.id);
     state.analysisRuns=state.analysisRuns.filter(r=>!ids.includes(r.caseId));
@@ -62,7 +65,9 @@ export function applyCommand(previous,command,user,now=new Date().toISOString())
       project();if(!FILE_TYPES[p.file.kind]||p.file.caseId!==id||state.files.some(f=>f.id===p.file.id))throw Error('檔案資料不正確。');
       const replaced=state.files.filter(f=>f.caseId===id&&((p.file.kind!=='photo'&&f.kind===p.file.kind)||f.id===p.replaceId));
       state.cleanupPaths.push(...replaced.flatMap(filePaths));state.files=state.files.filter(f=>!replaced.includes(f));
-      state.files.push({...p.file,uploadedAt:now,uploadedBy:user.uid});touch(project());break;
+      state.files.push({...p.file,uploadedAt:now,uploadedBy:user.uid});
+      if(replaced.length)flagStaleDesignCosts(state,id);
+      touch(project());break;
     }
     case 'file.caption':{const f=state.files.find(x=>x.id===p.fileId&&x.caseId===id);if(!f||f.kind!=='photo')throw Error('照片已不存在。');f.caption=String(p.caption||'');touch(project());break;}
     case 'file.thumbnail':{
@@ -72,7 +77,9 @@ export function applyCommand(previous,command,user,now=new Date().toISOString())
       if(p.thumbnailPath!==f.storagePath+'_thumb.jpg')throw Error('縮圖路徑不正確。');
       f.thumbnailPath=p.thumbnailPath;break;
     }
-    case 'file.delete':{project();const f=state.files.find(x=>x.id===p.fileId&&x.caseId===id);if(!f)throw Error('檔案已不存在。');state.cleanupPaths.push(...filePaths(f));state.files=state.files.filter(x=>x.id!==f.id);touch(project());break;}
+    case 'file.delete':{project();const f=state.files.find(x=>x.id===p.fileId&&x.caseId===id);if(!f)throw Error('檔案已不存在。');state.cleanupPaths.push(...filePaths(f));state.files=state.files.filter(x=>x.id!==f.id);flagStaleDesignCosts(state,id);touch(project());break;}
+    case 'designCost.save':
+    case 'designCost.delete':applyDesignCost(state,command,project(),user,now);break;
     case 'learning.batch':
     case 'learning.answer':
     case 'learning.skip':
