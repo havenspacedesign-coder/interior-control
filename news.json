@@ -1,126 +1,126 @@
 {
-  "date": "2026-12-03",
-  "updatedAt": "2026-12-02T17:22:17.277Z",
+  "date": "2026-12-04",
+  "updatedAt": "2026-12-03T21:27:04.308Z",
   "news": [
     {
-      "id": "71c609f9751f939a",
+      "id": "e0efbd41ada5e99b",
       "source": "壹蘋",
       "category": "國際",
-      "title": "中國人滾出去啦！留學生害死日女大生　日議員帶頭圍堵使館",
-      "url": "https://news.nextapple.com/international/20261203/F1C0646EB1C52AB92928D197786EBA80",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/F1C0646EB1C52AB92928D197786EBA80/92e59241d212b23e13196cebbb59dab2_1280.webp",
-      "publishedAt": "2026-12-02T16:02:00.000Z",
-      "fetchedAt": "2026-12-02T17:22:17.277Z"
+      "title": "公開聽證會｜黃仁勳辯復職「歷經教訓更適任」　參議員緊咬國安、接班與董事會責任",
+      "url": "https://news.nextapple.com/international/20261204/B86BD6686EC1ABCE9D5E439DA23C2101",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B86BD6686EC1ABCE9D5E439DA23C2101/58b3be2061a10ea7a91f49e535f7160e_1280.webp",
+      "publishedAt": "2026-12-03T18:33:20.000Z",
+      "fetchedAt": "2026-12-03T21:27:04.308Z"
     },
     {
-      "id": "919d5f77de86bc63",
+      "id": "f89421c5981d8910",
       "source": "壹蘋",
       "category": "生活",
-      "title": "週末晴熱回歸！西半部高溫上看33°C　下週鋒面接近再轉雨",
-      "url": "https://news.nextapple.com/life/20261203/04AA32D0097D815BBDDB07855FBFABBB",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/04AA32D0097D815BBDDB07855FBFABBB/e5d2b04971b7a031db1a9c53a06f6987_1280.webp",
-      "publishedAt": "2026-12-02T16:00:00.000Z",
-      "fetchedAt": "2026-12-02T17:22:17.277Z"
+      "title": "一週天氣預報 - 前暖後涼，週末東北季風增強北東轉雨、離島強陣風",
+      "url": "https://news.nextapple.com/life/20261204/6047D777A227DF565A78C8E178F34440",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/6047D777A227DF565A78C8E178F34440/a76bfeed91f0437123957ba35214888b_1280.webp",
+      "publishedAt": "2026-12-03T18:10:08.000Z",
+      "fetchedAt": "2026-12-03T21:27:04.308Z"
     },
     {
-      "id": "9c21fa5e0727267b",
+      "id": "c133d2b5a84588af",
       "source": "壹蘋",
       "category": "社會",
-      "title": "老友借錢帳戶名卻兜不攏！警銀聯手阻詐　保住男子20萬積蓄",
-      "url": "https://news.nextapple.com/local/20261203/DAF641D858240DDFF57CFD1DB325A493",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/DAF641D858240DDFF57CFD1DB325A493/3a7a0796ad27884fa022685af2c0d510_1280.webp",
-      "publishedAt": "2026-12-02T16:01:00.000Z",
-      "fetchedAt": "2026-12-02T17:22:17.277Z"
+      "title": "南鯤鯓代天府驚傳駭人命案！　男投身金爐自焚　上半身燒成焦炭",
+      "url": "https://news.nextapple.com/local/20261204/AC7496B1C4DEDE44FC750849B591E01B",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/AC7496B1C4DEDE44FC750849B591E01B/6f2582012e48020a76cf0511ef9e16e1_1280.webp",
+      "publishedAt": "2026-12-03T16:40:21.000Z",
+      "fetchedAt": "2026-12-03T21:27:04.308Z"
     },
     {
-      "id": "9481703d8a921eef",
+      "id": "dac59ec37f3f2164",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "5星座準備數錢　大雪一到金庫填滿",
-      "url": "https://news.nextapple.com/entertainment/20261203/8BEA463E47D2F5311CAE8262738C23E0",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/8BEA463E47D2F5311CAE8262738C23E0/3a8ca9c0dd58b38eed2cbfdbb708bb0c_1280.webp",
-      "publishedAt": "2026-12-02T16:04:00.000Z",
-      "fetchedAt": "2026-12-02T17:22:17.277Z"
+      "title": "孫淑媚姊姊腦溢血最新病況！已進三總開刀房緊急手術",
+      "url": "https://news.nextapple.com/entertainment/20261204/8EF7FF4E41B754F6E310EFAD2343E71F",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/8EF7FF4E41B754F6E310EFAD2343E71F/7698dd5d9553371e8ec6f411c62e129b_1280.webp",
+      "publishedAt": "2026-12-03T17:26:58.000Z",
+      "fetchedAt": "2026-12-03T21:27:04.308Z"
     },
     {
-      "id": "3b926680fad98469",
+      "id": "b2842b0dce78ff6a",
       "source": "壹蘋",
       "category": "AI科技／3C",
-      "title": "YouTube年度回顧登場！一鍵查6年觀看紀錄",
-      "url": "https://news.nextapple.com/aitech/20261203/E5A486F074F9234A5930F5E0DD697066",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/E5A486F074F9234A5930F5E0DD697066/799581e22247e919b20bc980bc431f62_1280.webp",
-      "publishedAt": "2026-12-02T16:05:00.000Z",
-      "fetchedAt": "2026-12-02T17:22:17.277Z"
+      "title": "獨家專訪｜CES迎60週年！CTA總裁揭科技新局　點名台灣企業",
+      "url": "https://news.nextapple.com/aitech/20261204/37685E8875972674D4EB5AFEFE4229A5",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/37685E8875972674D4EB5AFEFE4229A5/90e2f03f61a5ce3b73c08398f7815dee_1280.webp",
+      "publishedAt": "2026-12-03T16:05:00.000Z",
+      "fetchedAt": "2026-12-03T21:27:04.308Z"
     },
     {
-      "id": "d1f15afc6dfee834",
+      "id": "5d1b34b5906cb6be",
       "source": "壹蘋",
       "category": "財經股市",
-      "title": "AI股反彈乏力　美股標普500、那指開低",
-      "url": "https://news.nextapple.com/finance/20261202/80283394A0819DF0384941299C4BD890",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/80283394A0819DF0384941299C4BD890/9ae52e4881eb3d4b3a809319e4f272c6_1280.webp",
-      "publishedAt": "2026-12-02T15:56:03.000Z",
-      "fetchedAt": "2026-12-02T17:22:17.277Z"
+      "title": "國泰金拿下CDP最高「3A」評級　全球僅39家企業獲評",
+      "url": "https://news.nextapple.com/finance/20261203/3A66486481F87A2A841AEC3F9879EE8E",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/3A66486481F87A2A841AEC3F9879EE8E/940ed6f58a588c857cccbeb80c39d289_1280.webp",
+      "publishedAt": "2026-12-03T15:50:50.000Z",
+      "fetchedAt": "2026-12-03T21:27:04.308Z"
     },
     {
-      "id": "c48cf5857f2ff42b",
+      "id": "d0d3dc192df22ee3",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "沈伯洋錯過的「巫妖王」告別草悟道！卓冠廷重返雕像前留影",
-      "url": "https://news.nextapple.com/politics/20261203/ACC5C6CBFE8D62FB3C10DBF72A3D9975",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/ACC5C6CBFE8D62FB3C10DBF72A3D9975/85a6e1dda005d72c7721b0c3c4203679_1280.webp",
-      "publishedAt": "2026-12-02T16:01:00.000Z",
-      "fetchedAt": "2026-12-02T17:22:17.277Z"
+      "title": "林郁婷強到爆炸！3回合全以5比0痛宰對手　霸氣奪年終賽金牌",
+      "url": "https://news.nextapple.com/sports/20261204/FE513F0422265FCBFD56559C656D4705",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/FE513F0422265FCBFD56559C656D4705/97a5be71bd2876434a5d883a4e2fbdad_1280.webp",
+      "publishedAt": "2026-12-03T20:59:51.000Z",
+      "fetchedAt": "2026-12-03T21:27:04.308Z"
     },
     {
-      "id": "6fd519f40d9c0ff1",
+      "id": "c7ce54f0c273271e",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "巴菲特「三人行」婚姻曝光！妻子搬離找好友伴夫　3人聯名寄耶誕卡",
-      "url": "https://news.nextapple.com/international/20261202/2B635E87FFE36EF0A7051EF26A369846",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/2B635E87FFE36EF0A7051EF26A369846/40908a2d7c1eac9a1397939074fe825f_1280.webp",
-      "publishedAt": "2026-12-02T15:12:00.000Z",
-      "fetchedAt": "2026-12-02T17:22:17.277Z"
+      "title": "公開聽證會｜黃仁勳首公開與黃樂婚外情時間　美議員不信沒警覺、當場酸爆",
+      "url": "https://news.nextapple.com/international/20261204/F43156E56D283047C4D74A5A28CB2C75",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/F43156E56D283047C4D74A5A28CB2C75/d28f667d41815915db75b8cc7d81efe8_1280.webp",
+      "publishedAt": "2026-12-03T17:53:11.000Z",
+      "fetchedAt": "2026-12-03T21:27:04.308Z"
     },
     {
-      "id": "9c91d118d7dc5625",
-      "source": "壹蘋",
-      "category": "社會",
-      "title": "大白天開車闖高鳳工家偷電纜！校長巡校識破　雄檢依法起訴",
-      "url": "https://news.nextapple.com/local/20261203/DCA952EF76EE98EB8907EFF2E3BC8DAB",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/DCA952EF76EE98EB8907EFF2E3BC8DAB/957f826cedcb9cd0777c0126f295af77_1280.webp",
-      "publishedAt": "2026-12-02T16:01:00.000Z",
-      "fetchedAt": "2026-12-02T17:22:17.277Z"
-    },
-    {
-      "id": "4aa14b264fbba5b3",
+      "id": "e7146e23ffef195f",
       "source": "壹蘋",
       "category": "生活",
-      "title": "黑巧克力別配香蕉吃！研究揭黃烷醇吸收量恐暴跌84%",
-      "url": "https://news.nextapple.com/life/20261203/36C1F575C20ECE28F0D6DF2F041DF5AA",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/36C1F575C20ECE28F0D6DF2F041DF5AA/f8b793c1cd450422280d541b6c79a6d8_1280.webp",
-      "publishedAt": "2026-12-02T16:00:00.000Z",
-      "fetchedAt": "2026-12-02T17:22:17.277Z"
+      "title": "冬天熱得像夏天！週末西半部高溫飆33°C　「冬老虎」一路熱到下週一",
+      "url": "https://news.nextapple.com/life/20261204/A4D571C35340CE52CFCF2CE806CDD6B2",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/A4D571C35340CE52CFCF2CE806CDD6B2/b1dce5c495d38ef43a84bb4cb068c310_1280.webp",
+      "publishedAt": "2026-12-03T16:46:24.000Z",
+      "fetchedAt": "2026-12-03T21:27:04.308Z"
     },
     {
-      "id": "f64d69cc77bbf8f5",
+      "id": "471cb9ba7a8bb5d3",
       "source": "壹蘋",
       "category": "生活",
-      "title": "星巴克新飲品送變色杯！韓星最愛IP聯名商品　21款這天開搶",
-      "url": "https://news.nextapple.com/life/20261203/1609DD743C64AFA300919E0186421879",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/1609DD743C64AFA300919E0186421879/91cfe248e151cb2468bb850fbf24191a_1280.webp",
-      "publishedAt": "2026-12-02T16:00:00.000Z",
-      "fetchedAt": "2026-12-02T17:22:17.277Z"
+      "title": "小心吃進隱形糖油！營養師點名8種料理方式　血糖、血脂恐受影響",
+      "url": "https://news.nextapple.com/life/20261204/E34D8A74D6460B7DB96A89152FFA3DEB",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/E34D8A74D6460B7DB96A89152FFA3DEB/2018310e482971e53c9080d26ece0656_1280.webp",
+      "publishedAt": "2026-12-03T16:43:37.000Z",
+      "fetchedAt": "2026-12-03T21:27:04.308Z"
     },
     {
-      "id": "c35b2d35852a9c27",
+      "id": "c456d54b80b6a772",
       "source": "壹蘋",
       "category": "國際",
-      "title": "世紀天才相知35年　巴菲特、蓋茲友情為何變調？",
-      "url": "https://news.nextapple.com/international/20261202/F189DD39F297F8C93EB6913B818A02AC",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/F189DD39F297F8C93EB6913B818A02AC/a91e960ed287e5d525c5115d1d9276bd_1280.webp",
-      "publishedAt": "2026-12-02T15:56:00.000Z",
-      "fetchedAt": "2026-12-02T17:22:17.277Z"
+      "title": "公開聽證會｜黃仁勳遭輪番猛攻被轟「你說謊！」　認了搭載輝達晶片電腦遭走私",
+      "url": "https://news.nextapple.com/international/20261203/11E5EB073AF2F2ECCFDA92B747CACEAE",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/11E5EB073AF2F2ECCFDA92B747CACEAE/bc0dcddc615ba3f4591b5f60a560159e_1280.webp",
+      "publishedAt": "2026-12-03T16:19:24.000Z",
+      "fetchedAt": "2026-12-03T21:27:04.308Z"
+    },
+    {
+      "id": "75b25506b29c7eb8",
+      "source": "壹蘋",
+      "category": "生活",
+      "title": "大雪節氣報到！民俗專家揭開運養生秘訣　保暖、早睡別忽略",
+      "url": "https://news.nextapple.com/life/20261204/A3FC2852C68ED8042A698462AC7BFFF0",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/A3FC2852C68ED8042A698462AC7BFFF0/bd987809901f6baf20f21de27aeec1a0_1280.webp",
+      "publishedAt": "2026-12-03T16:05:00.000Z",
+      "fetchedAt": "2026-12-03T21:27:04.308Z"
     }
   ]
 }
