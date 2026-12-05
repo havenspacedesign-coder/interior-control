@@ -1,126 +1,126 @@
 {
-  "date": "2026-12-04",
-  "updatedAt": "2026-12-04T10:59:19.320Z",
+  "date": "2026-12-05",
+  "updatedAt": "2026-12-05T03:32:07.503Z",
   "news": [
     {
-      "id": "ca75bb221c26bd15",
+      "id": "d28d16a0e2254301",
       "source": "壹蘋",
       "category": "國際",
-      "title": "華爾街日報：OpenAI第4季營收低於內部目標近20%",
-      "url": "https://news.nextapple.com/international/20261204/B5062B31779F69F0BE3983ED9FE7A057",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B5062B31779F69F0BE3983ED9FE7A057/a6a118bfcb2c140b00eb6dd72872e8ac_1280.webp",
-      "publishedAt": "2026-12-04T10:21:20.000Z",
-      "fetchedAt": "2026-12-04T10:59:19.320Z"
+      "title": "福建重大車禍！隧道火燒車26人慘死　煉獄景象曝光",
+      "url": "https://news.nextapple.com/international/20261205/EA7832C7E9F6C9C826EA4338C84C7113",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/EA7832C7E9F6C9C826EA4338C84C7113/2c0c13f3e4bad85103b414db6290adad_1280.webp",
+      "publishedAt": "2026-12-05T03:08:18.000Z",
+      "fetchedAt": "2026-12-05T03:32:07.503Z"
     },
     {
-      "id": "5a7f1f08bd3cf262",
+      "id": "061a8867d156eb4e",
       "source": "壹蘋",
       "category": "生活",
-      "title": "人面陶罐變身司康、蔬食炒飯！十三行博物館推低碳走讀　999元玩遍八里淡水",
-      "url": "https://news.nextapple.com/life/20261204/F70D959C733202EB5C2E5BB96B75F28E",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/F70D959C733202EB5C2E5BB96B75F28E/90f4dc1b8b79130a02247ed7c8b0a2cd_1280.webp",
-      "publishedAt": "2026-12-04T10:42:02.000Z",
-      "fetchedAt": "2026-12-04T10:59:19.320Z"
+      "title": "麥當勞、王品買1送1！外送年末優惠快看　1招免費換餐點",
+      "url": "https://news.nextapple.com/life/20261205/C112E1E3787FD3B56553649BEF4675AE",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/C112E1E3787FD3B56553649BEF4675AE/d4614955c7934a39bff46e55c6d274fe_1280.webp",
+      "publishedAt": "2026-12-05T03:24:44.000Z",
+      "fetchedAt": "2026-12-05T03:32:07.503Z"
     },
     {
-      "id": "afabe777a51c8652",
+      "id": "da1a401656d845a2",
       "source": "壹蘋",
       "category": "社會",
-      "title": "開山刀惡煞闖苗栗檳榔攤搶賓士擄人　被害人台中跳車報案逮4嫌",
-      "url": "https://news.nextapple.com/local/20261204/0CAA4D748417EACB1EBBF2E153244979",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/0CAA4D748417EACB1EBBF2E153244979/37eec6ca75fd62b9407025923719573f_1280.webp",
-      "publishedAt": "2026-12-04T10:56:58.000Z",
-      "fetchedAt": "2026-12-04T10:59:19.320Z"
+      "title": "高雄墜樓國中生傷重不治　校方證實！取消校慶園遊會",
+      "url": "https://news.nextapple.com/local/20261205/02AE8931C14E4E9CE69D461BA09A1A4F",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/02AE8931C14E4E9CE69D461BA09A1A4F/74c94e888bb27aa1c8702c911ce87e8e_1280.webp",
+      "publishedAt": "2026-12-05T03:18:23.000Z",
+      "fetchedAt": "2026-12-05T03:32:07.503Z"
     },
     {
-      "id": "c553a20e64fb0ab3",
+      "id": "eec1b46fd1512c74",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "網紅融融越南挑戰暗黑美食　生羊血凍入口竟給高分",
-      "url": "https://news.nextapple.com/entertainment/20261204/330E01C634FF7AB86F5C4C96462D9976",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/330E01C634FF7AB86F5C4C96462D9976/0b90ab5d79d2e16b24ea8c4f27aa9b5b_1280.webp",
-      "publishedAt": "2026-12-04T10:54:15.000Z",
-      "fetchedAt": "2026-12-04T10:59:19.320Z"
+      "title": "劉子千不滿私事遭消費！霸氣喊沒那麼弱　反嗆:〈唸你〉是我唱紅的",
+      "url": "https://news.nextapple.com/entertainment/20261205/480559A56BF67942DEF98FB7CDE8B621",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/480559A56BF67942DEF98FB7CDE8B621/96d602a7a496e7f12e87710ba6463b5f_1280.webp",
+      "publishedAt": "2026-12-05T03:09:20.000Z",
+      "fetchedAt": "2026-12-05T03:32:07.503Z"
     },
     {
-      "id": "870fee7ac48245eb",
+      "id": "6e004df5ecafc15d",
       "source": "壹蘋",
       "category": "AI科技／3C",
-      "title": "LINE年底4變動　預約訊息提早收費　這類帳號年底刪除",
-      "url": "https://news.nextapple.com/aitech/20261204/37A32ABC7233674C32CE6792E058B9AB",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/37A32ABC7233674C32CE6792E058B9AB/c1a97f85438ad8847eb33a9a4657d768_1280.webp",
-      "publishedAt": "2026-12-04T06:17:25.000Z",
-      "fetchedAt": "2026-12-04T10:59:19.320Z"
+      "title": "看診講台語也行！AI幫醫師寫病歷　草稿正確率達95%",
+      "url": "https://news.nextapple.com/aitech/20261205/97E61BAB986DC9E3C73919D2AEE1585F",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/97E61BAB986DC9E3C73919D2AEE1585F/6887a43ea313dad742dff149cf357f1c_1280.webp",
+      "publishedAt": "2026-12-05T03:12:57.000Z",
+      "fetchedAt": "2026-12-05T03:32:07.503Z"
     },
     {
-      "id": "970249b9bc725084",
+      "id": "6e2f68f0d28e95cd",
       "source": "壹蘋",
       "category": "財經股市",
-      "title": "通力電梯捐贈全新無機房電梯　助花蓮偏鄉校舍復原",
-      "url": "https://news.nextapple.com/finance/20261204/B80D35B9758E2983793CC3B3878057DB",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B80D35B9758E2983793CC3B3878057DB/9efd2e166d34b22cb6b7d2f4fbb3c353_1280.webp",
-      "publishedAt": "2026-12-04T10:52:13.000Z",
-      "fetchedAt": "2026-12-04T10:59:19.320Z"
+      "title": "台股周漲1655點站穩4萬點　上市市值一周增5.46兆元",
+      "url": "https://news.nextapple.com/finance/20261205/9F3CCF9BF90D37364F76B73C1CD8FD97",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/9F3CCF9BF90D37364F76B73C1CD8FD97/1086b6315da1c7fb487781d16706ccb3_1280.webp",
+      "publishedAt": "2026-12-05T02:23:59.000Z",
+      "fetchedAt": "2026-12-05T03:32:07.503Z"
     },
     {
-      "id": "c9d918cf28729aef",
+      "id": "fa2accae16f003bc",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "女作家翻老公色情資料夾「找規律」　人妻老外女學生讓她看懵了",
-      "url": "https://news.nextapple.com/life/20261204/6DD48EBF3E7C0892771C5E65DB231B8E",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/6DD48EBF3E7C0892771C5E65DB231B8E/e2fe8ee284ed32e6bad12f796c3d20be_1280.webp",
-      "publishedAt": "2026-12-04T10:23:53.000Z",
-      "fetchedAt": "2026-12-04T10:59:19.320Z"
+      "title": "史上最年輕！林廷翰出社會1年多　24歲當處長月薪13萬",
+      "url": "https://news.nextapple.com/politics/20261205/B40A55EFD7E79FE9B339F7FC2E6A401E",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B40A55EFD7E79FE9B339F7FC2E6A401E/c5ef8c41534fa37c6cd76926cf415e04_1280.webp",
+      "publishedAt": "2026-12-05T03:31:00.000Z",
+      "fetchedAt": "2026-12-05T03:32:07.503Z"
     },
     {
-      "id": "2e2790ad0309ddc0",
+      "id": "0acfe70d90691075",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "南鯤鯓金爐男屍是誰？身分曝光　母現身指認稱兒熱愛神佛事",
-      "url": "https://news.nextapple.com/local/20261204/5759F72AA11D1FD5218BED9FFF3F6C46",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/5759F72AA11D1FD5218BED9FFF3F6C46/96f65cd7568ccd3440b2644a53d50338_1280.webp",
-      "publishedAt": "2026-12-04T10:15:41.000Z",
-      "fetchedAt": "2026-12-04T10:59:19.320Z"
+      "title": "只差7票輸了！基隆候選人求驗票　法院不准原因曝光",
+      "url": "https://news.nextapple.com/politics/20261205/F8F0C57988F0AB9D6D4A3FFE2D7DF9A2",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/F8F0C57988F0AB9D6D4A3FFE2D7DF9A2/bb437ff0bf1ac38ffffe2fbec53ae931_1280.webp",
+      "publishedAt": "2026-12-05T03:08:21.000Z",
+      "fetchedAt": "2026-12-05T03:32:07.503Z"
     },
     {
-      "id": "2dcb15bba8b39f91",
-      "source": "壹蘋",
-      "category": "娛樂時尚",
-      "title": "鬼鬼尾牙、戲劇零邀約！不排斥演媽仍沒機會　坦言已放棄：不強求",
-      "url": "https://news.nextapple.com/entertainment/20261204/4412329D1684FF26E6A46C514C307C17",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/4412329D1684FF26E6A46C514C307C17/13e57ddd6d8a6d1161cb1f78857be7ea_1280.webp",
-      "publishedAt": "2026-12-04T10:48:44.000Z",
-      "fetchedAt": "2026-12-04T10:59:19.320Z"
-    },
-    {
-      "id": "5995e6c3c7fb349d",
-      "source": "壹蘋",
-      "category": "財經股市",
-      "title": "明年GDP估6.5％　連賢明：3大指標觀察台灣經濟",
-      "url": "https://news.nextapple.com/finance/20261204/3CA72DD47CFBDC6FCDE93057E2D40FDF",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/3CA72DD47CFBDC6FCDE93057E2D40FDF/48eb139b2b81dc833863bd099d24f8a2_1280.webp",
-      "publishedAt": "2026-12-04T10:40:13.000Z",
-      "fetchedAt": "2026-12-04T10:59:19.320Z"
-    },
-    {
-      "id": "18842395edb71407",
+      "id": "ea41a628d244c8ac",
       "source": "壹蘋",
       "category": "生活",
-      "title": "桃園圖書館臺灣閱讀節推三關闖關！AI幫你找書、手機免費借電子書　完成再拿限定好禮",
-      "url": "https://news.nextapple.com/life/20261204/4C89681148B599064AC573DD042FC508",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/4C89681148B599064AC573DD042FC508/80491665138d80680cd7b4cf4f77321f_1280.webp",
-      "publishedAt": "2026-12-04T10:35:05.000Z",
-      "fetchedAt": "2026-12-04T10:59:19.320Z"
+      "title": "獨居伯急性白血病路倒獲社工一路陪伴　家屬捐物資盼遺愛人間",
+      "url": "https://news.nextapple.com/life/20261205/2CE8599027F3FE3BCA0AF5706B7277DA",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/2CE8599027F3FE3BCA0AF5706B7277DA/c3dc419aea484fc4dbf8efa3956236e6_1280.webp",
+      "publishedAt": "2026-12-05T02:59:38.000Z",
+      "fetchedAt": "2026-12-05T03:32:07.503Z"
     },
     {
-      "id": "2e6cacaafb450517",
+      "id": "99cc43bdeb1c03d0",
+      "source": "壹蘋",
+      "category": "社會",
+      "title": "三重恐怖隨機推人　22歲女摔進車道受傷！母尋「善心美眉」謝恩",
+      "url": "https://news.nextapple.com/local/20261205/C6F3C138112C6DBD651EE0B0346F092B",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/C6F3C138112C6DBD651EE0B0346F092B/a7401f999acaf029a5d524436d877d55_1280.webp",
+      "publishedAt": "2026-12-05T02:56:38.000Z",
+      "fetchedAt": "2026-12-05T03:32:07.503Z"
+    },
+    {
+      "id": "3779de5c45448312",
+      "source": "壹蘋",
+      "category": "生活",
+      "title": "AI改寫影視產業！台北影音公會新團隊出爐　陳仲祺連任布局海外市場",
+      "url": "https://news.nextapple.com/life/20261205/6CC93305CA5CA9A89EFB5DFF94719854",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/6CC93305CA5CA9A89EFB5DFF94719854/12693f526099581b89cd0894573cbd69_1280.webp",
+      "publishedAt": "2026-12-05T02:52:47.000Z",
+      "fetchedAt": "2026-12-05T03:32:07.503Z"
+    },
+    {
+      "id": "f22a25f2df3270bf",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "王耀慶遭爆離婚斷25年婚 ！《披荊斬棘》韋禮安被問這題尷尬說了",
-      "url": "https://news.nextapple.com/entertainment/20261204/65AE6A6BC9C526877FE48E4C5D7A22C3",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/65AE6A6BC9C526877FE48E4C5D7A22C3/f8add4f0724d72a112095164adc06edf_1280.webp",
-      "publishedAt": "2026-12-04T09:58:17.000Z",
-      "fetchedAt": "2026-12-04T10:59:19.320Z"
+      "title": "消失歌壇28年！陳淑樺銀白短髮近照掀熱議　「三金歌王」文章吐露她往日情",
+      "url": "https://news.nextapple.com/entertainment/20261205/B44370473C0909EB4553DF8C76590022",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B44370473C0909EB4553DF8C76590022/ba4e922d9b5c70be8ad4b6d899d23cfa_1280.webp",
+      "publishedAt": "2026-12-05T02:51:43.000Z",
+      "fetchedAt": "2026-12-05T03:32:07.503Z"
     }
   ]
 }
