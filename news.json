@@ -1,126 +1,126 @@
 {
-  "date": "2026-12-05",
-  "updatedAt": "2026-12-05T03:32:07.503Z",
+  "date": "2026-12-06",
+  "updatedAt": "2026-12-06T03:08:43.893Z",
   "news": [
     {
-      "id": "d28d16a0e2254301",
+      "id": "e614482ae6738b14",
       "source": "壹蘋",
       "category": "國際",
-      "title": "福建重大車禍！隧道火燒車26人慘死　煉獄景象曝光",
-      "url": "https://news.nextapple.com/international/20261205/EA7832C7E9F6C9C826EA4338C84C7113",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/EA7832C7E9F6C9C826EA4338C84C7113/2c0c13f3e4bad85103b414db6290adad_1280.webp",
-      "publishedAt": "2026-12-05T03:08:18.000Z",
-      "fetchedAt": "2026-12-05T03:32:07.503Z"
+      "title": "猛虎出閘！動物園老虎脫逃「曾咬死2人」　動員逾200人誘捕",
+      "url": "https://news.nextapple.com/international/20261206/FA862B45B4614AF78494A307CB80C4EF",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/FA862B45B4614AF78494A307CB80C4EF/a2243fe3d97dcfa1ef1cb40a4b42b39d_1280.webp",
+      "publishedAt": "2026-12-06T03:03:40.000Z",
+      "fetchedAt": "2026-12-06T03:08:43.893Z"
     },
     {
-      "id": "061a8867d156eb4e",
+      "id": "08ec19c1fd36b8af",
       "source": "壹蘋",
       "category": "生活",
-      "title": "麥當勞、王品買1送1！外送年末優惠快看　1招免費換餐點",
-      "url": "https://news.nextapple.com/life/20261205/C112E1E3787FD3B56553649BEF4675AE",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/C112E1E3787FD3B56553649BEF4675AE/d4614955c7934a39bff46e55c6d274fe_1280.webp",
-      "publishedAt": "2026-12-05T03:24:44.000Z",
-      "fetchedAt": "2026-12-05T03:32:07.503Z"
+      "title": "高雄捷運單日運量突破40萬人次　再創今年歷史第二高紀錄",
+      "url": "https://news.nextapple.com/life/20261206/CF90C686CB3483A47AE1C4A8844EC2D2",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/CF90C686CB3483A47AE1C4A8844EC2D2/9dfaf1fbedcc5cd74c465ac4033267dc_1280.webp",
+      "publishedAt": "2026-12-06T03:05:45.000Z",
+      "fetchedAt": "2026-12-06T03:08:43.893Z"
     },
     {
-      "id": "da1a401656d845a2",
+      "id": "d37ac949fc0da39c",
       "source": "壹蘋",
       "category": "社會",
-      "title": "高雄墜樓國中生傷重不治　校方證實！取消校慶園遊會",
-      "url": "https://news.nextapple.com/local/20261205/02AE8931C14E4E9CE69D461BA09A1A4F",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/02AE8931C14E4E9CE69D461BA09A1A4F/74c94e888bb27aa1c8702c911ce87e8e_1280.webp",
-      "publishedAt": "2026-12-05T03:18:23.000Z",
-      "fetchedAt": "2026-12-05T03:32:07.503Z"
+      "title": "國10燕巢段大貨車掉傳動軸！10車閃不過接連輾",
+      "url": "https://news.nextapple.com/local/20261206/F2D293BF9A16E29641AC61B215A45F4C",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/F2D293BF9A16E29641AC61B215A45F4C/b3481b747c67811ad9d6cb9c2b6b7a46_1280.webp",
+      "publishedAt": "2026-12-06T03:00:02.000Z",
+      "fetchedAt": "2026-12-06T03:08:43.893Z"
     },
     {
-      "id": "eec1b46fd1512c74",
+      "id": "20a481709536b5fd",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "劉子千不滿私事遭消費！霸氣喊沒那麼弱　反嗆:〈唸你〉是我唱紅的",
-      "url": "https://news.nextapple.com/entertainment/20261205/480559A56BF67942DEF98FB7CDE8B621",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/480559A56BF67942DEF98FB7CDE8B621/96d602a7a496e7f12e87710ba6463b5f_1280.webp",
-      "publishedAt": "2026-12-05T03:09:20.000Z",
-      "fetchedAt": "2026-12-05T03:32:07.503Z"
+      "title": "薛之謙唱到一半⋯左耳突完全聽不到　驚傳確診失聰",
+      "url": "https://news.nextapple.com/entertainment/20261206/DF466A46184C3986A7D315C8CE51FB3C",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/DF466A46184C3986A7D315C8CE51FB3C/f5cbffd4f6b2dc2d827c36104991d5a5_1280.webp",
+      "publishedAt": "2026-12-06T02:51:30.000Z",
+      "fetchedAt": "2026-12-06T03:08:43.893Z"
     },
     {
-      "id": "6e004df5ecafc15d",
+      "id": "c35c6a4c79b40226",
       "source": "壹蘋",
       "category": "AI科技／3C",
-      "title": "看診講台語也行！AI幫醫師寫病歷　草稿正確率達95%",
-      "url": "https://news.nextapple.com/aitech/20261205/97E61BAB986DC9E3C73919D2AEE1585F",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/97E61BAB986DC9E3C73919D2AEE1585F/6887a43ea313dad742dff149cf357f1c_1280.webp",
-      "publishedAt": "2026-12-05T03:12:57.000Z",
-      "fetchedAt": "2026-12-05T03:32:07.503Z"
+      "title": "5G下半場2｜用了6年5G有何不同！一圖看懂5G NSA與SA",
+      "url": "https://news.nextapple.com/aitech/20261206/196F3D7DE81261D1D6BBBD6EA149C52C",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/196F3D7DE81261D1D6BBBD6EA149C52C/a9e564865d072d43b3e11c014727a0c0_1280.webp",
+      "publishedAt": "2026-12-05T16:10:00.000Z",
+      "fetchedAt": "2026-12-06T03:08:43.893Z"
     },
     {
-      "id": "6e2f68f0d28e95cd",
+      "id": "3c96525a957810c3",
       "source": "壹蘋",
       "category": "財經股市",
-      "title": "台股周漲1655點站穩4萬點　上市市值一周增5.46兆元",
-      "url": "https://news.nextapple.com/finance/20261205/9F3CCF9BF90D37364F76B73C1CD8FD97",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/9F3CCF9BF90D37364F76B73C1CD8FD97/1086b6315da1c7fb487781d16706ccb3_1280.webp",
-      "publishedAt": "2026-12-05T02:23:59.000Z",
-      "fetchedAt": "2026-12-05T03:32:07.503Z"
+      "title": "英特爾EMIB叫陣台積電CoWoS！亮出三大優勢　3家HBM大廠完成認證",
+      "url": "https://news.nextapple.com/finance/20261206/BEFC912DA9729485FB0130B2AF8985E4",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/BEFC912DA9729485FB0130B2AF8985E4/3590f4fc958930e8345de2f5667fe1c0_1280.webp",
+      "publishedAt": "2026-12-06T02:51:07.000Z",
+      "fetchedAt": "2026-12-06T03:08:43.893Z"
     },
     {
-      "id": "fa2accae16f003bc",
+      "id": "19e6cd9c8b1f9618",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "史上最年輕！林廷翰出社會1年多　24歲當處長月薪13萬",
-      "url": "https://news.nextapple.com/politics/20261205/B40A55EFD7E79FE9B339F7FC2E6A401E",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B40A55EFD7E79FE9B339F7FC2E6A401E/c5ef8c41534fa37c6cd76926cf415e04_1280.webp",
-      "publishedAt": "2026-12-05T03:31:00.000Z",
-      "fetchedAt": "2026-12-05T03:32:07.503Z"
+      "title": "輝達股價崩4成仍非買點！投顧示警台股週一恐補跌　1族群風險最高",
+      "url": "https://news.nextapple.com/finance/20261206/D36AD6E37ECF0D247E08BD4C4A7BC809",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/D36AD6E37ECF0D247E08BD4C4A7BC809/9890add6034d4b0bbdd38adbb72f9f1a_1280.webp",
+      "publishedAt": "2026-12-06T02:20:00.000Z",
+      "fetchedAt": "2026-12-06T03:08:43.893Z"
     },
     {
-      "id": "0acfe70d90691075",
+      "id": "fc291a3d56b1f99b",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "只差7票輸了！基隆候選人求驗票　法院不准原因曝光",
-      "url": "https://news.nextapple.com/politics/20261205/F8F0C57988F0AB9D6D4A3FFE2D7DF9A2",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/F8F0C57988F0AB9D6D4A3FFE2D7DF9A2/bb437ff0bf1ac38ffffe2fbec53ae931_1280.webp",
-      "publishedAt": "2026-12-05T03:08:21.000Z",
-      "fetchedAt": "2026-12-05T03:32:07.503Z"
+      "title": "見陳淑樺近照太開心！名律師原期望再聽她演唱…如今只求一事",
+      "url": "https://news.nextapple.com/entertainment/20261206/B8572B232AA9B74B52BB0F6D060685A7",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B8572B232AA9B74B52BB0F6D060685A7/5f973afa2fda58c04677dfae23b46b40_1280.webp",
+      "publishedAt": "2026-12-06T01:51:39.000Z",
+      "fetchedAt": "2026-12-06T03:08:43.893Z"
     },
     {
-      "id": "ea41a628d244c8ac",
-      "source": "壹蘋",
-      "category": "生活",
-      "title": "獨居伯急性白血病路倒獲社工一路陪伴　家屬捐物資盼遺愛人間",
-      "url": "https://news.nextapple.com/life/20261205/2CE8599027F3FE3BCA0AF5706B7277DA",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/2CE8599027F3FE3BCA0AF5706B7277DA/c3dc419aea484fc4dbf8efa3956236e6_1280.webp",
-      "publishedAt": "2026-12-05T02:59:38.000Z",
-      "fetchedAt": "2026-12-05T03:32:07.503Z"
-    },
-    {
-      "id": "99cc43bdeb1c03d0",
+      "id": "959b38e7fd53c61d",
       "source": "壹蘋",
       "category": "社會",
-      "title": "三重恐怖隨機推人　22歲女摔進車道受傷！母尋「善心美眉」謝恩",
-      "url": "https://news.nextapple.com/local/20261205/C6F3C138112C6DBD651EE0B0346F092B",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/C6F3C138112C6DBD651EE0B0346F092B/a7401f999acaf029a5d524436d877d55_1280.webp",
-      "publishedAt": "2026-12-05T02:56:38.000Z",
-      "fetchedAt": "2026-12-05T03:32:07.503Z"
+      "title": "高雄機車遭撞火燒！　18歲騎士骨折送醫",
+      "url": "https://news.nextapple.com/local/20261206/2292A0F0218347598A8F208D3ED83714",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/2292A0F0218347598A8F208D3ED83714/cc49443ac40020c2c80fc1c5dc3c37f8_1280.webp",
+      "publishedAt": "2026-12-06T02:56:57.000Z",
+      "fetchedAt": "2026-12-06T03:08:43.893Z"
     },
     {
-      "id": "3779de5c45448312",
+      "id": "93d2f3139fb95448",
+      "source": "壹蘋",
+      "category": "社會",
+      "title": "三重鐵皮卡拉OK深夜陷火海！延燒隔壁汽修廠　60坪燒毀、1消防員送醫",
+      "url": "https://news.nextapple.com/local/20261206/AB5054602180E681D5440FE68F0E7F67",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/AB5054602180E681D5440FE68F0E7F67/713142a6c489c0b3a546c90d18e51a72_1280.webp",
+      "publishedAt": "2026-12-06T02:55:26.000Z",
+      "fetchedAt": "2026-12-06T03:08:43.893Z"
+    },
+    {
+      "id": "e164a2b65f2a1fe0",
       "source": "壹蘋",
       "category": "生活",
-      "title": "AI改寫影視產業！台北影音公會新團隊出爐　陳仲祺連任布局海外市場",
-      "url": "https://news.nextapple.com/life/20261205/6CC93305CA5CA9A89EFB5DFF94719854",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/6CC93305CA5CA9A89EFB5DFF94719854/12693f526099581b89cd0894573cbd69_1280.webp",
-      "publishedAt": "2026-12-05T02:52:47.000Z",
-      "fetchedAt": "2026-12-05T03:32:07.503Z"
+      "title": "把握最後暖熱天氣！週三東北季風增強　北台灣轉涼雨區擴大",
+      "url": "https://news.nextapple.com/life/20261206/5205BD4BE15690CCC1E54207395F7099",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/5205BD4BE15690CCC1E54207395F7099/913a13d206d7e0b77491c10f95608ec6_1280.webp",
+      "publishedAt": "2026-12-06T02:47:00.000Z",
+      "fetchedAt": "2026-12-06T03:08:43.893Z"
     },
     {
-      "id": "f22a25f2df3270bf",
+      "id": "f1ea7be981006d45",
       "source": "壹蘋",
-      "category": "娛樂時尚",
-      "title": "消失歌壇28年！陳淑樺銀白短髮近照掀熱議　「三金歌王」文章吐露她往日情",
-      "url": "https://news.nextapple.com/entertainment/20261205/B44370473C0909EB4553DF8C76590022",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B44370473C0909EB4553DF8C76590022/ba4e922d9b5c70be8ad4b6d899d23cfa_1280.webp",
-      "publishedAt": "2026-12-05T02:51:43.000Z",
-      "fetchedAt": "2026-12-05T03:32:07.503Z"
+      "category": "社會",
+      "title": "耶誕城驚險瞬間！3歲童吃糖葫蘆噎住口吐白沫　板橋警急救撿回一命",
+      "url": "https://news.nextapple.com/local/20261206/64336A79339CED3506F654BD81C5A395",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/64336A79339CED3506F654BD81C5A395/ae8cced815f20a7558927db5fe7d77f7_1280.webp",
+      "publishedAt": "2026-12-06T02:46:31.000Z",
+      "fetchedAt": "2026-12-06T03:08:43.893Z"
     }
   ]
 }
