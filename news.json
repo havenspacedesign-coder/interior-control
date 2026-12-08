@@ -1,126 +1,126 @@
 {
-  "date": "2026-12-07",
-  "updatedAt": "2026-12-07T03:18:14.975Z",
+  "date": "2026-12-08",
+  "updatedAt": "2026-12-08T07:32:59.465Z",
   "news": [
     {
-      "id": "7059e499c6ee72de",
+      "id": "32fc61207f24d247",
       "source": "壹蘋",
       "category": "國際",
-      "title": "CIA證實黃樂「應與共諜有關」　美司法部傳展開調查",
-      "url": "https://news.nextapple.com/international/20261207/F92441C37105DA413365CA3BB8DE3620",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/F92441C37105DA413365CA3BB8DE3620/c5be533ca8cd6edf0158ae252052ff95_1280.webp",
-      "publishedAt": "2026-12-07T02:35:46.000Z",
-      "fetchedAt": "2026-12-07T03:18:14.975Z"
+      "title": "宇宙美景盡收眼底！NASA公開羅曼望遠鏡首批影像　3億顆恆星同框",
+      "url": "https://news.nextapple.com/international/20261208/4304DAC52F096E89D01220001893364A",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/4304DAC52F096E89D01220001893364A/5fc1399030fc6009935622f0edd429a7_1280.webp",
+      "publishedAt": "2026-12-08T07:08:33.000Z",
+      "fetchedAt": "2026-12-08T07:32:59.465Z"
     },
     {
-      "id": "a2a27e7905f13a78",
+      "id": "4e19a166b20e8f78",
       "source": "壹蘋",
       "category": "生活",
-      "title": "國中男「漏斗胸」易累不敢游泳　微創手術胸腔置鋼板順利矯正",
-      "url": "https://news.nextapple.com/life/20261207/C829D334F2487CC6D894EFBAD86914B4",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/C829D334F2487CC6D894EFBAD86914B4/bfa8bf989ff4ad8f10d13f76760dede7_1280.webp",
-      "publishedAt": "2026-12-07T03:02:17.000Z",
-      "fetchedAt": "2026-12-07T03:18:14.975Z"
+      "title": "北北基計程車確定漲價　明年4月起「百元起跳」",
+      "url": "https://news.nextapple.com/life/20261208/28AC6A9BFE23A75ED074FBE863D8A901",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/28AC6A9BFE23A75ED074FBE863D8A901/4a9e46d20a93cb445a0d17a10d2dcf75_1280.webp",
+      "publishedAt": "2026-12-08T07:27:29.000Z",
+      "fetchedAt": "2026-12-08T07:32:59.465Z"
     },
     {
-      "id": "00b5f6f967c94037",
+      "id": "2a858b4196d6a36f",
       "source": "壹蘋",
       "category": "社會",
-      "title": "金居、台燿前高階主管涉竊539萬筆營業秘密跳槽中國　雲檢求刑9年",
-      "url": "https://news.nextapple.com/local/20261207/3F1074A580A79BB93D862BCD1D18DCA4",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/3F1074A580A79BB93D862BCD1D18DCA4/93c092f67edb66f6f9723e283cb79f5b_1280.webp",
-      "publishedAt": "2026-12-07T02:59:37.000Z",
-      "fetchedAt": "2026-12-07T03:18:14.975Z"
+      "title": "中市衛生所爆瘦瘦針私售！藥師、護理師涉圖利　4人10至15萬交保",
+      "url": "https://news.nextapple.com/local/20261208/AB36D85F4C6F52E2E27C315785E8FC84",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/AB36D85F4C6F52E2E27C315785E8FC84/d1531b7ead15df27132cf57d858cfc8c_1280.webp",
+      "publishedAt": "2026-12-08T07:12:34.000Z",
+      "fetchedAt": "2026-12-08T07:32:59.465Z"
     },
     {
-      "id": "df80f519ae19e8e7",
+      "id": "4b0b8f594ce15eb5",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "強拆成功市場2電梯惹議　蔣萬安：持續跟攤商居民溝通",
-      "url": "https://news.nextapple.com/entertainment/20261207/54B64435D1FABB6302D9448FD249EF6C",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/54B64435D1FABB6302D9448FD249EF6C/3c4dfc5a09f5a90812a84baba3680c2f_1280.webp",
-      "publishedAt": "2026-12-07T03:15:00.000Z",
-      "fetchedAt": "2026-12-07T03:18:14.975Z"
+      "title": "「最萌童星」葉子綺片場牙齒脫落流血！上交友軟體替單親媽物色對象",
+      "url": "https://news.nextapple.com/entertainment/20261208/EF448890A67B7E9C93B302A231253D7F",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/EF448890A67B7E9C93B302A231253D7F/c79bf3c8e9b6767ddac6892760a10945_1280.webp",
+      "publishedAt": "2026-12-08T07:10:36.000Z",
+      "fetchedAt": "2026-12-08T07:32:59.465Z"
     },
     {
-      "id": "f446a929277e8ef4",
+      "id": "284c27bde9c4cc0d",
       "source": "壹蘋",
       "category": "AI科技／3C",
-      "title": "Apple根本沒有LINE客服！假訊息通知騙9萬元　5大破綻別上當",
-      "url": "https://news.nextapple.com/aitech/20261207/E12FD4AE921AEEC1C0F1BDFEC61E664E",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/E12FD4AE921AEEC1C0F1BDFEC61E664E/353997a261ebed469e7b84d24afa3a3f_1280.webp",
-      "publishedAt": "2026-12-06T16:01:00.000Z",
-      "fetchedAt": "2026-12-07T03:18:14.975Z"
+      "title": "特福「小泡福」開放預購　空氣清淨機不到1公斤",
+      "url": "https://news.nextapple.com/aitech/20261208/661DBE123CC067DBB5FB898F1E9AA3DF",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/661DBE123CC067DBB5FB898F1E9AA3DF/25b2a7c9a2b9dadf14d10a2eb5890ef3_1280.webp",
+      "publishedAt": "2026-12-08T07:18:59.000Z",
+      "fetchedAt": "2026-12-08T07:32:59.465Z"
     },
     {
-      "id": "68007bba0d531bbd",
+      "id": "a64c53247042b89d",
       "source": "壹蘋",
       "category": "財經股市",
-      "title": "零股新制今上路　首日行情失靈台積電不漲反跌95元",
-      "url": "https://news.nextapple.com/finance/20261207/33369E7267DE20722C493335E30D3BF5",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/33369E7267DE20722C493335E30D3BF5/f786f672e212598e8473c6f0fed50b31_1280.webp",
-      "publishedAt": "2026-12-07T03:13:25.000Z",
-      "fetchedAt": "2026-12-07T03:18:14.975Z"
+      "title": "台北101跨年6分鐘主秀煙火　A-Lin獻唱煙火主秀",
+      "url": "https://news.nextapple.com/finance/20261208/7B198446E571C6D6996CDBA56783F390",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/7B198446E571C6D6996CDBA56783F390/7e49b523845934f767f0cb31942ea388_1280.webp",
+      "publishedAt": "2026-12-08T07:07:01.000Z",
+      "fetchedAt": "2026-12-08T07:32:59.465Z"
     },
     {
-      "id": "f1833d523eaf2112",
+      "id": "fdcc1fe4957b2ef0",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "蔣市府突拆成功市場電梯　市場處：回應1500住戶民意",
-      "url": "https://news.nextapple.com/politics/20261207/A85E41F1B83FCAEF8A6AAEB7FC9520AB",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/A85E41F1B83FCAEF8A6AAEB7FC9520AB/47431c8dc276371a4ca5db0342fb6a0e_1280.webp",
-      "publishedAt": "2026-12-07T03:18:13.000Z",
-      "fetchedAt": "2026-12-07T03:18:14.975Z"
+      "title": "黃士修為了鄭麗文槓上朱凱翔！對賭1千萬喊：別孬唷",
+      "url": "https://news.nextapple.com/politics/20261208/A2215CF5692F215D27353F02A18D8985",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/A2215CF5692F215D27353F02A18D8985/2b98cc73622fd13ead91d61e8b8ca989_1280.webp",
+      "publishedAt": "2026-12-08T07:02:50.000Z",
+      "fetchedAt": "2026-12-08T07:32:59.465Z"
     },
     {
-      "id": "f5a8f06aea93943d",
+      "id": "916641cd92779bf2",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "蔣市府突襲拆電梯　3輛大型警備車進駐！拆除畫面曝光",
-      "url": "https://news.nextapple.com/politics/20261207/9165107E2F601BB9067230FBE74AA30A",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/9165107E2F601BB9067230FBE74AA30A/76e1d97102f97adbbddbee3bb0bba7f1_1280.webp",
-      "publishedAt": "2026-12-07T03:16:00.000Z",
-      "fetchedAt": "2026-12-07T03:18:14.975Z"
+      "title": "黃仁勳麻煩大了！輝達法務長作證逐字稿出爐「不知道他在想什麼」",
+      "url": "https://news.nextapple.com/international/20261208/42B760B055ECCD1B3640EE4424335E3F",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/42B760B055ECCD1B3640EE4424335E3F/4ac413ed6f121e3e94850a100cfacc17_1280.webp",
+      "publishedAt": "2026-12-08T07:01:39.000Z",
+      "fetchedAt": "2026-12-08T07:32:59.465Z"
     },
     {
-      "id": "10f4b98c6701353c",
-      "source": "壹蘋",
-      "category": "推薦／熱門",
-      "title": "北市府硬拆市場電梯　成功國宅掀怒火！網搖頭「77％投蔣萬安」",
-      "url": "https://news.nextapple.com/politics/20261207/256BC027177B5B0281CE2F948AA148F2",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/256BC027177B5B0281CE2F948AA148F2/1b9c1ae06a7df8c2474e787e5a4f278f_1280.webp",
-      "publishedAt": "2026-12-07T02:56:51.000Z",
-      "fetchedAt": "2026-12-07T03:18:14.975Z"
-    },
-    {
-      "id": "ab9f57d90c2f248f",
-      "source": "壹蘋",
-      "category": "生活",
-      "title": "健身人注意！北市抽驗高蛋白食品結果出爐　41件產品抽驗有4件不合格",
-      "url": "https://news.nextapple.com/life/20261207/2062DBFCDAE57B7D616FCE2C8369A610",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/2062DBFCDAE57B7D616FCE2C8369A610/edcf3ec69515b0127922cb65381acb4e_1280.webp",
-      "publishedAt": "2026-12-07T02:54:13.000Z",
-      "fetchedAt": "2026-12-07T03:18:14.975Z"
-    },
-    {
-      "id": "deb36eebedda181a",
+      "id": "a3db25880ad90025",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "豬哥亮80歲冥誕女兒齊悼念！謝金燕19歲嫩樣讓網驚呆",
-      "url": "https://news.nextapple.com/entertainment/20261207/05161E855438F738DC4C2166AC46FC05",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/05161E855438F738DC4C2166AC46FC05/e1ccced6648574b8ab399b72906f6cdf_1280.webp",
-      "publishedAt": "2026-12-07T02:50:54.000Z",
-      "fetchedAt": "2026-12-07T03:18:14.975Z"
+      "title": "徐佳瑩首度回應婚變傳聞　自曝修行中：許願和他百年好合",
+      "url": "https://news.nextapple.com/entertainment/20261208/96A38805EFD95EBEAC4DE05B821E051C",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/96A38805EFD95EBEAC4DE05B821E051C/952e0f16a228d923cd1ef64ecdc4eb41_1280.webp",
+      "publishedAt": "2026-12-08T07:08:38.000Z",
+      "fetchedAt": "2026-12-08T07:32:59.465Z"
     },
     {
-      "id": "f12807fb6b47437c",
+      "id": "3bbb15fa5951ce44",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "成功市場電梯傳「暫緩」卻突開拆！里長怒批：8點前施工違法",
-      "url": "https://news.nextapple.com/politics/20261207/CCB1B0191449B0415F7FD0F106DB4862",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/CCB1B0191449B0415F7FD0F106DB4862/d5c51ffc075ff54a0a222c6c063b1378_1280.webp",
-      "publishedAt": "2026-12-07T02:48:27.000Z",
-      "fetchedAt": "2026-12-07T03:18:14.975Z"
+      "title": "蔣萬安染髮是中共滲透？　AI影片原創怒：選不贏就抹紅有夠低級",
+      "url": "https://news.nextapple.com/politics/20261208/C2C36FA2B3DA0514DF989C3C4BC90430",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/C2C36FA2B3DA0514DF989C3C4BC90430/23158aecb3c3ceef2dba637df660bbe0_1280.webp",
+      "publishedAt": "2026-12-08T06:55:49.000Z",
+      "fetchedAt": "2026-12-08T07:32:59.465Z"
+    },
+    {
+      "id": "fe5aabe4ef35dd3d",
+      "source": "壹蘋",
+      "category": "國際",
+      "title": "輝達曾與北京簽「秘密協議」！買以色列公司看中國臉色　為求過關允這條件",
+      "url": "https://news.nextapple.com/international/20261208/ECB4B07975E9A141BC9038D5A74F08D3",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/ECB4B07975E9A141BC9038D5A74F08D3/e994babd0fd275359770241c5ea15b35_1280.webp",
+      "publishedAt": "2026-12-08T06:54:07.000Z",
+      "fetchedAt": "2026-12-08T07:32:59.465Z"
+    },
+    {
+      "id": "7ab487f4135bd76e",
+      "source": "壹蘋",
+      "category": "娛樂時尚",
+      "title": "NewJeans雙姝搞新專輯　Minji演戲Hanni單飛發片",
+      "url": "https://news.nextapple.com/entertainment/20261208/3525AA87570F49ACFADF372692FE18DD",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/3525AA87570F49ACFADF372692FE18DD/de4b73fccc14e32d64a8e5aefb813aee_1280.webp",
+      "publishedAt": "2026-12-08T06:48:24.000Z",
+      "fetchedAt": "2026-12-08T07:32:59.465Z"
     }
   ]
 }
