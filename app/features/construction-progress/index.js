@@ -23,6 +23,7 @@ function renderProgress(force){
   if(!force&&(typingInProgress||menuOpen)){
     // 使用者正在進度頁任何文字欄位輸入時，背景同步或前一欄位的延遲儲存
     // 都不能重畫整個頁面，否則剛取得焦點的欄位會被替換而無法立即貼上。
+    if(calMode==='todo')refreshTodoLists();
     pendingProgressRender=true;
     return;
   }

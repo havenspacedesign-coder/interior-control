@@ -291,6 +291,13 @@ document.addEventListener('keydown',function(e){
   if(e.key!=='Delete'||e.defaultPrevented)return;
   if(S.privateEditing)return;
   if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
+  if(activePanel==='progress'&&calMode==='todo'&&selectedTodoId){
+    const key=selectedTodoId;
+    selectTodoItem(key);
+    if(key.startsWith('m:'))deleteManualTodo(key.slice(2));
+    else if(key.startsWith('n:'))deleteNoteTodoByKey(key);
+    return;
+  }
   var sel=S.privateSelected||{};
   var keys=Object.keys(sel).filter(function(k){return sel[k]>=0;});
   if(keys.length){
@@ -303,11 +310,6 @@ document.addEventListener('keydown',function(e){
     var mk=mkeys[0];var mparts=mk.split('|');
     mDelete(mparts[0],mparts[1],meetingSelected[mk]);
     return;
-  }
-  if(selectedTodoId){
-    if(selectedTodoId.indexOf('m:')===0){deleteManualTodo(selectedTodoId.slice(2));}
-    else if(selectedTodoId.indexOf('n:')===0){deleteNoteTodoByKey(selectedTodoId);}
-    selectedTodoId=null;
   }
 });
 // Clicking anywhere that's not a note chip (and not the top bar) always

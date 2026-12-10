@@ -133,23 +133,73 @@ window.deleteNoteTodoByKey=async function(key){
   await setDoc(doc(db,'privateNotes',currentUser.uid),S.privateNotes);
   setSynced();
 }
-function renderTodoColumn(p){
+function renderTodoList(p){
   const noteTodos=getNoteTodosForProject(p.name);
   const manualTodos=(S.userTodos||[]).filter(t=>t.uid===currentUser.uid&&t.projId===p.id).map(t=>({source:'manual',id:t.id,text:t.text,completed:!!t.done}));
   const all=[...noteTodos,...manualTodos].sort((a,b)=>(a.completed?1:0)-(b.completed?1:0));
+  return all.length?all.map(renderTodoItem).join(''):'<div style="font-size:11px;color:var(--text3)">尚無待辦事項</div>';
+}
+function refreshTodoLists(){
+  if(!currentUser)return;
+  document.querySelectorAll('#panel-progress [data-todo-list]').forEach(list=>{
+    if(list.contains(document.activeElement))return;
+    const project=S.projects.find(p=>p.id===list.dataset.todoList);
+    if(project)list.innerHTML=renderTodoList(project);
+  });
+}
+const manualTodoDrafts=new Map();
+function manualTodoDraftKey(projId){return currentUser.uid+'/'+projId;}
+function manualTodoInputs(projId){
+  return Array.from(document.querySelectorAll('#panel-progress [data-todo-input]'))
+    .filter(input=>input.dataset.todoInput===projId);
+}
+window.updateManualTodoDraft=function(projId,value){
+  if(!currentUser)return;
+  const key=manualTodoDraftKey(projId);
+  if(manualTodoDrafts.get(key)?.saving)return;
+  if(value)manualTodoDrafts.set(key,{value,saving:false});
+  else manualTodoDrafts.delete(key);
+};
+function renderTodoColumn(p){
+  const draft=manualTodoDrafts.get(manualTodoDraftKey(p.id));
   return`<div class="todo-project-card" style="min-width:210px;flex-shrink:0;border:1px solid var(--border);border-radius:var(--r);padding:8px">
     <div style="font-size:12px;font-weight:600;margin-bottom:6px;color:var(--purple)">${p.name}</div>
-    <input type="text" placeholder="+ 新增待辦…" inputmode="text" enterkeyhint="done" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){addManualTodo('${p.id}',this.value);this.value='';}" style="width:100%;box-sizing:border-box;font-size:11px;padding:4px 6px;border:1px dashed var(--border);border-radius:4px;margin-bottom:5px;font-family:inherit">
-    ${all.length?all.map(t=>renderTodoItem(t)).join(''):'<div style="font-size:11px;color:var(--text3)">尚無待辦事項</div>'}
+    <input type="text" data-todo-input="${escAttr(p.id)}" value="${escAttr(draft?.value||'')}" ${draft?.saving?'readonly':''} placeholder="+ 新增待辦…" inputmode="text" enterkeyhint="done" oninput="updateManualTodoDraft(this.dataset.todoInput,this.value)" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();addManualTodo(this.dataset.todoInput,this);}" style="width:100%;box-sizing:border-box;font-size:11px;padding:4px 6px;border:1px dashed var(--border);border-radius:4px;margin-bottom:5px;font-family:inherit">
+    <div data-todo-list="${escAttr(p.id)}">${renderTodoList(p)}</div>
   </div>`;
 }
-window.addManualTodo=async function(projId,text){
-  text=(text||'').trim();
-  if(!text||!currentUser)return;
+window.addManualTodo=async function(projId,input){
+  const uid=currentUser?.uid,text=input.value.trim();
+  if(!text||!uid)return;
+  const key=manualTodoDraftKey(projId);
+  if(manualTodoDrafts.get(key)?.saving)return;
+  const draft={value:input.value,saving:true};
+  manualTodoDrafts.set(key,draft);
+  manualTodoInputs(projId).forEach(field=>{
+    field.value=draft.value;
+    field.readOnly=true;
+  });
   setSyncing();
-  const created=await addDoc(collection(db,'userTodos'),{uid:currentUser.uid,projId,text,done:false,createdAt:serverTimestamp()});
-  if(typeof progressRecordCreatedTarget==='function'&&created?.id)await progressRecordCreatedTarget('addManualTodo','新增工地待辦',{kind:'userTodo',key:created.id},null);
+  let created;
+  try{
+    created=await addDoc(collection(db,'userTodos'),{uid,projId,text,done:false,createdAt:serverTimestamp()});
+    manualTodoDrafts.delete(key);
+  }catch(error){
+    draft.saving=false;
+    console.warn('新增工地待辦未儲存',error);
+  }
+  if(currentUser?.uid!==uid)return;
+  manualTodoInputs(projId).forEach(field=>{
+    field.readOnly=false;
+    field.value=created?'':draft.value;
+  });
   setSynced();
+  if(!created){alert('待辦事項未能儲存，已保留輸入文字，請再試一次。');return;}
+  if(typeof progressRecordCreatedTarget==='function'&&created.id){
+    try{
+      await progressRecordCreatedTarget('addManualTodo','新增工地待辦',{kind:'userTodo',key:created.id},null);
+    }catch(error){console.warn('無法記錄新增待辦的復原資訊',error);}
+  }
 }
 window.toggleManualTodo=async function(todoId,done){
   if(!currentUser)return;
