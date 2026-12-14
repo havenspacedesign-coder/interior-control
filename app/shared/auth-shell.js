@@ -118,6 +118,7 @@ if(!IS_LOCAL_PREVIEW){
   onAuthStateChanged(auth,async user=>{
   if(!user){
     if(typeof disposeProgressGantt==='function')disposeProgressGantt();
+    if(typeof clearGanttSiteReport==='function')clearGanttSiteReport();
     $('login-screen').style.display='flex';
     $('pending-screen').style.display='none';
     $('app-screen').style.display='none';

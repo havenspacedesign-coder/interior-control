@@ -1,12 +1,14 @@
 // Operations carry the original entry observed by the caller. A move changes
 // only the date and preserves the identity and all existing fields.
-function ganttCanEdit(){
-  const status=S.members.find(member=>(member.uid||member.id)===currentUser?.uid)?.status??'active';
-  return !!currentUser?.uid&&['admin','manager','supervisor','staff'].includes(currentRole)&&status==='active';
+function ganttCanAccess(){
+  const member=S.members.find(item=>(item.uid||item.id)===currentUser?.uid);
+  const roles=['admin','manager','supervisor','staff'];
+  return !!currentUser?.uid&&!!member&&roles.includes(member.role)&&roles.includes(currentRole)
+    &&(member.status??'active')==='active';
 }
 
 function ganttCheckMember(){
-  if(!ganttCanEdit()){
+  if(!ganttCanAccess()){
     throw new Error('目前帳號無法編輯甘特圖。');
   }
 }

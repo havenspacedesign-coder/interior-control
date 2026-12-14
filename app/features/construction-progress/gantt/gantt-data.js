@@ -20,11 +20,11 @@ function ganttEntryStage(entry,stages){
   return stages.has(stage)?stage:GANTT_UNASSIGNED;
 }
 
-function ganttProjectSchedule(project,planned=[],stages=null,actual=progressAllSchedule(project)){
+function ganttProjectSchedule(project,planned=[],stages=null,actual=progressAllSchedule(project),formalStages=ganttFormalStages()){
   actual=actual.filter(entry=>progressValidDate(entry?.date));
-  const formal=new Set([...ganttFormalStages(),...(stages||[]),GANTT_UNASSIGNED]);
+  const formal=new Set([...formalStages,...(stages||[]),GANTT_UNASSIGNED]);
   const entries=[['planned',planned],['actual',actual]];
-  const visible=new Set(stages||ganttFormalStages());
+  const visible=new Set(stages||formalStages);
   visible.delete(GANTT_UNASSIGNED);
   for(const [,items] of entries){
     for(const entry of items){

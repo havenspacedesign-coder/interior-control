@@ -428,8 +428,11 @@ function projectBibleItems(proj,stage){return projectBibleItemsMeta(proj,stage).
 function pendingCount(projId,stage,month){
   if(!stage)return null;
   const proj=findProgressProject(projId);
-  const items=projectBibleItemsMeta(proj,stage);if(!items.length)return null;
-  const stored=visibleProgressCheckItems(`${projId}_${stage}`,month);
+  const items=projectBibleItemsMeta(proj,stage);
+  return countPendingBibleItems(items,visibleProgressCheckItems(`${projId}_${stage}`,month));
+}
+function countPendingBibleItems(items,stored){
+  if(!items.length)return null;
   return items.reduce((count,item,i)=>count+(bibleItemNeedsCheck(item)&&!stored[i]?.done&&!stored[i]?.skip?1:0),0);
 }
 function pendBadge(projId,stage,month=''){

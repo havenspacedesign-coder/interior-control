@@ -37,11 +37,11 @@ function renderOverview(){
   const el=$('panel-overview');
   if(overviewReportProjId){
     const project=S.projects.find(item=>item.id===overviewReportProjId);
-    const gantt=typeof ganttSiteReportData==='function'?ganttSiteReportData(project):null;
-    el.innerHTML=renderSiteReport(overviewReportProjId,gantt);
-    if(gantt)ganttMountSiteReport(el,project,gantt);
+    el.innerHTML=renderSiteReport(overviewReportProjId);
+    if(typeof renderGanttSiteReport==='function')renderGanttSiteReport(el,project);
     return;
   }
+  if(typeof clearGanttSiteReport==='function')clearGanttSiteReport();
   const inContact=S.projects.filter(p=>p.status==='contact').length;
   const inCv=S.projects.filter(p=>p.status==='cv').length;
   const inDesign=S.projects.filter(p=>p.status==='design').length;
@@ -181,7 +181,7 @@ function projectConstructionDurations(project){
   }catch{/* Missing or invalid calendar dates cannot establish actual days. */}
   return {management,actual};
 }
-function renderSiteReport(projId,gantt){
+function renderSiteReport(projId){
   const p=S.projects.find(x=>x.id===projId);
   if(!p)return`<div class="empty">找不到這個案件</div><button class="btn" onclick="closeSiteReport()">← 返回</button>`;
   const stages=getBibleStages();
@@ -203,7 +203,7 @@ function renderSiteReport(projId,gantt){
       ${p.status==='done'?`<br>設定已完工日：${closedOn||'未留結案紀錄'}`:''}
     </div>
   </div>
-  ${gantt?ganttSiteReportMarkup(gantt):''}
+  <div data-gantt-report-slot></div>
   <div class="card">
     <div class="card-hdr"><span class="card-title">📖 施工寶典勾選結果</span></div>
     <div id="site-report-checklist">${renderSiteReportChecklist(p,stages)}</div>
@@ -269,8 +269,7 @@ window.updateStatus=async function(projId,v,completionTypes,inspDate,startDate,o
     const store=transaction?(await transaction.get(b1fSharedRef())).data()||{}:b1fData();
     const result=checkB1FProjectCompletion(projId,store);
     if(!result.passed)throw new Error(b1fProjectCompletionBlockedMessage(result));
-    const snapshot=typeof ganttClosingSnapshot==='function'?ganttClosingSnapshot(fresh):null;
-    return snapshot?{ganttClosedSnapshot:snapshot}:undefined;
+    if(typeof prepareGanttClosure==='function')return prepareGanttClosure(transaction,fresh);
   }:undefined);
   setSynced();
   }catch(error){console.error('project status save failed',error);alert('案件狀態未儲存：'+error.message);renderOverview();}

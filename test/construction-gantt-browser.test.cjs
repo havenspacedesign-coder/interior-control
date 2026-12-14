@@ -652,3 +652,63 @@ window.ganttTestFreezeChanged=()=>{
     assert.equal(await gantt.getByRole('button',{name:'完成',exact:true}).count(),1);
   }finally{await browser.close();}
 });
+
+test('production report loads monthly snapshots and removes access when membership changes', async()=>{
+  const browser=await chromium.launch(browserOptions);
+  try{
+    const context=await browser.newContext({viewport:{width:1308,height:901}});
+    await context.route('**/*',async route=>{
+      const url=new URL(route.request().url());
+      if(url.origin!==origin)return route.abort();
+      if(url.pathname!=='/app/test-bootstrap.js')return route.continue();
+      const response=await route.fetch({maxRedirects:0});
+      const setup=()=>{
+        window.ganttReadPaths=[];
+        const id='local-demo-project',closureId='A1234567890123456789';
+        const project=S.projects.find(item=>item.id===id);
+        project.status='done';
+        project.ganttClosureId=closureId;
+        const header={version:1,range:{start:'2026-12-29',end:'2027-01-03'},today:'2026-12-30',
+          palette:{checkMonth:'2026-12',light:'#ddddee',dark:'#113355'},
+          stages:['木作','無'],labels:{木作:'已封存工項',無:'無'},pending:{木作:2},months:['2026-12','2027-01']};
+        const months={
+          '2026-12':{month:'2026-12',planned:[{stage:'木作',item:{date:'2026-12-29',note:'正式快照預計備註'}}],
+            actual:[],days:{'2026-12-31':{type:'holiday',note:'快照休假'}}},
+          '2027-01':{month:'2027-01',planned:[],actual:[{stage:'木作',item:{date:'2027-01-02',note:'正式快照實際備註'}}],days:{}}
+        };
+        getDocFromServer=async({path})=>{
+          window.ganttReadPaths.push(path);
+          return {data:()=>path.endsWith('/'+closureId)?header:months[path.split('/').at(-1)]};
+        };
+        window.renderSnapshotWithStatus=status=>{
+          S.members.find(member=>member.uid===currentUser.uid).status=status;
+          localTestMode=false;
+          try{window.showSiteReport(id);}
+          finally{localTestMode=true;}
+        };
+      };
+      await route.fulfill({response,body:(await response.text())+'\nwindow.prepareGanttReportTest='+setup.toString()+';'});
+    });
+    const page=await context.newPage();
+    await page.goto(origin+'/test/index.html#overview');
+    await page.locator('#local-test-btn').click();
+    await page.locator('[data-tab="overview"]').click();
+    await page.evaluate(()=>{window.prepareGanttReportTest();window.renderSnapshotWithStatus('active');});
+    const report=page.locator('[data-gantt-report]');
+    await report.getByText('已封存工項',{exact:false}).first().waitFor();
+    assert.equal(await page.evaluate(()=>window.ganttReadPaths.length),3);
+    assert.equal(await report.locator('[data-gantt-edit]').count(),0);
+    await report.locator('[data-gantt-zoom="large"]').click();
+    assert.equal(await report.locator('[data-gantt-zoom="large"]').getAttribute('aria-pressed'),'true');
+    await report.locator('[data-gantt-note-date="2027-01-02"]').hover();
+    await report.getByRole('tooltip').getByText('正式快照實際備註').waitFor();
+    await report.getByRole('button',{name:'列印／PDF',exact:true}).click();
+    await report.getByLabel('每日工程備註文字').check();
+    await report.getByRole('button',{name:'產生預覽',exact:true}).click();
+    await report.frameLocator('iframe').getByText('正式快照預計備註',{exact:true}).waitFor();
+    await report.frameLocator('iframe').getByText('正式快照實際備註',{exact:true}).waitFor();
+    await page.evaluate(()=>window.renderSnapshotWithStatus('disabled'));
+    assert.equal(await report.count(),0);
+    assert.equal(await page.evaluate(()=>window.ganttReadPaths.length),3);
+  }finally{await browser.close();}
+});

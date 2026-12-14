@@ -204,6 +204,11 @@ async function applyGanttRange(root,view){
 
 function renderProgressGantt(root){
   if(activePanel!=='progress'||calMode!=='gantt')return;
+  if(!ganttCanAccess()){
+    disposeProgressGantt();
+    root.innerHTML='<div class="gantt-context">目前帳號無法查看甘特圖。</div>';
+    return;
+  }
   const view=ganttViews.get(root)||mountProgressGantt(root);
   const projects=ganttProjects();
   const project=projects.find(item=>item.id===ganttState.projectId)||projects.find(item=>item.status==='prog')||projects[0];
@@ -242,7 +247,7 @@ function renderProgressGantt(root){
     view.form.elements.end.value=dates.end;
   }
   const saving=ganttIsSaving(view);
-  const canEdit=!!project&&!!view.plan?.ready&&ganttCanEdit();
+  const canEdit=!!project&&!!view.plan?.ready&&ganttCanAccess();
   if(!canEdit)view.editing=false;
   root.classList.toggle('is-editing',view.editing);
   for(const input of view.form.querySelectorAll('input'))input.disabled=!view.editing||saving;

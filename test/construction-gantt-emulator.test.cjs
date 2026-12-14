@@ -9,30 +9,24 @@ const read = file => readFileSync(resolve(__dirname,'..',file),'utf8');
 const feature = 'app/features/construction-progress/';
 const source = name => read(feature+'gantt/'+name+'.js');
 
-test('isolated Firestore transactions and security rules for planned and actual schedules', {skip: !deps,timeout:45000}, async () => {
+test('isolated Firestore transactions and security rules for planned and actual schedules', {skip: !deps,timeout:75000}, async () => {
   const requireFirebase = createRequire(resolve(deps,'package.json'));
   const { initializeTestEnvironment, assertFails } = requireFirebase('@firebase/rules-unit-testing');
   const sdk = requireFirebase('firebase/firestore');
-  const { doc, getDoc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp, setDoc, updateDoc, writeBatch } = sdk;
+  const { collection, doc, getDoc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp, setDoc, updateDoc, writeBatch } = sdk;
   const baseline = process.env.GANTT_BASELINE_RULES
     ? readFileSync(process.env.GANTT_BASELINE_RULES,'utf8'):read('firestore.rules');
-  const wildcard = '    match /{collection}/{document=**} {';
-  const end = baseline.indexOf('    match /{collection}/{id}/{subcollection}/{document=**}');
-  const start = baseline.indexOf(wildcard);
-  assert.ok(start>=0&&end>start);
-  const restricted = baseline.slice(start,end).replaceAll(/allow (read|write): if /g,
-    "allow $1: if collection != 'ganttPlans' && ");
-  assert.equal(restricted.match(/collection != 'ganttPlans'/g).length,2);
-  const proposal=baseline.slice(0,start)+read('test/fixtures/gantt-plans.rules.inc')+restricted+baseline.slice(end);
+  const proposal=read('test/fixtures/gantt-minimal-review.rules');
   const options = {host:'127.0.0.1',port:8293};
   const active = {status:'prog',schedule:[],progressMonths:{}};
   const seed = env=>env.withSecurityRulesDisabled(async ctx=>{
     const db=ctx.firestore();
     await Promise.all([
-      ...['manager','admin','supervisor','staff','resigned'].map(uid=>setDoc(doc(db,'members',uid),{
-        role:uid==='resigned'?'staff':uid,status:uid==='resigned'?'resigned':'active'
+      ...['manager','admin','supervisor','staff','resigned','disabled','inactive'].map(uid=>setDoc(doc(db,'members',uid),{
+        role:['resigned','disabled','inactive'].includes(uid)?'staff':uid,
+        status:['resigned','disabled','inactive'].includes(uid)?uid:'active'
       })),
-      ...['alpha','beta'].map(id=>setDoc(doc(db,'projects',id),active)),
+      ...['alpha','beta','snapshot','no-plan'].map(id=>setDoc(doc(db,'projects',id),active)),
       setDoc(doc(db,'projects','closed'),{...active,status:'done',progressLegacyClosedMonth:'2026-01',schedule:[
         {stage:'木作',date:'2026-01-12',note:'已完工保留'}
       ]}),
@@ -59,23 +53,33 @@ test('isolated Firestore transactions and security rules for planned and actual 
     const anonymous=env.unauthenticatedContext().firestore();
     const resigned=env.authenticatedContext('resigned').firestore();
     const memberMissing=env.authenticatedContext('not-a-member').firestore();
+    const disabled=env.authenticatedContext('disabled').firestore();
+    const inactive=env.authenticatedContext('inactive').firestore();
     const projects=read('app/shared/projects.js');
     const dates=projects.slice(projects.indexOf('function projectStageToday'),projects.indexOf('function projectStageInitial'));
     const scheduleSource=read(feature+'schedule-grid.js');
     const schedule=scheduleSource.slice(scheduleSource.indexOf('async function saveProgressSchedule'),scheduleSource.indexOf('window.addEvFromStage'));
     const progress=read('app/shared/project-progress.js');
-    const runtime=[dates,progress,source('gantt-data'),source('gantt-operations'),source('gantt-store'),
-      source('gantt-history'),source('gantt-stages'),schedule].join('\n');
+    const core=read('app/shared/core.js');
+    const bibleItems=core.slice(core.indexOf('function normalizeBibleItem'),core.indexOf('function flatPhaseCount'));
+    const pendingCount=core.slice(core.indexOf('function countPendingBibleItems'),core.indexOf('function pendBadge'));
+    const close=projects.slice(projects.indexOf('function projectStageFingerprint'),projects.indexOf('let projectStageRenderedDay'));
+    const store=source('gantt-store').replace('const GANTT_FIRESTORE_PLANS_ENABLED=false;',
+      'const GANTT_FIRESTORE_PLANS_ENABLED=enableGanttPlans;');
+    const runtime=[dates,progress,bibleItems,pendingCount,close,source('gantt-data'),source('gantt-operations'),store,
+      source('gantt-history'),source('gantt-stages'),source('gantt-report'),schedule].join('\n');
     let lastId=0;
-    function client(database,uid,role){
-      const S={projects:[],progressArchivedProjects:[],members:[]};
-      const bindings={S,db:database,currentUser:{uid},currentRole:role,localTestMode:false,
-        doc,onSnapshot,fbRunTransaction:runTransaction,serverTimestamp,activePanel:'progress',
+    function client(database,uid,role,status='active',enableGanttPlans=true){
+      const S={projects:[],progressArchivedProjects:[],progressWorkOrders:{},progressDesignOrders:{},members:[{uid,role,status}]};
+      const bindings={S,db:database,currentUser:{uid},currentRole:role,localTestMode:false,enableGanttPlans,
+        doc,collection,onSnapshot,getDocFromServer,fbRunTransaction:runTransaction,serverTimestamp,activePanel:'progress',
+        designProjectOrder:[],bibleStageDoc:stage=>doc(database,'bible',stage),sc:()=> '#cceedd',tc:()=> '#006622',
+        defaultDateDayType:date=>[0,6].includes(new Date(date+'T12:00:00Z').getUTCDay())?'holiday':'work',
         setSyncing(){},setSynced(){},getBibleStages:()=>['木作','水電'],isProgressDesignStage:()=>false,
         displayStageName:stage=>stage||'',resolveBibleStage:()=>'',progressItemId:()=>uid+'-'+(++lastId),
         isAdmin:()=>['admin','manager'].includes(role)};
       const api=new Function(...Object.keys(bindings),runtime+
-        '\nreturn {plan:createGanttPlanStore(makeGanttFirestoreTransport(db)), writeGanttActual, projectStageToday, progressAllSchedule, progressMonthSchedule, ganttHistoryDays};'
+        '\nreturn {plan:getGanttPlanStore(), writeGanttActual, projectStageToday, progressAllSchedule, progressMonthSchedule, ganttHistoryDays, prepareGanttClosure, readGanttClosure, writeProjectStageChange, ganttCanAccess};'
       )(...Object.values(bindings));
       api.load=async id=>{
         const data={id,...(await getDocFromServer(doc(database,'projects',id))).data()};
@@ -114,14 +118,14 @@ test('isolated Firestore transactions and security rules for planned and actual 
 
     await a.plan.saveRange('alpha',range,null);
     await b.plan.saveRange('beta',{start:first,end:second},null);
-    for(const database of [anonymous,resigned,memberMissing]){
+    for(const database of [anonymous,resigned,disabled,inactive,memberMissing]){
       await assertFails(getDocFromServer(planRef(database,'alpha')));
       await assertFails(updateDoc(planRef(database,'alpha'),{rangeEnd:second,updatedAt:serverTimestamp()}));
     }
-    await assertFails(getDocFromServer(planRef(staff,'archived')));
+    await assert.rejects(b.plan.saveRange('archived',range,null),/無法管理/);
     await assertFails(getDocFromServer(planRef(staff,'missing')));
     await assertFails(setDoc(planRef(staff,'alpha',firstMonth),{
-      month:firstMonth,entries:[],revision:1,updatedBy:'staff',updatedAt:serverTimestamp()
+      month:secondMonth,entries:[],revision:1,updatedBy:'staff',updatedAt:serverTimestamp()
     }));
     await assert.rejects(c.plan.writePlan('alpha',[add(past,'拒絕')]),/唯讀/);
     await assert.rejects(b.plan.writePlan('alpha',[add(past,'拒絕')]),/唯讀/);
@@ -272,6 +276,90 @@ test('isolated Firestore transactions and security rules for planned and actual 
     await a.plan.writeStages('alpha',{beforeOrder:null,afterOrder:['水電','木作']});
     await assert.rejects(a.plan.writeStages('alpha',{beforeOrder:null,afterOrder:['木作']}),/工項順序已被更新/);
     await assertFails(setDoc(doc(manager,'ganttPlans','closed','closures','latest'),{snapshot:true}));
+
+    const target='snapshot';
+    const closureRef=(database,id,month)=>doc(database,'ganttPlans',target,'closures',id,...(month?['months',month]:[]));
+    const beforeClose=await a.load(target);
+    const datesForClosure={start:firstMonth+'-01',end:secondMonth+'-20'};
+    await b.plan.saveRange(target,datesForClosure,null);
+    await b.plan.writePlan(target,[add(first,'預計第一筆'),add(first,'同日第二筆'),add(second,'隔月排程')]);
+    const planInfo=await c.plan.inspectStages(target);
+    await c.plan.writeStages(target,{beforeOrder:planInfo.order,afterOrder:['水電','木作']});
+    await c.load(target);
+    await c.writeGanttActual(target,[add(first,'主管實際排程')]);
+    await env.withSecurityRulesDisabled(async ctx=>{
+      const db=ctx.firestore();
+      await Promise.all([
+        setDoc(doc(db,'settings','dateColors'),{colors:{[first]:{dayType:'holiday',note:'例外休假'},[second]:{dayType:'work',note:'補班'}}}),
+        setDoc(doc(db,'bible','木作'),{before:['已完成','仍待勾選',{text:'分組',emoji:'●'}]}),
+        setDoc(doc(db,'checks',target+'_木作'),{items:[{done:true}]}),
+        updateDoc(doc(db,'projects',target),{
+          ['progressMonths.'+secondMonth]:{schedule:[{date:secondMonth+'-21',stage:'木作',note:'範圍外實際紀錄'}]}
+        })
+      ]);
+    });
+    const switchedOff=client(manager,'manager','manager','active',false);
+    assert.equal(switchedOff.plan,null);
+    assert.equal(await switchedOff.prepareGanttClosure(undefined,beforeClose),undefined);
+    assert.equal(client(disabled,'disabled','staff','disabled').ganttCanAccess(),false);
+    assert.equal(client(inactive,'inactive','staff','inactive').ganttCanAccess(),false);
+    assert.equal(client(resigned,'resigned','staff','resigned').ganttCanAccess(),false);
+
+    await assert.rejects(a.writeProjectStageChange(await a.load(target),{status:'done'},null,a.prepareGanttClosure),/日期範圍外/);
+    assert.equal((await a.load(target)).status,'prog');
+    await env.withSecurityRulesDisabled(async ctx=>{
+      await updateDoc(doc(ctx.firestore(),'projects',target),{['progressMonths.'+secondMonth]:{schedule:[]}});
+    });
+
+    let failedClosureId;
+    await assertFails(a.writeProjectStageChange(await a.load(target),{status:'done'},null,async(tx,project)=>{
+      const snapshot=await a.prepareGanttClosure(tx,project);
+      failedClosureId=snapshot.ganttClosureId;
+      tx.set(closureRef(manager,failedClosureId,'invalid'),{month:'invalid'});
+      return snapshot;
+    }));
+    assert.equal((await a.load(target)).status,'prog');
+    await env.withSecurityRulesDisabled(async ctx=>{
+      const db=ctx.firestore();
+      assert.equal((await getDocFromServer(closureRef(db,failedClosureId))).exists(),false);
+      assert.equal((await getDocFromServer(closureRef(db,failedClosureId,firstMonth))).exists(),false);
+    });
+    await a.writeProjectStageChange(await a.load(target),{status:'done'},null,a.prepareGanttClosure);
+    const completed=await a.load(target);
+    assert.equal(completed.status,'done');
+    assert.match(completed.ganttClosureId,/^[A-Za-z0-9]{20}$/);
+    const frozen=await b.readGanttClosure(target,completed.ganttClosureId);
+    assert.deepEqual(frozen.months,[firstMonth,secondMonth]);
+    assert.deepEqual(frozen.range,datesForClosure);
+    assert.deepEqual(frozen.stages,['水電','木作','無']);
+    assert.deepEqual(frozen.planned.map(entry=>entry.item.note),['預計第一筆','同日第二筆','隔月排程']);
+    assert.deepEqual(frozen.actual.map(entry=>entry.item.note),['主管實際排程']);
+    assert.equal(frozen.pending['木作'],1);
+    assert.deepEqual(frozen.days[first],{type:'holiday',note:'例外休假'});
+    assert.deepEqual(frozen.days[second],{type:'work',note:'補班'});
+    for(const database of [anonymous,resigned,disabled,inactive,memberMissing]){
+      await assertFails(getDocFromServer(closureRef(database,completed.ganttClosureId)));
+    }
+    await assertFails(updateDoc(closureRef(manager,completed.ganttClosureId,firstMonth),{planned:[]}));
+    await assertFails(b.plan.writePlan(target,[add(first,'結案後不寫入')]));
+    await a.writeProjectStageChange(completed,{status:'prog'});
+    await b.plan.writePlan(target,[add(first,'重開後再排程')]);
+    await a.writeProjectStageChange(await a.load(target),{status:'done'},null,a.prepareGanttClosure);
+    const completedAgain=await a.load(target);
+    assert.notEqual(completedAgain.ganttClosureId,completed.ganttClosureId);
+    assert.deepEqual(await b.readGanttClosure(target,completed.ganttClosureId),frozen);
+    assert.ok((await c.readGanttClosure(target,completedAgain.ganttClosureId)).planned
+      .some(entry=>entry.item.note==='重開後再排程'));
+
+    await env.withSecurityRulesDisabled(async ctx=>{
+      const db=ctx.firestore();
+      await setDoc(closureRef(db,completedAgain.ganttClosureId,firstMonth),{month:firstMonth,actual:[],planned:null,days:{}});
+    });
+    await assert.rejects(b.readGanttClosure(target,completedAgain.ganttClosureId),/快照不完整/);
+    await a.writeProjectStageChange(await a.load('no-plan'),{status:'done'},null,a.prepareGanttClosure);
+    assert.equal((await a.load('no-plan')).ganttClosureId,undefined);
+    console.log('Gantt Rules: atomic closure, frozen report reads, reopening and account restrictions passed');
+
   }finally{
     await env.cleanup();
   }

@@ -66,6 +66,7 @@ const bindings = {
   getFirestore:firestore.getFirestore, collection:firestore.collection, doc:firestore.doc,
   fbAddDoc:firestore.addDoc, fbUpdateDoc:firestore.updateDoc, fbDeleteDoc:firestore.deleteDoc,
   fbSetDoc:firestore.setDoc, fbGetDoc:firestore.getDoc, onSnapshot:firestore.onSnapshot,
+  getDocFromServer:firestore.getDocFromServer,
   serverTimestamp:firestore.serverTimestamp, fbGetDocs:firestore.getDocs, fbWriteBatch:firestore.writeBatch,
   fbRunTransaction:firestore.runTransaction, query:firestore.query, where:firestore.where,
   getAuth:firebaseAuth.getAuth, GoogleAuthProvider:firebaseAuth.GoogleAuthProvider,
