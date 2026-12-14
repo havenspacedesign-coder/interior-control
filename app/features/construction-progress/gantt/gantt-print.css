@@ -1,0 +1,71 @@
+/* Loaded only by the dedicated Gantt print document. */
+.gantt-print-document {
+  margin: 0;
+  color: #17202a;
+  background: #e9edf1;
+  font: 9pt/1.28 "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.gantt-print-document * { box-sizing: border-box; }
+
+.gantt-print-sheet {
+  display: flex;
+  flex-direction: column;
+  width: var(--paper-width);
+  min-height: var(--paper-height);
+  padding: var(--paper-margin);
+  margin: 12px auto;
+  background: #fff;
+}
+
+.gantt-print-sheet header { margin-bottom: 3mm; }
+.gantt-print-sheet header p { margin: 0; }
+.gantt-print-sheet .company { font-size: 10pt; }
+.gantt-print-sheet h1 { margin: .6mm 0 1mm; font-size: 17pt; }
+.gantt-print-sheet .project { margin-bottom: 1mm; font-weight: 700; font-size: 11pt; overflow-wrap: anywhere; }
+.gantt-print-sheet .print-meta { display: flex; justify-content: space-between; gap: 2mm; margin-bottom: .6mm; }
+.gantt-print-sheet .legend { display: flex; gap: 3mm; }
+.gantt-print-sheet .legend span { display: inline-flex; align-items: center; gap: 1mm; }
+.gantt-print-sheet .legend i { width: 4mm; height: 2.7mm; display: inline-block; }
+
+.gantt-print-sheet table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 8pt; }
+.gantt-print-sheet .trade-col { width: 43mm; }
+.gantt-print-sheet .count-col { width: 11mm; }
+.gantt-print-sheet .type-col { width: 10mm; }
+.gantt-print-sheet thead { background: #f0f3f6; }
+.gantt-print-sheet thead tr:first-child { height: 9mm; }
+.gantt-print-sheet thead tr:last-child { height: 9mm; }
+.gantt-print-sheet :is(th, td) { border: .23mm solid #b6bfc9; text-align: center; padding: 0; }
+.gantt-print-sheet .trade { text-align: left; padding: 0 2mm; line-height: 3.6mm; }
+.gantt-print-sheet tbody + tbody tr:first-child > * { border-top-color: #7d8b9a; }
+.gantt-print-sheet :is(.holiday, .negative) { color: #ad2323; }
+.gantt-print-sheet .positive { color: #146243; }
+.gantt-print-sheet .planned { background: var(--plan-color); border: .23mm dashed #606b79; }
+.gantt-print-sheet .actual { background: var(--actual-color); border-inline-color: var(--actual-color); }
+.gantt-print-sheet .note-mark {
+  background: #fff;
+  color: #17202a;
+  padding: 0 .25mm;
+  border-radius: .4mm;
+  font-size: 6.5pt;
+  overflow-wrap: anywhere;
+  line-height: 1;
+}
+.gantt-print-sheet .note-title { margin: 2mm 0; font-size: 11pt; }
+.gantt-print-sheet .notes > div { height: 5.2mm; white-space: pre; }
+.gantt-print-sheet .note-heading { font-weight: 700; }
+.gantt-print-sheet .note-line { padding-inline-start: 3mm; }
+.gantt-print-sheet footer { margin-top: auto; padding-top: 2mm; text-align: right; color: #415164; }
+
+@media screen {
+  .gantt-print-sheet { zoom: .68; }
+}
+
+@media print {
+  .gantt-print-document { background: #fff; }
+  .gantt-print-sheet { min-height: calc(var(--paper-height) - 1px); margin: 0; break-inside: avoid; }
+  .gantt-print-sheet + .gantt-print-sheet { break-before: page; }
+  .gantt-print-sheet tbody { break-inside: avoid; }
+}

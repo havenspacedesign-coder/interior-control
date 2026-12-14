@@ -5,6 +5,7 @@ const IS_LOCAL_PREVIEW=location.protocol==='file:'||['127.0.0.1','localhost'].in
 let localTestMode=false;
 let S={projects:[],progressArchivedProjects:[],progressDesignOrders:{},progressWorkOrders:{},progressCheckRecords:{},checks:{},bible:{},bibleOrder:[],bibleEmojiRecent:[],members:[],homeNotes:[],recommendations:[],recommendationCategories:[],recommendationRegions:[],growthItems:[],announcements:[],dailyLogs:{},privateNotes:{work:{},personal:{}},dateColors:{},meetingLogs:{},globalNotes:{},userTodos:[],tradeCategories:[],tradeVendors:[],otherVendorCategories:[],otherVendors:[],projectTradeSelections:{}};
 let selectedProjectDetailId='',selectedProjectDetailPhotoId='',selectedProjectDetailPhotoBlob=null;
+S.ganttPlansLocal={};
 let userPrefs={todoProjects:[]};
 const DEFAULT_APPEARANCE={theme:'default',fontSize:'small'};
 let appearanceBeforeEdit=null;

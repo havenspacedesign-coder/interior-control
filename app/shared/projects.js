@@ -191,19 +191,27 @@ async function writeProjectStageChange(project,patch,history,validate){
     }
   };
   const data={...patch,...(history?{stageHistory:history}:{})};
-  const prepare=snapshot=>{
+  const prepare=async(snapshot,transaction)=>{
     const fresh=snapshot.exists()?snapshot.data():null;
     check(fresh);
-    return progressProjectWrite(fresh,data);
+    const additions=await validate?.(transaction,{...fresh,id:project.id});
+    return progressProjectWrite(fresh,{...data,...additions});
   };
   if(localTestMode){
-    if(validate)await validate();
-    await updateDoc(ref,prepare(await getDoc(ref)));
+    const localVersion=localStorage.getItem(LOCAL_PREVIEW_STATE_KEY);
+    const prepared=await prepare(await getDoc(ref));
+    if(prepared.ganttClosedSnapshot){
+      if(localStorage.getItem(LOCAL_PREVIEW_STATE_KEY)!==localVersion)throw new Error('案件已更新，請重新確認結案資料。');
+      const previous=S.projects;
+      S.projects=previous.map(item=>item.id===project.id?{...item,...prepared}:item);
+      try{saveLocalPreviewState(true);}
+      catch(error){S.projects=previous;throw error;}
+      localNotify();
+    }else await updateDoc(ref,prepared);
   }else{
     await fbRunTransaction(db,async transaction=>{
-      const data=prepare(await transaction.get(ref));
-      if(validate)await validate(transaction);
-      transaction.update(ref,data);
+      const prepared=await prepare(await transaction.get(ref),transaction);
+      transaction.update(ref,prepared);
     });
   }
 }
@@ -684,7 +692,12 @@ window.showProjectDetail=function(projId){
     <div class="project-detail-desktop-photo">${photoPanel('desktop')}</div>`;
   $('modal').style.display='flex';
 }
-window.setCalMode=function(m){calMode=m==='week'?'month':m;lastHScrollLeft=0;renderProgress();}
+window.setCalMode=function(m){
+  if(calMode==='gantt'&&m!=='gantt')disposeProgressGantt();
+  calMode=m==='week'?'month':m;
+  lastHScrollLeft=0;
+  renderProgress();
+}
 window.changePeriod=async function(d){
   rememberProgressMonthScroll();
   monthOffset+=d;

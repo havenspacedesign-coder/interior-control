@@ -505,6 +505,7 @@ function meetingSelectedCell(){var key=null,idx=-1;Object.keys(meetingSelected||
 function selectedExcelText(){const p=privateSelectedCell(),m=meetingSelectedCell();if(p)return((((S.privateNotes||{})[p.type]||{})[p.ds]||[])[p.idx]||{}).text||'';if(m)return((((S.meetingLogs||{})[m.rowId+'_'+m.ds]||{}).items||[])[m.idx]||{}).text||'';if(scheduleSelected){const proj=findProgressProject(scheduleSelected.projId),ev=(proj?progressMonthSchedule(proj,scheduleSelected.ds.slice(0,7)):[]).filter(x=>x.date===scheduleSelected.ds)[scheduleSelected.ei];return ev?.note||'';}return'';}
 async function pasteExcelText(text){const p=privateSelectedCell(),m=meetingSelectedCell();if(p)return pnSetCellText(p.type,p.ds,p.idx,text);if(m)return mSetCellText(m.rowId,m.ds,text);if(scheduleSelected){const span=document.querySelector(`.ev-field[data-proj="${CSS.escape(scheduleSelected.projId)}"][data-ds="${CSS.escape(scheduleSelected.ds)}"][data-ei="${scheduleSelected.ei}"]`);if(span){startFieldEdit(span);span.textContent=text;await saveScheduleCell(span);}}}
 document.addEventListener('keydown',function(e){
+  if(activePanel==='progress'&&calMode==='gantt')return;
   var ae=document.activeElement;
   if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.isContentEditable))return;
   if(e.isComposing||e.keyCode===229)return;

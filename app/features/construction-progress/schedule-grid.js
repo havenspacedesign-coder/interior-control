@@ -289,6 +289,7 @@ document.addEventListener('wheel',function(e){
 },{passive:false});
 document.addEventListener('keydown',function(e){
   if(e.key!=='Delete'||e.defaultPrevented)return;
+  if(activePanel==='progress'&&calMode==='gantt')return;
   if(S.privateEditing)return;
   if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
   if(activePanel==='progress'&&calMode==='todo'&&selectedTodoId){
@@ -488,9 +489,12 @@ async function saveProgressSchedule(changes,options){
   }
   finally{setSynced();}
 }
+function makeProgressScheduleEntry(date,stage){
+  return {date,stage,label:displayStageName(stage),time:'',note:'',_progressItemId:progressItemId()};
+}
 window.addEvFromStage=async function(projId,ds,stage){
   openPicker=null;
-  const change=progressScheduleChange(projId,ds,items=>[...items,{date:ds,stage,label:displayStageName(stage),time:'',note:'',_progressItemId:progressItemId()}]);
+  const change=progressScheduleChange(projId,ds,items=>[...items,makeProgressScheduleEntry(ds,stage)]);
   if(change)return saveProgressSchedule([change]);
 }
 window.handleCellBg=function(e,projId,ds){
@@ -1220,7 +1224,7 @@ progressWrapOperation('deleteNoteTodoByKey',progressPrivateTarget,'刪除個人�
 // Install its wrapper once the combined module bundle has finished evaluating.
 setTimeout(function(){progressWrapOperation('pnSaveBox',progressPrivateTarget,'修改個人記事文字');},0);
 document.addEventListener('keydown',function(e){
-  if(activePanel!=='progress'||!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='z'||e.shiftKey)return;
+  if(activePanel!=='progress'||calMode==='gantt'||!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='z'||e.shiftKey)return;
   var el=document.activeElement;if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.isContentEditable))return;
   if(!progressUndoStack.length)return;e.preventDefault();progressUndo();
 });

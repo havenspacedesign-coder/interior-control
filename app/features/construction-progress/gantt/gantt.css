@@ -1,0 +1,520 @@
+.progress-gantt {
+  --gantt-summary-width: 315px;
+  --gantt-row-height: 27px;
+  min-width: 0;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--rl2);
+  background: var(--surface);
+}
+
+.progress-gantt .gantt-controls,
+.progress-gantt .gantt-range,
+.progress-gantt .gantt-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.progress-gantt .gantt-controls {
+  padding: 12px;
+  column-gap: 16px;
+}
+
+.progress-gantt .gantt-export-button { margin-inline-start: auto; }
+.progress-gantt .gantt-size {
+  display: inline-flex;
+  gap: 2px;
+}
+.progress-gantt .gantt-size .btn { min-width: 36px; padding-inline: 7px; }
+.progress-gantt .gantt-size [aria-pressed="true"],
+.progress-gantt [data-gantt-edit][aria-pressed="true"] {
+  color: var(--purple);
+  background: var(--pl);
+}
+.progress-gantt .gantt-context-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 6px;
+}
+.progress-gantt :is(.gantt-context-line,[data-gantt-edit])[hidden] { display: none; }
+.progress-gantt .gantt-context-line .gantt-context { padding: 0; }
+.progress-gantt [data-gantt-edit] { margin-inline-start: auto; min-width: 46px; }
+.progress-gantt.is-editing .gantt-heading { box-shadow: inset 2px 0 var(--purple); }
+.progress-gantt .gantt-stage {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.progress-gantt :is([data-gantt-reorder],[data-gantt-remove],.gantt-stage-insert) {
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text2);
+  font: inherit;
+  line-height: 1;
+  padding: 3px 4px;
+}
+.progress-gantt [data-gantt-reorder] { cursor: grab; touch-action: none; color: var(--text3); }
+.progress-gantt .gantt-stage-slot :is(.gantt-summary,.gantt-track) { background-color: var(--pl); }
+.progress-gantt .gantt-stage-slot :is(.gantt-summary-fields,.gantt-stage-insert,.gantt-block,.gantt-note) {
+  visibility: hidden;
+}
+.progress-gantt .gantt-stage-float {
+  position: fixed;
+  z-index: 28;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--surface);
+  border-radius: 6px;
+  outline: 1px solid var(--purple);
+  box-shadow: 0 5px 16px #0003;
+}
+.progress-gantt .gantt-stage-float [data-gantt-reorder] { color: var(--purple); }
+.progress-gantt [data-gantt-remove]:hover { color: var(--red); background: var(--bg); }
+.progress-gantt .gantt-stage-insert {
+  position: absolute;
+  z-index: 2;
+  inset: -7px auto auto 22px;
+  height: 14px;
+  width: 66px;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.progress-gantt tbody:nth-child(3) .gantt-stage-insert { top: 0; }
+.progress-gantt .gantt-stage-insert:is(:hover,:focus-visible) {
+  opacity: 1;
+  border-color: var(--purple);
+  background: var(--surface);
+  color: var(--purple);
+}
+.progress-gantt .gantt-report { margin-block: 12px; }
+.gantt-report > summary { padding: 12px; font-weight: 600; cursor: pointer; }
+
+.progress-gantt .gantt-range[hidden] {
+  display: none;
+}
+
+.progress-gantt .gantt-control {
+  display: grid;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.progress-gantt .gantt-control :is(input, select) {
+  box-sizing: border-box;
+  height: 31px;
+  min-width: 0;
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.progress-gantt [data-gantt-project] {
+  width: clamp(124px, 17vw, 230px);
+}
+
+.progress-gantt .gantt-controls .btn {
+  min-height: 31px;
+  white-space: nowrap;
+}
+
+.progress-gantt .gantt-controls :disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.progress-gantt .gantt-feedback {
+  margin: 0 12px 10px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--red) 30%, var(--border));
+  border-radius: 6px;
+  color: var(--red);
+  font-size: 12px;
+}
+
+.progress-gantt .gantt-feedback ul {
+  max-height: 110px;
+  overflow: auto;
+  margin: 4px 0 0;
+  padding-inline-start: 20px;
+}
+
+.progress-gantt .gantt-warning {
+  max-height: 110px;
+  overflow: auto;
+  white-space: pre-line;
+}
+
+.progress-gantt .gantt-check-link {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.progress-gantt .gantt-check-link:hover { text-decoration: underline; }
+
+.progress-gantt .gantt-context {
+  padding: 0 12px 8px;
+  color: var(--text2);
+  font-size: 11px;
+}
+
+.progress-gantt .gantt-empty {
+  padding: 20px 12px;
+  color: var(--text2);
+  font-size: 13px;
+}
+
+.progress-gantt .gantt-scroll {
+  position: relative;
+  max-width: 100%;
+  max-height: clamp(280px, 68vh, 820px);
+  overflow: auto;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--rl2) var(--rl2);
+}
+
+.progress-gantt .gantt-table {
+  width: calc(var(--gantt-summary-width) + var(--gantt-days) * var(--gantt-day-width));
+  table-layout: fixed;
+  border-spacing: 0;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.progress-gantt .gantt-summary-col {
+  width: var(--gantt-summary-width);
+}
+
+.progress-gantt .gantt-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  color: var(--text2);
+}
+
+.progress-gantt :is(.gantt-summary, .gantt-calendar-heading) {
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.progress-gantt .gantt-summary {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  border-right: 1px solid var(--border);
+  text-align: left;
+}
+
+.progress-gantt .gantt-heading {
+  background: var(--bg);
+  text-align: center;
+}
+
+.progress-gantt .gantt-summary-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 38px) 39px;
+  align-items: center;
+  text-align: center;
+}
+
+.progress-gantt .gantt-summary-fields > :first-child {
+  padding-inline: 9px 3px;
+  text-align: left;
+}
+
+.progress-gantt .gantt-summary-fields > :first-child.gantt-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.progress-gantt .gantt-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-gantt .gantt-ahead { color: var(--green, #1D9E75); }
+.progress-gantt :is(.gantt-late, .gantt-holiday) { color: var(--red); }
+
+.progress-gantt .gantt-row-labels {
+  display: grid;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text2);
+}
+
+.progress-gantt .gantt-row-labels > span {
+  display: grid;
+  min-height: var(--gantt-row-height);
+  place-items: center;
+}
+
+.progress-gantt .gantt-row-labels > span + span {
+  box-shadow: inset 0 1px var(--border);
+}
+
+.progress-gantt .gantt-calendar-row {
+  display: grid;
+  grid-template-columns: repeat(var(--gantt-days), var(--gantt-day-width));
+}
+
+.progress-gantt :is(.gantt-date, .gantt-month) {
+  box-sizing: border-box;
+  border-right: 1px solid var(--border);
+}
+
+.progress-gantt .gantt-month {
+  padding: 3px 5px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  text-align: left;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.progress-gantt .gantt-date {
+  display: grid;
+  gap: 1px;
+  padding-block: 4px;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.progress-gantt .gantt-date small {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.progress-gantt .gantt-today {
+  box-shadow: inset 2px 0 var(--purple);
+  background: var(--pl);
+}
+
+.progress-gantt .gantt-track {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--gantt-row-height);
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  background-image: linear-gradient(to right, transparent calc(100% - 1px), var(--border) 0);
+  background-size: var(--gantt-day-width) 100%;
+}
+
+.progress-gantt .gantt-actual {
+  background-color: color-mix(in srgb, var(--bg) 65%, var(--surface));
+}
+
+.progress-gantt .gantt-has-today .gantt-track::after {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  left: calc(var(--gantt-today-index) * var(--gantt-day-width));
+  width: 2px;
+  background: var(--purple);
+  content: '';
+  pointer-events: none;
+}
+
+.progress-gantt .gantt-block {
+  position: absolute;
+  box-sizing: border-box;
+  inset-block: 4px;
+  left: calc(var(--gantt-offset) * var(--gantt-day-width) + 2px);
+  width: calc(var(--gantt-duration) * var(--gantt-day-width) - 4px);
+  border-radius: 4px;
+  background: var(--gantt-dark);
+}
+
+.progress-gantt .gantt-planned .gantt-block {
+  border: 1px dashed var(--gantt-dark);
+  background: var(--gantt-light);
+}
+
+.progress-gantt .gantt-note {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: calc(var(--gantt-offset) * var(--gantt-day-width) + var(--gantt-day-width) / 2 - 5px);
+  width: 10px;
+  height: 12px;
+  border-radius: 1px;
+  border: 1px solid var(--gantt-dark);
+  background: var(--gantt-light);
+  cursor: help;
+}
+
+.progress-gantt .gantt-note::after {
+  position: absolute;
+  inset: 4px 2px 2px;
+  border-block: 1px solid var(--gantt-dark);
+  content: '';
+}
+
+.progress-gantt .gantt-note-tooltip {
+  position: fixed;
+  z-index: 150;
+  width: max-content;
+  max-width: min(380px, calc(100vw - 16px));
+  max-height: min(330px, calc(100vh - 16px));
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 4px 18px #0003;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.progress-gantt .gantt-note-tooltip ul {
+  margin: 5px 0 0;
+  padding-inline-start: 18px;
+}
+
+.progress-gantt .gantt-track {
+  user-select: none;
+}
+
+.progress-gantt.is-editing .gantt-track .gantt-block { cursor: grab; }
+.progress-gantt [aria-busy="true"] .gantt-track { cursor: progress; }
+
+.progress-gantt :is([data-gantt-preview],[data-gantt-selection]) {
+  position: absolute;
+  z-index: 2;
+  inset-block: 2px;
+  left: calc(var(--gantt-offset) * var(--gantt-day-width) + 1px);
+  width: calc(var(--gantt-duration, 1) * var(--gantt-day-width) - 2px);
+  border-radius: 4px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.progress-gantt [data-gantt-selection] {
+  border: 2px solid var(--purple);
+  background: color-mix(in srgb, var(--purple) 10%, transparent);
+}
+
+.progress-gantt [data-gantt-preview] {
+  border: 1px dashed var(--purple);
+  background: color-mix(in srgb, var(--purple) 25%, transparent);
+}
+
+.progress-gantt [data-gantt-preview="source"] {
+  background: transparent;
+  border-color: var(--text2);
+}
+
+.progress-gantt :is([data-gantt-preview="delete"],[data-gantt-preview="invalid"]) {
+  border-color: var(--red);
+  background: color-mix(in srgb, var(--red) 30%, transparent);
+}
+
+.progress-gantt .gantt-dialog {
+  width: min(510px, calc(100vw - 32px));
+  max-height: min(620px, calc(100vh - 32px));
+  border: 1px solid var(--border);
+  border-radius: var(--rl2);
+  padding: 16px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.progress-gantt .gantt-dialog::backdrop { background: #0006; }
+.progress-gantt .gantt-dialog h3 { margin: 0 0 12px; }
+.progress-gantt .gantt-dialog-content { max-height: 55vh; overflow: auto; }
+.progress-gantt .gantt-dialog-content :is(ul,li) { margin-block: 4px; }
+.progress-gantt .gantt-dialog-content ul { padding-inline-start: 23px; }
+.progress-gantt .gantt-dialog-content li > div { white-space: pre-wrap; overflow-wrap: anywhere; }
+.progress-gantt .gantt-dialog label { display: block; margin-bottom: 10px; }
+
+.progress-gantt .gantt-dialog textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.progress-gantt .gantt-dialog-error { color: var(--red); margin-block: 8px; }
+.progress-gantt .gantt-dialog-error:empty { display: none; }
+.progress-gantt .gantt-dialog-buttons { display: flex; justify-content: end; gap: 8px; }
+
+.progress-gantt .gantt-export { box-sizing: border-box; width: min(680px, calc(100vw - 24px)); }
+.progress-gantt .gantt-export.has-preview {
+  width: min(1400px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+}
+.progress-gantt .gantt-export-settings,
+.progress-gantt .gantt-export-custom:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.progress-gantt .gantt-export-custom { flex-basis: 100%; }
+.progress-gantt .gantt-export-settings :is(select, input) {
+  display: block;
+  max-width: 100%;
+  min-height: 28px;
+  margin-top: 3px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+.progress-gantt .gantt-export fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  padding: 6px 10px 0;
+  border: 1px solid var(--border);
+  margin: 0 0 12px;
+}
+.progress-gantt .gantt-export .gantt-dialog-buttons { flex-wrap: wrap; align-items: center; }
+.progress-gantt .gantt-export [data-gantt-export-summary] { margin-inline-end: auto; }
+.progress-gantt .gantt-export iframe {
+  display: block;
+  width: 100%;
+  height: min(52dvh, 720px);
+  border: 1px solid var(--border);
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .progress-gantt { --gantt-summary-width: 188px; }
+  .progress-gantt .gantt-summary-fields {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 27px) 29px;
+    font-size: 11px;
+  }
+  .progress-gantt .gantt-summary-fields > :first-child { padding-inline-start: 5px; }
+  .progress-gantt .gantt-row-labels { font-size: 10px; }
+}

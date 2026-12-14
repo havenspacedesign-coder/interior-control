@@ -1,6 +1,7 @@
 // Use an isolated headless browser context and the real local test app.
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const browserOptions = require('./fixtures/local-chromium.cjs');
 
 const origin = 'http://127.0.0.1:4180';
 const dates = { september: '2026-09-02', october: '2026-10-02', next: '2026-10-03', november: '2026-11-02', novemberNext: '2026-11-03' };
@@ -1164,7 +1165,7 @@ async function crossMonthDrag(browser) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch(browserOptions);
   try {
     for (const [label, test] of [
       ['construction dates',constructionDates],

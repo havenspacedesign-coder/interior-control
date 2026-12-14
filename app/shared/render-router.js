@@ -1,5 +1,6 @@
 // Runtime-composed source module. Keep declarations in shared application scope.
 function renderActive(){
+  if(activePanel!=='progress'&&typeof disposeProgressGantt==='function')disposeProgressGantt();
   if(activePanel==='home')renderHome();
   else if(activePanel==='overview')renderOverview();
   else if(activePanel==='design')renderDesign();

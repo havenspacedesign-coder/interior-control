@@ -14,6 +14,8 @@ function renderMobileProgressDateHeader(days){
   }).join('')}</div></div>`;
 }
 function renderProgress(force){
+  const ganttRoot=$('progress-gantt');
+  if(calMode==='gantt'&&ganttRoot){renderProgressGantt(ganttRoot);return;}
   // 連續拖曳時，前一次儲存／撤銷記錄的完成通知不能替換目前的拖曳來源。
   if(pnPointerHeld||pnDragSrc||meetingPointerHeld||meetingDragSrc||evDragSrc||document.getElementById('meeting-color-palette')){pendingProgressRender=true;return;}
   var af=document.activeElement;
@@ -41,7 +43,7 @@ function renderProgress(force){
   if(selectedTag&&!progressCanEditDate(selectedTag.ds))selectedTag=null;
   el.innerHTML=`
   <div class="progress-layout" style="display:flex;gap:14px;align-items:flex-start">
-  ${renderGlobalNotesPanel(viewMonth)}
+  ${calMode==='gantt'?'':renderGlobalNotesPanel(viewMonth)}
   <div class="progress-main" style="flex:1;min-width:0">
   <div class="progress-sticky-board" style="position:sticky;top:49px;z-index:25;background:var(--bg);box-shadow:0 1px 0 var(--border)">
   <div class="wctrl">
@@ -49,6 +51,7 @@ function renderProgress(force){
       <button class="${calMode==='month'?'on':''}" onclick="setCalMode('month')">月視圖</button>
       <button class="${calMode==='day'?'on':''}" onclick="setCalMode('day')">今日總覽</button>
       <button class="${calMode==='todo'?'on':''}" onclick="setCalMode('todo')">各工地待辦事項</button>
+      <button class="${calMode==='gantt'?'on':''}" onclick="setCalMode('gantt')">甘特圖</button>
       <button class="mobile-progress-notes-tab ${calMode==='notes'?'on':''}" onclick="setCalMode('notes')">我的記事本</button>
     </div>
     ${calMode==='month'?`<div class="formula-bar${formulaBarState?' active':''}" id="pn-formula-bar">
@@ -67,7 +70,7 @@ function renderProgress(force){
     </div>`:''}
   </div>
   </div>
-  ${calMode==='todo'?renderTodoPanel():calMode==='notes'?renderGlobalNotesPanel(viewMonth,false):`
+  ${calMode==='gantt'?'<section id="progress-gantt" class="progress-gantt" aria-label="甘特圖"></section>':calMode==='todo'?renderTodoPanel():calMode==='notes'?renderGlobalNotesPanel(viewMonth,false):`
   ${getBibleStages().length===0?`<div class="empty" style="margin-bottom:1rem">請先至「施工寶典」新增工程階段</div>`:''}
   ${calMode==='month'?renderMobileProgressDateHeader(weekDays)+`<div class="progress-horizontal-viewport hide-hscrollbar" id="progress-horizontal-viewport" style="--progress-timeline-width:${mobileProgressTimelineWidth(weekDays)}px">${renderWeekView(viewMonth)}${renderDailyLogSection(weekDays)}${renderPrivateTodoSection()}</div>`:renderDayView()}
   ${calMode==='month'?'':renderPrivateTodoSection()}
@@ -78,6 +81,7 @@ function renderProgress(force){
   ${calMode==='month'?`<div class="hscroll-sync" id="progress-bottom-hscroll" style="position:fixed;bottom:0;height:14px;overflow-x:auto;overflow-y:hidden;background:var(--surface);border-top:1px solid var(--border);z-index:40">
     <div style="width:${200+weekDays.length*180}px;height:1px"></div>
   </div>`:''}`;
+  if(calMode==='gantt'){renderProgressGantt($('progress-gantt'));return;}
   restoreHScroll(preservedHScrollLeft);
   requestAnimationFrame(function(){restoreHScroll(preservedHScrollLeft);syncProgressMeetingStickyOffset();});
   requestAnimationFrame(watchNoteBoxResize);

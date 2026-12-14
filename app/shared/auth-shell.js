@@ -117,6 +117,7 @@ if(!IS_LOCAL_PREVIEW){
   catch(e){alert('登入失敗：'+e.message);}
   onAuthStateChanged(auth,async user=>{
   if(!user){
+    if(typeof disposeProgressGantt==='function')disposeProgressGantt();
     $('login-screen').style.display='flex';
     $('pending-screen').style.display='none';
     $('app-screen').style.display='none';

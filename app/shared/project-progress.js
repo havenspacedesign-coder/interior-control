@@ -454,7 +454,7 @@ function mergeProgressSchedule(stored,before,after,conflict){
 
 // Each mutation carries the field value the editor saw. Compare it against the
 // latest document and merge only the edited dates or note, including on retries.
-async function writeProgressMonths(changes,{strictLocal=false}={}){
+async function writeProgressMonths(changes,{strictLocal=false,validateProject,validateTransaction}={}){
   const byProject=new Map();
   for(const change of changes){
     if(!progressCanEditDate(change.month))throw new Error('這個月份的工程進度為唯讀。');
@@ -465,6 +465,7 @@ async function writeProgressMonths(changes,{strictLocal=false}={}){
   function prepare(snapshot,{entries}){
     if(!snapshot.exists())throw new Error('找不到案件，未儲存工程進度。');
     const project=snapshot.data(),progressMonths={...project.progressMonths};
+    validateProject?.({...project,id:entries[0].projectId},entries.map(entry=>entry.month));
     const latest={...project,progressMonths},saved=new Map();
     for(const {month,field,before,after} of entries){
       const conflict=()=>Object.assign(new Error('工程進度已被更新，請確認最新資料後再操作。'),{
@@ -482,6 +483,7 @@ async function writeProgressMonths(changes,{strictLocal=false}={}){
   }
   if(localTestMode){
     const snapshots=await Promise.all(writes.map(({ref})=>getDoc(ref)));
+    if(validateTransaction)await validateTransaction();
     const results=writes.map((write,index)=>prepare(snapshots[index],write));
     if(strictLocal){
       const active=S.projects,archived=S.progressArchivedProjects;
@@ -498,6 +500,7 @@ async function writeProgressMonths(changes,{strictLocal=false}={}){
   }
   return fbRunTransaction(db,async transaction=>{
     const snapshots=await Promise.all(writes.map(({ref})=>transaction.get(ref)));
+    if(validateTransaction)await validateTransaction(transaction);
     const results=writes.map((write,index)=>prepare(snapshots[index],write));
     writes.forEach((write,index)=>transaction.update(write.ref,results[index].patch));
     return results.flatMap(result=>result.saved);

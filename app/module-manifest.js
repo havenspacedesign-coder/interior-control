@@ -26,7 +26,17 @@ export const PROGRESS_MODULES = [
   'app/features/construction-progress/meeting-logs.js',
   'app/features/construction-progress/todos.js',
   'app/features/construction-progress/private-notes.js',
-  'app/features/construction-progress/schedule-grid.js'
+  'app/features/construction-progress/schedule-grid.js',
+  'app/features/construction-progress/gantt/gantt-data.js',
+  'app/features/construction-progress/gantt/gantt-operations.js',
+  'app/features/construction-progress/gantt/gantt-store.js',
+  'app/features/construction-progress/gantt/gantt-render.js',
+  'app/features/construction-progress/gantt/gantt-history.js',
+  'app/features/construction-progress/gantt/gantt-interaction.js',
+  'app/features/construction-progress/gantt/gantt-stages.js',
+  'app/features/construction-progress/gantt/gantt-export.js',
+  'app/features/construction-progress/gantt/gantt-report.js',
+  'app/features/construction-progress/gantt/gantt.js'
 ];
 
 export const MODULE_ORDER = [
@@ -49,7 +59,7 @@ export const MODULE_ORDER = [
 
 export const FEATURE_MODULES = {
   home: HOME_MODULES,
-  overview: [...B1F_MODULES, 'app/features/project-overview/index.js', 'app/features/design-progress/index.js'],
+  overview: [...B1F_MODULES, 'app/features/project-overview/index.js', 'app/features/design-progress/index.js', ...PROGRESS_MODULES],
   design: ['app/features/design-progress/index.js', ...PROGRESS_MODULES],
   progress: ['app/features/design-progress/index.js', ...PROGRESS_MODULES],
   bible: ['app/features/construction-guide/index.js'],

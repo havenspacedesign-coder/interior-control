@@ -1,0 +1,471 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function myMember() {
+      return get(
+        /databases/$(database)/documents/members/$(request.auth.uid)
+      ).data;
+    }
+
+    function isActiveMember() {
+      return isSignedIn()
+        && exists(
+          /databases/$(database)/documents/members/$(request.auth.uid)
+        )
+        && myMember().role in ['admin', 'manager', 'supervisor', 'staff']
+        && myMember().get('status', 'active') != 'resigned';
+    }
+
+    function isAdmin() {
+      return isActiveMember() && myMember().role in ['admin', 'manager'];
+    }
+
+    function isActiveAiRuleManager() {
+      return isSignedIn() && myMember().get('role', '') == 'manager'
+        && myMember().get('status', 'active') == 'active';
+    }
+
+    function isAiCollection(collection) {
+      return collection in [
+        'aiDbCategories', 'aiDbCases', 'aiDbFiles', 'aiDbMeta',
+        'aiDbKnowledge', 'aiDbAnalysisRuns', 'aiDbQuestions',
+        'aiDbAnswerRevisions'
+      ];
+    }
+
+    function taipeiTime() {
+      return request.time + duration.value(8, 'h');
+    }
+
+    function writableProgressMonth(month) {
+      return month is string && month.matches('[0-9]{4}-(0[1-9]|1[0-2])')
+        && (int(month.split('-')[0]) * 12 + int(month.split('-')[1])
+          >= taipeiTime().year() * 12 + taipeiTime().month());
+    }
+
+    function meetingDateIsWritable(id, data) {
+      let day = data.get('date', '');
+      let row = data.get('rowId', '');
+      return day is string && day.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])')
+        && row is string && id == row + '_' + day
+        && writableProgressMonth(day.split('-')[0] + '-' + day.split('-')[1]);
+    }
+
+    function validProgressBucket(data, month) {
+      let bucket = data.get(month, null);
+      return writableProgressMonth(month) && bucket is map
+        && bucket.keys().hasOnly(['schedule', 'siteNote'])
+        && bucket.get('schedule', []) is list
+        && bucket.get('siteNote', '') is string;
+    }
+
+    function onlyWritableProgressMonths(before, after, months) {
+      return before is map && after is map && months is list
+        && (months.size() == 1 || months.size() == 2)
+        && after.diff(before).affectedKeys().hasOnly(months)
+        && validProgressBucket(after, months[0])
+        && (months.size() == 1 || validProgressBucket(after, months[1]));
+    }
+
+    function validProgressMonth(month) {
+      return month is string && month.matches('[0-9]{4}-(0[1-9]|1[0-2])');
+    }
+
+    function currentProgressMonth(month) {
+      return validProgressMonth(month)
+        && int(month.split('-')[0]) == taipeiTime().year()
+        && int(month.split('-')[1]) == taipeiTime().month();
+    }
+
+    function recordedDoneDay(data) {
+      let history = data.get('stageHistory', {});
+      let segments = history is map ? history.get('segments', []) : [];
+      let tail = segments is list && segments.size() > 0 ? segments[segments.size()-1] : {};
+      return data.get('status', '') == 'done' && history is map && history.get('version', 0) == 1
+        && tail is map && tail.get('status', '') == 'done' && tail.get('end', false) == null
+        && history.get('revision', 0) == segments.size()
+        && !(history.get('partial', false) && segments.size() == 1)
+        && (segments.size() == 1 || segments[segments.size()-2].get('end', false) == tail.get('start', ''))
+        && tail.get('start', '') is string
+        && tail.get('start', '').matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])')
+        ? tail.start : '';
+    }
+
+    function progressProjectVersion(data) {
+      return {'name':data.get('name', ''), 'status':data.get('status', ''),
+        'archived':data.get('progressArchived', false) == true,
+        'closedAt':data.get('progressClosedAt', null), 'recordedDay':recordedDoneDay(data)};
+    }
+
+    function singleMonthRevision(before, after, month, value) {
+      return before is map && after is map && after.diff(before).affectedKeys().hasOnly([month])
+        && after.get(month, null) == value;
+    }
+
+    function rosterRevision(before, after, baseline, version) {
+      let month = after.get('writeMonth', '');
+      return after.keys().hasOnly(['baseline','months','writeMonth']) && currentProgressMonth(month)
+        && after.get('baseline', false) == before.get('baseline', baseline)
+        && singleMonthRevision(before.get('months', {}), after.get('months', {}), month, version);
+    }
+
+    function projectRosterKeepsHistory(before, after) {
+      let oldRoster = before.get('progressRoster', {});
+      let newRoster = after.get('progressRoster', {});
+      let oldVersion = progressProjectVersion(before);
+      let newVersion = progressProjectVersion(after);
+      return (oldVersion == newVersion && oldRoster == newRoster)
+        || (newRoster is map && rosterRevision(oldRoster, newRoster, oldVersion, newVersion))
+        || (oldRoster == {} && newRoster == {} && oldVersion.status == '' && newVersion.status == ''
+          && before.get('schedule', []) == [] && before.get('progressMonths', {}) == {}
+          && oldVersion.diff(newVersion).affectedKeys().hasOnly(['name']));
+    }
+
+    function closureFollowsStatus(before, after) {
+      let previous = before.get('status', '');
+      let next = after.get('status', '');
+      let closedAt = after.get('progressClosedAt', null);
+      return previous != next && next == 'done' ? (isAdmin() && closedAt == request.time)
+        : (previous == 'done' && next != 'done' ? closedAt == null
+          : closedAt == before.get('progressClosedAt', null));
+    }
+
+    function protectedProjectFields(before, after) {
+      return !after.diff(before).affectedKeys().hasAny(['schedule','siteNote','progressCompletedOn'])
+        && closureFollowsStatus(before, after)
+        && (before.get('progressArchived', false) == after.get('progressArchived', false)
+          || (myMember().role == 'manager' && after.get('progressArchived', false) == true))
+        && projectRosterKeepsHistory(before, after);
+    }
+
+    function legacyClosureMonthCanChange(before, after) {
+      let changed = after.diff(before).affectedKeys();
+      let month = after.get('progressLegacyClosedMonth', '');
+      return !changed.hasAny(['progressLegacyClosedMonth'])
+        || (isAdmin() && before.get('status', '') == 'done' && !before.get('progressArchived', false)
+          && before.get('progressClosedAt', null) == null && recordedDoneDay(before) == ''
+          && changed.hasOnly(['progressLegacyClosedMonth']) && validProgressMonth(month)
+          && (int(month.split('-')[0]) * 12 + int(month.split('-')[1])
+            <= taipeiTime().year() * 12 + taipeiTime().month()));
+    }
+
+    function projectUpdateKeepsHistory() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let changed = after.diff(before).affectedKeys();
+      return (before.get('status', '') != 'done' || !changed.hasAny(['status', 'stageHistory']))
+        && (!changed.hasAny(['progressMonths'])
+          || onlyWritableProgressMonths(before.get('progressMonths', {}), after.get('progressMonths', {}),
+            after.get('progressWriteMonths', [])));
+    }
+
+    function adminProgressMonthUpdatesStayScoped(before, after) {
+      let oldMonths = before.get('progressMonths', {});
+      let newMonths = after.get('progressMonths', {});
+      let months = after.get('progressWriteMonths', []);
+      return oldMonths == newMonths || (oldMonths is map && newMonths is map && months is list
+        && newMonths.diff(oldMonths).affectedKeys().hasOnly(months)
+        && newMonths.diff(oldMonths).removedKeys().size() == 0);
+    }
+
+    match /meetingLogs/{id} {
+      allow create: if isAdmin() || (isActiveMember() && meetingDateIsWritable(id, request.resource.data));
+      allow update: if isAdmin() || (isActiveMember() && meetingDateIsWritable(id, resource.data)
+        && meetingDateIsWritable(id, request.resource.data));
+      allow delete: if isAdmin() || (isActiveMember() && meetingDateIsWritable(id, resource.data));
+    }
+
+    match /projects/{id} {
+      allow create: if isActiveMember()
+        && request.resource.data.get('progressArchived', false) == false
+        && !request.resource.data.keys().hasAny(['progressLegacyClosedMonth'])
+        && closureFollowsStatus({}, request.resource.data)
+        && (isAdmin() || (request.resource.data.get('schedule', []) == []
+          && request.resource.data.get('siteNote', '') == ''
+          && request.resource.data.get('progressMonths', {}) == {}
+          && request.resource.data.get('status', '') != 'done'))
+        && ((request.resource.data.get('status', '') == '' && request.resource.data.get('progressRoster', {}) == {})
+          || rosterRevision({}, request.resource.data.get('progressRoster', {}), null, progressProjectVersion(request.resource.data)));
+      allow update: if isActiveMember() && protectedProjectFields(resource.data, request.resource.data)
+        && legacyClosureMonthCanChange(resource.data, request.resource.data)
+        && (isAdmin() ? adminProgressMonthUpdatesStayScoped(resource.data, request.resource.data)
+          : projectUpdateKeepsHistory());
+      allow delete: if isActiveMember() && resource.data.get('progressRoster', {}) == {}
+        && (!(resource.data.get('status', '') in ['prog', 'done'])
+          && resource.data.get('schedule', []) == []
+          && resource.data.get('siteNote', '') == ''
+          && resource.data.get('progressMonths', {}) == {});
+    }
+
+    function progressOrderKeepsHistory(before, after) {
+      let oldOrder = before.get('order', []);
+      let order = after.get('order', []);
+      let oldHistory = before.get('progressDesignOrders', {});
+      let history = after.get('progressDesignOrders', {});
+      let oldWork = before.get('workOrderMonths', {});
+      let work = after.get('workOrderMonths', {});
+      let month = after.get('workOrderWriteMonth', '');
+      return ((oldOrder == order && oldHistory == history)
+          || (order is list && rosterRevision(oldHistory, history, oldOrder, order)))
+        && ((oldWork == work && before.get('workOrderWriteMonth', '') == month)
+          || (isAdmin() && validProgressMonth(month) && work.get(month, null) is list
+            && singleMonthRevision(oldWork, work, month, work.get(month, null))));
+    }
+
+    match /settings/{id} {
+      allow create, update: if id == 'dateColors' ? isAdmin() : (isActiveMember()
+        && (id != 'designProjectOrder' || progressOrderKeepsHistory(resource == null ? {} : resource.data, request.resource.data)));
+      allow delete: if id == 'dateColors' ? isAdmin() : (isActiveMember() && id != 'designProjectOrder');
+    }
+
+    function checkMonthsStayIndependent(before, after) {
+      let oldItems = before.get('items', []);
+      let items = after.get('items', []);
+      let oldHistory = before.get('progressCheckHistory', {});
+      let history = after.get('progressCheckHistory', {});
+      let oldEdits = before.get('progressCheckEdits', {});
+      let edits = after.get('progressCheckEdits', {});
+      let month = after.get('progressCheckWriteMonth', '');
+      return ((oldItems == items && oldHistory == history)
+          || (items is list && rosterRevision(oldHistory, history, oldItems, items)))
+        && ((oldEdits == edits && before.get('progressCheckWriteMonth', '') == month)
+          || (isAdmin() && validProgressMonth(month) && !writableProgressMonth(month)
+            && edits.get(month, null) is list && singleMonthRevision(oldEdits, edits, month, edits.get(month, null))));
+    }
+
+    match /checks/{id} {
+      allow create, update: if isActiveMember()
+        && checkMonthsStayIndependent(resource == null ? {} : resource.data, request.resource.data);
+      allow delete: if isActiveMember() && resource.data.get('items', []) == []
+        && resource.data.get('progressCheckHistory', {}) == {}
+        && resource.data.get('progressCheckEdits', {}) == {};
+    }
+
+    match /members/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'pending'
+        && request.resource.data.status == 'active';
+
+      allow update: if (isAdmin()
+          && (isActiveAiRuleManager()
+            || (resource.data.get('role', '') != 'manager'
+              && request.resource.data.get('role', '') != 'manager')))
+        || (isActiveMember()
+          && !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['role', 'status', 'uid']));
+
+      allow delete: if isAdmin()
+        && (resource.data.get('role', '') != 'manager' || isActiveAiRuleManager());
+    }
+
+    // Preserve existing access to any documents below a member document.
+    match /members/{uid}/{subcollection}/{document=**} {
+      allow write: if isActiveMember();
+    }
+
+    match /aiDbCategories/{categoryId} {
+      allow read, write: if isAdmin();
+
+      match /{subcollection}/{document=**} {
+        allow read, write: if subcollection != 'analysisRuleConfig' && isAdmin();
+      }
+
+      match /analysisRuleConfig/current {
+        function categoryExists() {
+          return exists(/databases/$(database)/documents/aiDbCategories/$(categoryId));
+        }
+
+        function validCounter() {
+          return request.resource.data.keys().hasOnly(['nextOrder'])
+            && request.resource.data.nextOrder is int;
+        }
+
+        allow read: if isActiveAiRuleManager();
+        allow create: if isActiveAiRuleManager() && categoryExists() && validCounter()
+          && request.resource.data.nextOrder == 1;
+        allow update: if isActiveAiRuleManager() && categoryExists() && validCounter()
+          && request.resource.data.nextOrder == resource.data.nextOrder + 1;
+
+        match /rules/{ruleId} {
+          function rulePath() {
+            return /databases/$(database)/documents/aiDbCategories/$(categoryId)/analysisRuleConfig/current/rules/$(ruleId);
+          }
+
+          function versionPath(revisionId) {
+            return /databases/$(database)/documents/aiDbCategories/$(categoryId)/analysisRuleConfig/current/rules/$(ruleId)/versions/$(revisionId);
+          }
+
+          function validRule(data) {
+            return data.keys().hasOnly(['id', 'name', 'content', 'documentTypes',
+                'enabled', 'archived', 'sortOrder', 'version', 'revisionId',
+                'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'change'])
+              && data.id == ruleId
+              && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+              && data.content is string && data.content.size() > 0 && data.content.size() <= 8000
+              && data.documentTypes is list && data.documentTypes.size() > 0
+              && data.documentTypes.toSet().size() == data.documentTypes.size()
+              && (data.documentTypes == ['all'] || data.documentTypes.hasOnly(['quote', 'drawing', 'change']))
+              && data.enabled is bool && data.archived is bool && (!data.archived || !data.enabled)
+              && data.sortOrder is int && data.sortOrder >= 0 && data.version is int
+              && data.revisionId is string && data.revisionId.matches('^[a-zA-Z0-9_-]{1,120}$')
+              && data.createdAt is timestamp && data.createdBy is string
+              && data.updatedAt == request.time && data.updatedBy == request.auth.uid;
+          }
+
+          function savesNewVersion(data) {
+            let path = versionPath(data.revisionId);
+            return !exists(path) && getAfter(path).data == data;
+          }
+
+          allow read: if isActiveAiRuleManager();
+          allow create: if isActiveAiRuleManager() && categoryExists()
+            && validRule(request.resource.data) && savesNewVersion(request.resource.data)
+            && request.resource.data.version == 1 && request.resource.data.change == 'created'
+            && !request.resource.data.archived
+            && request.resource.data.createdAt == request.time
+            && request.resource.data.createdBy == request.auth.uid;
+          allow update: if isActiveAiRuleManager() && categoryExists() && !resource.data.archived
+            && validRule(request.resource.data) && savesNewVersion(request.resource.data)
+            && request.resource.data.version == resource.data.version + 1
+            && request.resource.data.createdAt == resource.data.createdAt
+            && request.resource.data.createdBy == resource.data.createdBy
+            && request.resource.data.change in ['edited', 'enabled', 'disabled', 'ordered', 'deleted']
+            && request.resource.data.archived == (request.resource.data.change == 'deleted');
+
+          match /versions/{revisionId} {
+            allow read: if isActiveAiRuleManager();
+            allow create: if isActiveAiRuleManager() && categoryExists()
+              && request.resource.data.revisionId == revisionId
+              && getAfter(rulePath()).data == request.resource.data;
+          }
+        }
+      }
+    }
+
+    // Keep legacy access except for AI paths and the role-bearing member documents.
+    match /aiDbDesignCosts/{costId} {
+      allow read, write: if isActiveAiRuleManager();
+    }
+
+    // Proposal for isolated testing. Exclude ganttPlans from the legacy
+    // recursive read/write rule when adding this block to the approved rules.
+    function ganttProjectAllowed(projectId) {
+      let project = get(/databases/$(database)/documents/projects/$(projectId)).data;
+      return project.get('status', '') in ['prog', 'done']
+        && project.get('progressArchived', false) == false;
+    }
+
+    function ganttActiveMember() {
+      return isActiveMember() && myMember().get('status', 'active') == 'active';
+    }
+
+    function ganttDayNumber(day) {
+      let parts = day.split('-');
+      return int(parts[0]) * 10000 + int(parts[1]) * 100 + int(parts[2]);
+    }
+
+    function ganttDate(day) {
+      return day is string && day.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])')
+        && ganttCalendarDay(day);
+    }
+
+    function ganttCalendarDay(day) {
+      let parts = day.split('-');
+      let year = int(parts[0]);
+      let month = int(parts[1]);
+      let date = int(parts[2]);
+      let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+      return year >= 1000 && date <= (month == 2 ? (leap ? 29 : 28) : (month in [4, 6, 9, 11] ? 30 : 31));
+    }
+
+    function ganttStageOrderShape(data) {
+      let stages = data.get('stages', []);
+      return stages is list && stages.size() <= 200 && stages.toSet().size() == stages.size()
+        && !('無' in stages) && !('' in stages);
+    }
+
+    function ganttMetaShape(data) {
+      return data.keys().hasOnly(['schemaVersion', 'rangeStart', 'rangeEnd', 'updatedAt', 'updatedBy',
+          'revision', 'months', 'writeMonths', 'stages'])
+        && data.schemaVersion == 1 && data.updatedBy == request.auth.uid && data.updatedAt == request.time
+        && ganttDate(data.rangeStart) && ganttDate(data.rangeEnd)
+        && ganttDayNumber(data.rangeStart) <= ganttDayNumber(data.rangeEnd)
+        && data.revision is int && data.revision >= 0 && data.months is map && data.writeMonths is list
+        && ganttStageOrderShape(data);
+    }
+
+    function ganttActualChanged(projectId) {
+      let project = /databases/$(database)/documents/projects/$(projectId);
+      return getAfter(project).data.get('progressMonths', {}) != get(project).data.get('progressMonths', {});
+    }
+
+    function ganttMetaUpdate(projectId, before, after) {
+      let changed = after.diff(before).affectedKeys();
+      return changed.hasOnly(['rangeStart', 'rangeEnd', 'updatedAt', 'updatedBy'])
+        || (changed.hasOnly(['revision', 'months', 'writeMonths', 'updatedAt', 'updatedBy', 'stages'])
+          && after.revision == before.revision + 1
+          && (after.writeMonths.size() > 0 || changed.hasAny(['stages']) || ganttActualChanged(projectId))
+          && (isAdmin() || after.writeMonths.size() <= 2)
+          && after.months.diff(before.months).removedKeys().size() == 0
+          && after.months.diff(before.months).changedKeys().size() == 0
+          && after.months.diff(before.months).affectedKeys().hasOnly(after.writeMonths));
+    }
+
+    match /ganttPlans/{projectId} {
+      allow get: if ganttActiveMember() && ganttProjectAllowed(projectId);
+      allow create: if ganttActiveMember() && ganttProjectAllowed(projectId)
+        && ganttMetaShape(request.resource.data) && request.resource.data.revision == 0
+        && request.resource.data.months.size() == 0 && request.resource.data.writeMonths.size() == 0;
+      allow update: if ganttActiveMember() && ganttProjectAllowed(projectId)
+        && ganttMetaShape(request.resource.data) && ganttMetaUpdate(projectId, resource.data, request.resource.data);
+
+      match /months/{month} {
+        function linkedMonthWrite() {
+          let root = /databases/$(database)/documents/ganttPlans/$(projectId);
+          let before = get(root).data;
+          let after = getAfter(root).data;
+          let data = request.resource.data;
+          return data.keys().hasOnly(['month', 'entries', 'revision', 'updatedAt', 'updatedBy'])
+            && data.month == month && data.entries is list
+            && data.updatedAt == request.time && data.updatedBy == request.auth.uid
+            && after.updatedAt == request.time && after.updatedBy == request.auth.uid
+            && after.revision == before.revision + 1 && data.revision == after.revision
+            && month in after.writeMonths && after.months.get(month, false) == true;
+        }
+
+        allow get: if ganttActiveMember() && ganttProjectAllowed(projectId) && validProgressMonth(month);
+        allow create, update: if ganttActiveMember() && ganttProjectAllowed(projectId)
+          && validProgressMonth(month) && (isAdmin() || writableProgressMonth(month)) && linkedMonthWrite();
+      }
+
+      // Awaiting approval and a trusted close transaction. Client writes are denied.
+      match /closures/{closureId} {
+        allow get: if ganttActiveMember() && ganttProjectAllowed(projectId)
+          && get(/databases/$(database)/documents/projects/$(projectId)).data.status == 'done';
+        match /months/{month} {
+          allow get: if ganttActiveMember() && ganttProjectAllowed(projectId) && validProgressMonth(month)
+            && get(/databases/$(database)/documents/projects/$(projectId)).data.status == 'done';
+        }
+      }
+    }
+
+    match /{collection}/{document=**} {
+      allow read: if collection != 'ganttPlans' && !(collection in ['aiDbCategories', 'aiDbDesignCosts']) && (isAiCollection(collection) ? isAdmin() : isActiveMember());
+      allow write: if collection != 'ganttPlans' && !(collection in ['members', 'projects', 'meetingLogs', 'settings', 'checks', 'aiDbCategories', 'aiDbDesignCosts'])
+        && (isAiCollection(collection) ? isAdmin() : isActiveMember());
+    }
+
+    match /{collection}/{id}/{subcollection}/{document=**} {
+      allow write: if collection in ['projects', 'meetingLogs', 'settings', 'checks'] && isActiveMember();
+    }
+  }
+}
