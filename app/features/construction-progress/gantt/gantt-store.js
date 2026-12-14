@@ -1,5 +1,5 @@
-// Enable after the dedicated Firestore Rules have been approved and published.
-const GANTT_FIRESTORE_PLANS_ENABLED=false;
+// Production uses the dedicated Gantt Firestore Rules.
+const GANTT_FIRESTORE_PLANS_ENABLED=true;
 const GANTT_PLAN_SCHEMA=1;
 
 function ganttSavedRange(meta){

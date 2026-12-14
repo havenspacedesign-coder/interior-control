@@ -64,7 +64,7 @@ test('isolated Firestore transactions and security rules for planned and actual 
     const bibleItems=core.slice(core.indexOf('function normalizeBibleItem'),core.indexOf('function flatPhaseCount'));
     const pendingCount=core.slice(core.indexOf('function countPendingBibleItems'),core.indexOf('function pendBadge'));
     const close=projects.slice(projects.indexOf('function projectStageFingerprint'),projects.indexOf('let projectStageRenderedDay'));
-    const store=source('gantt-store').replace('const GANTT_FIRESTORE_PLANS_ENABLED=false;',
+    const store=source('gantt-store').replace(/const GANTT_FIRESTORE_PLANS_ENABLED=(?:true|false);/,
       'const GANTT_FIRESTORE_PLANS_ENABLED=enableGanttPlans;');
     const runtime=[dates,progress,bibleItems,pendingCount,close,source('gantt-data'),source('gantt-operations'),store,
       source('gantt-history'),source('gantt-stages'),source('gantt-report'),schedule].join('\n');
