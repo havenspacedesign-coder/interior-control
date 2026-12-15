@@ -201,10 +201,28 @@ test('Gantt renders shared schedules and releases subscriptions across view chan
     await page.setViewportSize({width:390,height:844});
     assert.ok((await scroll.boundingBox()).width<390);
     assert.ok((await heading.boundingBox()).width<200);
+    const viewSwitcher=page.locator('#panel-progress .wctrl > .seg');
+    const mobileSwitchPosition=await viewSwitcher.boundingBox();
+    await page.getByRole('button',{name:'月視圖',exact:true}).click();
+    assert.deepEqual(await viewSwitcher.boundingBox(),mobileSwitchPosition);
+    assert.ok((await page.locator('#pn-formula-bar').boundingBox()).y>=mobileSwitchPosition.y+mobileSwitchPosition.height);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+    await page.getByRole('button',{name:'甘特圖',exact:true}).click();
     await page.setViewportSize({width:1308,height:901});
+    const desktopSwitchPosition=await viewSwitcher.boundingBox();
     for (const [tab,selector] of [['月視圖','.ev-cell'],['今日總覽','.progress-main'],['各工地待辦事項','.todo-project-card']]) {
       await page.getByRole('button', { name: tab, exact: true }).click();
       await page.locator(selector).first().waitFor({state:'visible'});
+      assert.deepEqual(await viewSwitcher.boundingBox(),desktopSwitchPosition);
+      if(tab==='月視圖'){
+        const formula=await page.locator('#pn-formula-bar').boundingBox();
+        const month=await page.locator('#panel-progress .nav-row').boundingBox();
+        assert.ok(formula.x+formula.width<desktopSwitchPosition.x);
+        assert.ok(month.x>desktopSwitchPosition.x+desktopSwitchPosition.width);
+        for(const control of [formula,month]){
+          assert.ok(Math.abs(control.y+control.height/2-desktopSwitchPosition.y-desktopSwitchPosition.height/2)<=1);
+        }
+      }
       assert.equal(await gantt.count(), 0);
       assert.deepEqual(await page.evaluate(()=>window.ganttWatchStatus()),[]);
       if(tab==='月視圖'||tab==='今日總覽')await page.getByText('當月可驗證的共用排程',{exact:true}).waitFor();
@@ -503,8 +521,15 @@ window.ganttTestFreezeChanged=()=>{
     const editControl=gantt.getByRole('button',{name:'編輯',exact:true});
     const editBounds=await editControl.boundingBox();
     const printBounds=await gantt.getByRole('button',{name:'列印／PDF',exact:true}).boundingBox();
-    assert.ok(editBounds.y>=printBounds.y+printBounds.height);
-    assert.ok(Math.abs(editBounds.x+editBounds.width-printBounds.x-printBounds.width)<=1);
+    const switchBounds=await page.getByRole('button',{name:'甘特圖',exact:true}).boundingBox();
+    const topnavBounds=await page.locator('.topnav').boundingBox();
+    const controlsBounds=await gantt.locator('.gantt-controls').boundingBox();
+    const timelineBounds=await gantt.locator('.gantt-scroll').boundingBox();
+    assert.ok(switchBounds.y-topnavBounds.y-topnavBounds.height<=14);
+    assert.ok(Math.abs(editBounds.y-printBounds.y)<=1);
+    assert.ok(editBounds.x+editBounds.width<=printBounds.x);
+    assert.ok(controlsBounds.height<=54);
+    assert.ok(timelineBounds.y<=150);
     assert.equal(await gantt.locator('.gantt-heading [data-gantt-edit]').count(),0);
     await edit();
     await setGanttTestRange(gantt,'2026-12-20','2027-01-05');
@@ -650,6 +675,10 @@ window.ganttTestFreezeChanged=()=>{
     assert.deepEqual(await rows(),order);
     await edit();
     assert.equal(await gantt.getByRole('button',{name:'完成',exact:true}).count(),1);
+    await page.setViewportSize({width:390,height:844});
+    const mobileTimeline=await gantt.locator('.gantt-scroll').boundingBox();
+    assert.ok(mobileTimeline.height>470);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
   }finally{await browser.close();}
 });
 

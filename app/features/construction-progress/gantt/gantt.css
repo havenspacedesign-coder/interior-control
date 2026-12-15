@@ -1,3 +1,17 @@
+#panel-progress .progress-main--gantt {
+  display: flex;
+  flex-direction: column;
+  max-height: max(385px, calc(100dvh - 108px));
+}
+#progress-gantt {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-bottom: 0;
+}
+#progress-gantt > :is(.gantt-controls, .gantt-feedback) { flex: none; }
+#progress-gantt .gantt-scroll { max-height: none; }
+
 .progress-gantt {
   --gantt-summary-width: 315px;
   --gantt-row-height: 27px;
@@ -33,15 +47,16 @@
   color: var(--purple);
   background: var(--pl);
 }
-.progress-gantt .gantt-context-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px 6px;
-}
-.progress-gantt :is(.gantt-context-line,[data-gantt-edit])[hidden] { display: none; }
-.progress-gantt .gantt-context-line .gantt-context { padding: 0; }
-.progress-gantt [data-gantt-edit] { margin-inline-start: auto; min-width: 46px; }
+#progress-gantt .gantt-controls { padding: 4px 8px; gap: 6px 10px; }
+#progress-gantt :is(.gantt-range, .gantt-tools) { gap: 4px 6px; }
+#progress-gantt .gantt-control { gap: 2px; line-height: 1.2; }
+#progress-gantt .gantt-controls :is(.btn, input, select) { min-height: 28px; height: auto; }
+#progress-gantt .gantt-controls .btn { padding-block: 3px; line-height: 1.2; }
+#progress-gantt .gantt-controls .gantt-context { padding: 0 0 6px; white-space: nowrap; }
+#progress-gantt .gantt-actions { display: flex; gap: 4px; margin-inline-start: auto; }
+#progress-gantt .gantt-actions .gantt-export-button { margin-inline-start: 0; }
+.progress-gantt [data-gantt-edit] { min-width: 46px; }
+.progress-gantt [data-gantt-edit][hidden] { display: none; }
 .progress-gantt.is-editing .gantt-heading { box-shadow: inset 2px 0 var(--purple); }
 .progress-gantt .gantt-stage {
   display: flex;
@@ -507,6 +522,12 @@
   height: min(52dvh, 720px);
   border: 1px solid var(--border);
   margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+  #progress-gantt .gantt-controls { column-gap: 6px; }
+  #progress-gantt .gantt-range input { width: 108px; }
+  #progress-gantt .gantt-controls .btn { padding-inline: 7px; }
 }
 
 @media (max-width: 640px) {

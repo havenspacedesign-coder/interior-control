@@ -12,14 +12,14 @@ function ganttToolbar(){
       <button class="btn" type="button" data-gantt-history="undo" title="Ctrl＋Z" disabled>復原</button>
       <button class="btn" type="button" data-gantt-history="redo" title="Ctrl＋Y" disabled>重做</button>
     </div>
-    <button class="btn gantt-export-button" type="button" data-gantt-export disabled>列印／PDF</button>
+    <div class="gantt-context" data-gantt-context hidden></div>
+    <div class="gantt-actions">
+      <button type="button" class="btn" data-gantt-edit aria-pressed="false" hidden>編輯</button>
+      <button class="btn gantt-export-button" type="button" data-gantt-export disabled>列印／PDF</button>
+    </div>
   </div>
   <div class="gantt-feedback" data-gantt-feedback role="alert" hidden></div>
   <div class="gantt-feedback gantt-warning" data-gantt-warning role="status" hidden></div>
-  <div class="gantt-context-line" data-gantt-context-line hidden>
-    <div class="gantt-context" data-gantt-context></div>
-    <button type="button" class="btn btn-sm" data-gantt-edit aria-pressed="false" hidden>編輯</button>
-  </div>
   <div class="gantt-scroll" data-gantt-scroll tabindex="0" role="region" aria-label="甘特圖日期表"></div>
   <div class="gantt-note-tooltip" id="gantt-note-tooltip" data-gantt-tooltip role="tooltip" tabindex="0" hidden></div>
   <dialog class="gantt-dialog" data-gantt-dialog aria-labelledby="gantt-dialog-title"></dialog>

@@ -96,7 +96,6 @@ function mountProgressGantt(root){
     today:root.querySelector('[data-gantt-today]'),
     feedback:root.querySelector('[data-gantt-feedback]'),
     context:root.querySelector('[data-gantt-context]'),
-    contextLine:root.querySelector('[data-gantt-context-line]'),
     editButton:root.querySelector('[data-gantt-edit]'),
     warning:root.querySelector('[data-gantt-warning]'),
     scroll:root.querySelector('[data-gantt-scroll]'),
@@ -252,7 +251,7 @@ function renderProgressGantt(root){
   root.classList.toggle('is-editing',view.editing);
   for(const input of view.form.querySelectorAll('input'))input.disabled=!view.editing||saving;
   const visible=!!range;
-  view.contextLine.hidden=!visible&&!canEdit;
+  view.context.hidden=!visible;
   view.editButton.hidden=!canEdit;
   view.editButton.disabled=saving;
   view.editButton.textContent=view.editing?'完成':'編輯';

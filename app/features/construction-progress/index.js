@@ -42,10 +42,7 @@ function renderProgress(force){
   if(scheduleSelected&&(!progressCanEditDate(scheduleSelected.ds)||scheduleSelected.ds.slice(0,7)!==viewMonth)){scheduleSelected=null;scheduleEditing=null;}
   if(selectedTag&&!progressCanEditDate(selectedTag.ds))selectedTag=null;
   el.innerHTML=`
-  <div class="progress-layout" style="display:flex;gap:14px;align-items:flex-start">
-  ${calMode==='gantt'?'':renderGlobalNotesPanel(viewMonth)}
-  <div class="progress-main" style="flex:1;min-width:0">
-  <div class="progress-sticky-board" style="position:sticky;top:49px;z-index:25;background:var(--bg);box-shadow:0 1px 0 var(--border)">
+  <div class="progress-sticky-board">
   <div class="wctrl">
     <div class="seg">
       <button class="${calMode==='month'?'on':''}" onclick="setCalMode('month')">月視圖</button>
@@ -70,6 +67,9 @@ function renderProgress(force){
     </div>`:''}
   </div>
   </div>
+  <div class="progress-layout" style="display:flex;gap:14px;align-items:flex-start">
+  ${calMode==='gantt'?'':renderGlobalNotesPanel(viewMonth)}
+  <div class="progress-main ${calMode==='gantt'?'progress-main--gantt':''}" style="flex:1;min-width:0">
   ${calMode==='gantt'?'<section id="progress-gantt" class="progress-gantt" aria-label="甘特圖"></section>':calMode==='todo'?renderTodoPanel():calMode==='notes'?renderGlobalNotesPanel(viewMonth,false):`
   ${getBibleStages().length===0?`<div class="empty" style="margin-bottom:1rem">請先至「施工寶典」新增工程階段</div>`:''}
   ${calMode==='month'?renderMobileProgressDateHeader(weekDays)+`<div class="progress-horizontal-viewport hide-hscrollbar" id="progress-horizontal-viewport" style="--progress-timeline-width:${mobileProgressTimelineWidth(weekDays)}px">${renderWeekView(viewMonth)}${renderDailyLogSection(weekDays)}${renderPrivateTodoSection()}</div>`:renderDayView()}
@@ -132,7 +132,7 @@ function renderGlobalNotesPanel(viewMonth,allowCollapse=true){
   const isFuture=viewMonth>curMonth;
   const collapsed=allowCollapse&&globalNotesAreCollapsed();
   const heightStyle=globalNoteBoxHeight?`height:${globalNoteBoxHeight}`:'min-height:300px';
-  return`<div class="global-notes-panel${collapsed?' is-collapsed':''}" style="width:300px;flex-shrink:0;position:sticky;top:60px;border:1px solid var(--border);border-radius:var(--rl2);background:var(--surface);padding:10px;max-height:calc(100vh - 80px);overflow-y:auto">
+  return`<div class="global-notes-panel${collapsed?' is-collapsed':''}" style="width:300px;flex-shrink:0;position:sticky;border:1px solid var(--border);border-radius:var(--rl2);background:var(--surface);padding:10px;max-height:calc(100vh - 100px);overflow-y:auto">
     <div class="global-notes-heading"><span class="global-notes-heading-text">📝 我的記事本${isFuture?' <span style="font-weight:400;color:var(--text3)">（未來月份，鎖定）</span>':''}</span>${allowCollapse?`<button class="global-notes-toggle" type="button" onclick="toggleGlobalNotesPanel()" title="${collapsed?'展開記事本':'收合記事本'}" aria-label="${collapsed?'展開記事本':'收合記事本'}">${collapsed?'›':'‹ 收合'}</button>`:''}</div>
     <div class="global-note-body"><textarea id="global-note-box" placeholder="點此輸入…" ${isFuture?'readonly':`onblur="globalNoteBoxHeight=this.style.height;saveGlobalNote('${viewMonth}',this.value);saveNoteHeight(this.style.height)" onmouseup="globalNoteBoxHeight=this.style.height;saveNoteHeight(this.style.height)"`} style="width:100%;box-sizing:border-box;${heightStyle};border:1px solid var(--border);border-radius:5px;padding:6px 8px;font-size:12px;font-family:inherit;resize:vertical;line-height:1.5;${isFuture?'background:var(--bg);color:var(--text3);cursor:not-allowed':''}">${escAttr(text)}</textarea></div>
   </div>`;

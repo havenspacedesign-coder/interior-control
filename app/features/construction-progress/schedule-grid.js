@@ -34,7 +34,7 @@ function recordMobileScroll(kind,details){
 }
 function alignProgressBottomScrollbar(){
   const bar=document.getElementById('progress-bottom-hscroll');
-  const board=document.querySelector('#panel-progress .progress-sticky-board');
+  const board=document.querySelector('#panel-progress .progress-main');
   if(!bar||!board)return;
   const rect=board.getBoundingClientRect();
   bar.style.left=Math.max(0,rect.left)+'px';

@@ -1,8 +1,21 @@
 @import './gantt/gantt.css';
 
-/* Week view */
-.wctrl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:45px auto;align-items:end;margin-bottom:1rem;gap:8px}
-.wctrl>.formula-bar{grid-column:1;grid-row:2;width:100%;margin-bottom:0}.wctrl>.seg{grid-column:2;grid-row:2}.wctrl>.nav-row{grid-column:3;grid-row:2;justify-self:end}
+/* Shared progress view switcher */
+@media(min-width:769px){html:has(#panel-progress.active){scrollbar-gutter:stable}}
+.main:has(#panel-progress.active){padding-block-start:0}
+#panel-progress{--progress-toolbar-top:50px}
+.progress-sticky-board{position:sticky;top:var(--progress-toolbar-top);z-index:25;background:var(--bg);padding:6px 0}
+#panel-progress .progress-sticky-board>.wctrl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);min-height:32px;align-items:center;gap:8px;margin:0}
+.wctrl>.formula-bar{grid-column:1;grid-row:1;min-width:0;width:100%;margin:0}
+.wctrl>.seg{grid-column:2;grid-row:1}
+.wctrl>.nav-row{grid-column:3;grid-row:1;justify-self:end}
+@media(max-width:768px){
+  #panel-progress .progress-sticky-board>.wctrl{grid-template-columns:minmax(0,1fr);margin-bottom:6px;padding-top:6px;gap:6px}
+  #panel-progress .progress-sticky-board .seg{grid-column:1;justify-self:center;width:auto;justify-content:center;gap:4px}
+  #panel-progress .progress-sticky-board .seg button{flex:0 0 auto;min-height:34px;padding:4px 6px;font-size:12px}
+  #panel-progress .progress-sticky-board .formula-bar{grid-row:2}
+  #panel-progress .progress-sticky-board .nav-row{grid-column:1;grid-row:3}
+}
 .seg{display:flex;gap:2px;background:var(--border);border-radius:var(--r);padding:2px}
 .seg button{padding:5px 12px;font-size:12px;border:none;background:none;cursor:pointer;border-radius:6px;color:var(--text2);font-family:inherit;font-weight:500}
 .seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -23,9 +36,8 @@
 .progress-month-drag-edge[data-side="right"]>span{left:auto;right:26px}
 .progress-month-move-notice{position:fixed;right:16px;bottom:30px;z-index:70;max-width:calc(100vw - 32px);padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-shadow:0 3px 14px #0002}
 .progress-month-move-notice[role="alert"]{color:var(--red)}
-.progress-week-content{position:sticky;top:calc(49px + var(--progress-controls-height,0px));z-index:24;background:var(--bg);box-shadow:0 1px 0 var(--border)}
-@media(min-width:769px){#panel-progress .progress-layout>.global-notes-panel{margin-top:101px}}
-.global-notes-panel{box-sizing:border-box;transition:width .2s ease,padding .2s ease}
+.progress-week-content{position:sticky;top:calc(var(--progress-toolbar-top) + var(--progress-controls-height,0px));z-index:24;background:var(--bg);box-shadow:0 1px 0 var(--border)}
+.global-notes-panel{box-sizing:border-box;top:calc(var(--progress-toolbar-top) + 44px);transition:width .2s ease,padding .2s ease}
 .global-notes-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:600;margin-bottom:8px;color:var(--text2);white-space:nowrap}
 .global-notes-heading-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .global-notes-toggle{border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text2);font:inherit;font-size:11px;line-height:22px;min-width:24px;padding:0 6px;cursor:pointer;flex:none}
@@ -43,7 +55,7 @@
 .formula-bar{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#fff;border:1px solid var(--border);border-bottom:2px solid var(--purple);margin-bottom:8px;border-radius:var(--r)}
 .formula-bar.active{display:flex}
 .formula-bar-label{font-size:11px;color:var(--text2);white-space:nowrap;min-width:80px}
-.formula-bar-input{flex:1;border:none;background:transparent;font-size:13px;font-family:inherit;outline:none;color:var(--text)}
+.formula-bar-input{flex:1;min-width:0;border:none;background:transparent;font-size:13px;font-family:inherit;outline:none;color:var(--text)}
 .wtbl td.tc{background:#faf9ff}
 .wtbl th.th-t{color:var(--purple);font-weight:600}
 .wtbl thead th{position:sticky;top:0;z-index:22;border-bottom:2px solid #1a1a1a}
