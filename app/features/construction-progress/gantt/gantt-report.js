@@ -184,7 +184,7 @@ function ganttSiteReportMarkup(frozen){
     </div>
     <div class="gantt-context">${escAttr(frozen.range.start)} ～ ${escAttr(frozen.range.end)}</div>
     ${frozen.legacy?`<div class="gantt-context">此案結案時未保存快照，目前顯示既有資料。${frozen.outside?
-      ' 範圍外排程可在下方工地進度查看。':''}</div>`:''}
+      ' 範圍外排程可在工地進度區塊查看。':''}</div>`:''}
     <div class="gantt-scroll" data-gantt-scroll tabindex="0" role="region" aria-label="結案甘特圖日期表"></div>
     <div class="gantt-note-tooltip" id="gantt-note-tooltip" data-gantt-tooltip role="tooltip" hidden></div>
     ${ganttExportDialog()}

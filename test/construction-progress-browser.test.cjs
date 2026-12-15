@@ -29,6 +29,44 @@ window.progressTestFixture = {
     S.bible={[stage]:{before:['確認歷史檢核'],during:[],after:[]}};
     renderActive(); saveLocalPreviewState();
   },
+  seedPrivateNoteEditor(date,text){
+    S.privateNotes={work:{[date]:[{text}]},personal:{[date]:[{text}]}};
+    renderProgress(true);
+  },
+  seedSiteReport(processText,photoUrl){
+    const project=S.projects[0];
+    Object.assign(project,{
+      stageHistory:projectStageInitial('prog','2026-09-01'),
+      owner:'測試業主',referrer:'測試介紹人',phone:'02-1234-5678',address:'台北市測試地址<3>',siteTag:'測試標記',
+      type:'中古屋／電梯大樓',designer:'測試設計師',budget:'220',budgetIncludeFurniture:true,budgetIncludeAC:true,
+      area:'30',pricePerPing:'1100',contractAmount:'125000',contractStart:'2026-09-01',contractEnd:'2026-11-29',
+      process:processText,panoramaUrl:'https://example.com/panorama',renderUrl:'https://example.com/render',
+      photos:[{id:'a',name:'施工照片一',url:photoUrl},{id:'b',name:'施工照片二',url:photoUrl}],
+      designProgress:{
+        '會議人員':['qa-staff'],'平面圖__customTags':['臨時協作人員'],'3D圖':['qa-supervisor'],
+        '1':'較晚事項','1__date':'2026-10-03','1__stageLinks':['較晚事項','同日第二項'],
+        '2':'較早事項','2__date_y':'115','2__date_m':'9','2__date_d':'20','備註':'專案設計備註',
+        '舊階段__date':'115-09-21','舊階段__stageLinks':['歷史欄位事項']
+      },
+      progressMonths:{'2026-09':{siteNote:'九月工地共用備註'}}
+    });
+    S.tradeCategories=[{id:'wood',name:'木作'},{id:'none',name:'泥作'},{id:'empty',name:'油漆'},{id:'clean',name:'清潔'}];
+    S.tradeVendors=[{id:'one',companyName:'甲施工',contactName:'甲聯絡人',phone:'02-2345-6789'}];
+    S.projectTradeSelections[project.id]={
+      wood:{vendorIds:['one','two','gone'],notes:{two:'此案負責範圍'},
+        projectVendors:[{id:'two',companyName:'乙專案廠商',contactName:'乙聯絡人',phone:'0900-123-456'}]},
+      none:{none:true}
+    };
+    S.bible['測試木作'].before=['已勾選測試','已叉選測試','未決測試'];
+    S.checks[project.id+'_測試木作']=[{done:true},{skip:true},{}];
+    S.meetingLogs['meet1_2026-11-02'].items.push({text:'[proj:另一案] [proj:月份驗收案件] 多工地會議備註'});
+    S.projects.push({id:'qa-old-report',name:'舊捲宗驗收案件',status:'done',progressLegacyClosedMonth:'2026-08',finish:'2026-07-12'});
+    saveLocalPreviewState();
+  },
+  updateReportVendor(){
+    S.tradeVendors[0].contactName='更新後聯絡人';
+    refreshSiteReportSection('site-report-trades');
+  },
   seedCompletionTypes(){
     const source=S.projects[0];
     S.projects=['月份驗收案件','結案測試乙','結案測試丙','結案測試丁'].map((name,index)=>({
@@ -208,6 +246,64 @@ async function openChecklist(page, date) {
 }
 async function closeModal(page) {
   await page.locator('#mo-content').getByRole('button', { name: '關閉', exact: true }).click();
+}
+
+async function privateNoteEditor(browser){
+  const {page,context,errors}=await open(browser,'manager');
+  try{
+    const date='2026-11-11';
+    const text='一二三四五六七八九十一二三四五'.repeat(5)+'\n保留原始換行';
+    await page.evaluate(args=>window.progressTestFixture.seedPrivateNoteEditor(...args),[date,text]);
+    const note=type=>page.locator(`[data-pn-cell="${type}|${date}"]`);
+    const chip=type=>note(type).locator('.pn-chip[data-pn-index="0"]');
+    const editor=type=>note(type).getByRole('textbox',{name:type==='work'?'編輯工地記事':'編輯私人記事'});
+    const cursor=input=>input.evaluate(el=>[el.selectionStart,el.selectionEnd]);
+    const columnWidth=await note('work').evaluate(cell=>cell.getBoundingClientRect().width);
+
+    await chip('work').dblclick();
+    const workEditor=editor('work');
+    await visible(workEditor);
+    assert.equal(await workEditor.inputValue(),text);
+    const expanded=await workEditor.evaluate(input=>({
+      focused:document.activeElement===input,
+      height:input.clientHeight,fullHeight:input.scrollHeight,lineHeight:parseFloat(getComputedStyle(input).lineHeight)
+    }));
+    assert.ok(expanded.focused);
+    assert.ok(expanded.height>=expanded.lineHeight*3);
+    assert.ok(expanded.fullHeight-expanded.height<=1);
+    assert.equal(await note('work').evaluate(cell=>cell.getBoundingClientRect().width),columnWidth);
+
+    await workEditor.click({position:{x:27,y:8}});
+    const [position,end]=await cursor(workEditor);
+    assert.ok(position>0&&position<text.length);
+    assert.equal(position,end);
+    await workEditor.press('ArrowRight');
+    assert.deepEqual(await cursor(workEditor),[position+1,position+1]);
+    await workEditor.press('ArrowLeft');
+    assert.deepEqual(await cursor(workEditor),[position,position]);
+    await page.keyboard.insertText('插');
+    const changed=text.slice(0,position)+'插'+text.slice(position);
+    assert.equal(await workEditor.inputValue(),changed);
+    await workEditor.press('Enter');
+    await workEditor.waitFor({state:'hidden'});
+    assert.equal((await read(page)).notes.work[date][0].text,changed);
+
+    await page.setViewportSize({width:390,height:844});
+    await chip('personal').click();
+    assert.equal(await editor('personal').count(),0);
+    await chip('personal').dblclick();
+    const personalEditor=editor('personal');
+    await visible(personalEditor);
+    assert.equal(await personalEditor.inputValue(),text);
+    const mobile=await personalEditor.evaluate(input=>({height:input.clientHeight,fullHeight:input.scrollHeight}));
+    assert.ok(mobile.fullHeight-mobile.height<=1);
+    await personalEditor.fill('取消後不保留');
+    await personalEditor.press('Escape');
+    await personalEditor.waitFor({state:'hidden'});
+    assert.equal((await read(page)).notes.personal[date][0].text,text);
+    assert.deepEqual(errors,[]);
+    console.log('PASS browser: native double-click expands both private note editors, mouse and arrow keys move the caret, Enter saves and Escape cancels.');
+  }finally{await context.close();}
 }
 
 async function scheduleSave(browser){
@@ -526,10 +622,165 @@ async function constructionDates(browser){
     await fixed('2027-02-14');
     await page.evaluate(id=>window.showSiteReport(id),a);
     const overview=page.locator('#panel-overview');
-    await visible(overview.getByText(/工程管理天數：62 天/));
-    await visible(overview.getByText(/實際施工天數：46 天/));
+    const facts=overview.locator('#site-report-facts dl > div');
+    assert.equal(await facts.filter({hasText:'工程管理天數'}).locator('dd').innerText(),'62 天');
+    assert.equal(await facts.filter({hasText:'實際施工天數'}).locator('dd').innerText(),'46 天');
     assert.deepEqual(errors,[]);
     console.log('PASS browser: construction dates, cancellation, optional start, advance scheduling, completion validation, reload and frozen report days.');
+  }finally{await context.close();}
+}
+
+async function siteReportDetails(browser){
+  const {page,context,errors}=await open(browser,'manager');
+  try{
+    const processText='流程首行 <確認>\n\n  保留縮排的第三行';
+    const photoUrl='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    await page.evaluate(args=>window.progressTestFixture.seedSiteReport(...args),[processText,photoUrl]);
+    await page.locator('[data-tab="overview"]').click();
+    const panel=page.locator('#panel-overview');
+    await panel.getByText('月份驗收案件',{exact:true}).click();
+    const modal=page.locator('#mo-content');
+    await visible(modal.getByRole('heading',{name:'案件基本資料',exact:true}));
+    await visible(modal.getByText('220萬（含家具、含空調）',{exact:true}));
+    await visible(modal.getByRole('link',{name:/3D渲染圖/}));
+    await modal.getByRole('button',{name:'編輯',exact:true}).filter({visible:true}).click();
+    assert.equal(await modal.locator('.project-form-title .mo-title').innerText(),'編輯案件基本資料');
+    await modal.getByRole('button',{name:'取消',exact:true}).click();
+
+    const before=(await read(page)).project;
+    await page.evaluate(()=>window.updateStatus('qa-site','done',['工程完成'],'2026-09-08','2026-09-02'));
+    const closed=(await read(page)).project;
+    assert.equal(closed.status,'done');
+    for(const field of ['designProgress','photos','panoramaUrl','renderUrl','process','progressMonths']){
+      assert.deepEqual(closed[field],before[field],field);
+    }
+    await page.evaluate(()=>window.progressTestFixture.role('staff'));
+    await panel.locator('.stat').filter({hasText:'已完工'}).click();
+    await panel.getByText(closed.name,{exact:true}).click();
+    const report=panel.locator('.site-report');
+    await visible(report.getByRole('heading',{name:'月份驗收案件 — 工地總報告表'}));
+    const facts=report.locator('#site-report-facts dl > div');
+    const fact=label=>facts.filter({has:page.getByText(label,{exact:true})}).locator('dd').innerText();
+    assert.equal(await fact('介紹人'),'測試介紹人');
+    assert.equal(await fact('案件地址'),'台北市測試地址<3>');
+    assert.equal(await fact('工地標記'),'測試標記');
+    assert.equal(await fact('設計合約金額'),'33,000');
+    assert.equal(await fact('工程合約金額'),'125,000');
+    assert.equal(await fact('案件狀態'),'已完工');
+    assert.equal(await fact('設定已完工日'),'2026-11-11');
+    assert.equal(await fact('初驗日'),'2026-09-08');
+    assert.equal(await fact('實際施工天數'),'7 天');
+    const groups=report.locator('.site-report-fact-groups > section');
+    assert.deepEqual(await groups.locator(':scope > h3').allTextContents(),['基本資訊','坪數及金額','日期及工程狀態']);
+    const expectedFields=[
+      ['案件名稱','工地標記','業主姓名','介紹人','電話','案件地址','案件類型','設計師'],
+      ['預算','設計簽約坪數','單坪價格','設計合約金額','工程合約金額'],
+      ['合約起始日','合約完工日','開工日','初驗日','工程管理天數','實際施工天數','案件狀態','完工類型','設定已完工日']
+    ];
+    for(const [index,labels] of expectedFields.entries()){
+      assert.deepEqual(await groups.nth(index).locator('dt').allTextContents(),labels);
+    }
+    const processBlock=groups.nth(1).locator(':scope > dl + #site-report-process');
+    assert.equal(await processBlock.locator('h3').innerText(),'廠商施工流程');
+    assert.equal(await processBlock.locator('.site-report-preserve').textContent(),processText);
+    const design=report.locator('#site-report-design');
+    await visible(design.getByText('臨時協作人員',{exact:true}));
+    await visible(design.getByText('測試 supervisor',{exact:true}));
+    assert.deepEqual(await design.locator('.site-report-people dt').allTextContents(),[
+      '會議人員','平面圖','客變圖','3D圖','施工圖','報價單'
+    ]);
+    const datesInReport=await design.locator('.site-report-design-date').allTextContents();
+    assert.deepEqual(datesInReport,['115年9月20日','115年09月21日','2026年10月03日','—']);
+    for(const text of ['較早事項','歷史欄位事項','較晚事項','同日第二項','專案設計備註']){
+      await visible(design.getByText(text,{exact:true}));
+    }
+    const trades=report.locator('#site-report-trades');
+    assert.deepEqual(await trades.locator('h3').allTextContents(),['木作','泥作','油漆','清潔']);
+    const wood=trades.locator('.site-report-trade').filter({has:page.getByRole('heading',{name:'木作',exact:true})});
+    assert.equal(await wood.locator(':scope > ul > li').count(),3);
+    for(const text of ['甲施工','甲聯絡人','02-2345-6789','乙專案廠商','乙聯絡人','0900-123-456','此案負責範圍','尚無廠商名稱紀錄']){
+      await visible(wood.getByText(text,{exact:true}));
+    }
+    assert.equal(await trades.getByText('無',{exact:true}).count(),3);
+    await page.evaluate(()=>window.progressTestFixture.updateReportVendor());
+    await visible(trades.getByText('更新後聯絡人',{exact:true}));
+
+    const gallery=report.locator('#site-report-photos');
+    assert.equal(await gallery.getByRole('link',{name:'3D現場環景'}).getAttribute('href'),'https://example.com/panorama');
+    assert.equal(await gallery.getByRole('link',{name:'3D渲染圖'}).getAttribute('href'),'https://example.com/render');
+    assert.equal(await gallery.getByRole('button',{name:/放大查看/}).count(),2);
+    await gallery.getByRole('button',{name:'放大查看 施工照片二'}).click();
+    const dialog=gallery.getByRole('dialog',{name:'施工照片二'});
+    await visible(dialog);
+    assert.equal(await dialog.getByRole('img',{name:'施工照片二'}).getAttribute('src'),photoUrl);
+    await page.keyboard.press('Escape');
+    assert.equal(await dialog.isVisible(),false);
+    const checklist=report.locator('#site-report-checklist');
+    for(const [mark,text] of [['✓','已勾選測試'],['✗','已叉選測試'],['○','未決測試']]){
+      assert.match(await checklist.getByText(text,{exact:false}).last().textContent(),new RegExp(mark));
+    }
+    const schedule=report.locator('#site-report-schedule');
+    await visible(schedule.getByText('原始排程 september',{exact:true}));
+    await visible(schedule.getByText('九月工地共用備註',{exact:true}));
+    await visible(schedule.getByText('舊版工地備註',{exact:true}));
+    await visible(report.locator('#site-report-meetings').getByText('多工地會議備註',{exact:true}));
+    const headings=await report.locator('h2').allTextContents();
+    assert.deepEqual(headings.filter(name=>name!=='甘特圖'),['案件基本資料','設計進度','案件工班','案件照片及相關連結','施工寶典勾選結果','工地進度','會議 / 其他事項']);
+    assert.equal(await report.locator('input, textarea, select, [contenteditable=true]').count(),0);
+    const grids=report.locator('.site-report-columns');
+    const scrollers=report.locator('.site-report-scroll');
+    for(const width of [1679,900,390]){
+      await page.setViewportSize({width,height:909});
+      const cards=await report.locator(':scope > .card').evaluateAll(items=>items.slice(0,4).map(card=>{
+        const {left,width,top,bottom}=card.getBoundingClientRect();
+        return {left,width,top,bottom};
+      }));
+      for(let index=1;index<cards.length;index++){
+        assert.equal(cards[index].left,cards[0].left);
+        assert.equal(cards[index].width,cards[0].width);
+        assert.ok(cards[index].top>=cards[index-1].bottom);
+      }
+      const layout=await grids.evaluateAll(items=>items.map(grid=>[...grid.children].map(item=>{
+        const {x,y,width}=item.getBoundingClientRect();
+        return {x,y,width};
+      })));
+      assert.deepEqual(layout.map(columns=>columns.length),[3,4,4]);
+      const people=await design.locator('.site-report-people > div').evaluateAll(items=>items.map(item=>{
+        const label=item.querySelector('dt').getBoundingClientRect();
+        const value=item.querySelector('dd').getBoundingClientRect();
+        return {x:label.x,y:label.y,labelBottom:label.bottom,valueTop:value.top};
+      }));
+      assert.equal(people.length,6);
+      assert.ok(people.every((item,index)=>item.y===people[0].y&&item.valueTop>=item.labelBottom&&
+        (!index||item.x>people[index-1].x)));
+      for(const columns of layout){
+        assert.ok(columns.slice(0,3).every(col=>Math.abs(col.y-columns[0].y)<1&&col.width>=218));
+        assert.ok(columns[0].x<columns[1].x&&columns[1].x<columns[2].x);
+        if(columns.length>3){
+          assert.ok(columns[3].y>columns[0].y);
+          assert.equal(columns[3].x,columns[0].x);
+        }
+      }
+      const scrolling=await scrollers.evaluateAll(items=>items.map(el=>{
+        el.scrollLeft=el.scrollWidth;
+        return {client:el.clientWidth,total:el.scrollWidth,left:el.scrollLeft};
+      }));
+      assert.equal(scrolling.length,3);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+      if(width===390)assert.ok(scrolling.every(el=>el.total>el.client&&el.left>0));
+      else assert.ok(scrolling.every(el=>el.total===el.client));
+    }
+    await report.getByRole('button',{name:'← 返回案件總覽'}).click();
+    await panel.getByText('舊捲宗驗收案件',{exact:true}).click();
+    assert.equal(await fact('合約完工日'),'2026-07-12');
+    assert.equal(await fact('設定已完工日'),'2026-08');
+    assert.equal(await fact('電話'),'—');
+    assert.equal(await design.innerText(),'尚無紀錄');
+    assert.equal(await design.locator('.site-report-columns').count(),0);
+    assert.equal(await trades.getByText('無',{exact:true}).count(),4);
+    await visible(report.getByText('尚無案件照片',{exact:true}));
+    assert.deepEqual(errors,[]);
+    console.log('PASS browser: completed site report fields, dated design history, crews, linked photos, original records, staff access and legacy blanks.');
   }finally{await context.close();}
 }
 
@@ -1169,11 +1420,11 @@ async function crossMonthDrag(browser) {
   try {
     for (const [label, test] of [
       ['construction dates',constructionDates],
-      ['completion', completion], ['completed filters',completedFilters], ['new unsigned project',createAndCloseUnsignedProject], ['design-only completion',designOnlyCompletion], ['legacy completion dates', legacyCompletionDates], ['staff desktop', b => employee(b, 'staff', false)],
+      ['completion', completion], ['site report details',siteReportDetails], ['completed filters',completedFilters], ['new unsigned project',createAndCloseUnsignedProject], ['design-only completion',designOnlyCompletion], ['legacy completion dates', legacyCompletionDates], ['staff desktop', b => employee(b, 'staff', false)],
       ['staff mobile', b => employee(b, 'staff', true)],
       ['supervisor desktop', b => employee(b, 'supervisor', false)],
       ['supervisor mobile', b => employee(b, 'supervisor', true)], ['administrator', administrator],
-      ['rapid checklist',rapidChecklist], ['schedule save and conflict retry',scheduleSave], ['cross month drag',crossMonthDrag],
+      ['rapid checklist',rapidChecklist], ['private note editor',privateNoteEditor], ['schedule save and conflict retry',scheduleSave], ['cross month drag',crossMonthDrag],
       ['native cross month drag',async browser=>{
         for(const viewport of [{width:1627,height:901},{width:1050,height:800}])await nativeCrossMonthDrag(browser,viewport);
       }]

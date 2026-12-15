@@ -62,14 +62,14 @@ function renderPrivateTodoSection(){
       // Chip height matches add button
       if(isEdit){
         h+='<div style="border:'+border+';border-radius:5px;margin-bottom:4px;padding:6px 8px;background:var(--surface);display:flex;align-items:center;gap:5px">'
-          +'<input type="text" class="pn-box-input pn-chip" id="pnbox-'+type+'-'+ds+'-'+i+'" value="'+escAttr(linkedItem.text)+'" data-link-url="'+escAttr(linkedItem.link?.url||'')+'" data-link-label="'+escAttr(linkedItem.link?.label||'')+'" autocomplete="off" spellcheck="false"'
-          +' style="flex:1;min-width:0;box-sizing:border-box;background:transparent;border:none;padding:0;font-size:12px;line-height:1.4;font-family:inherit;'+textStyle+'"'
+          +'<textarea rows="1" class="pn-box-input pn-inline-editor" id="pnbox-'+type+'-'+ds+'-'+i+'" aria-label="編輯'+(type==='work'?'工地記事':'私人記事')+'" data-link-url="'+escAttr(linkedItem.link?.url||'')+'" data-link-label="'+escAttr(linkedItem.link?.label||'')+'" autocomplete="off" spellcheck="false"'
+          +' style="'+textStyle+'"'
           +' oninput="pnSyncFormulaText(this.value);pnInput(event,\''+type+'\',\''+ds+'\','+i+')"'
           +' onblur="pnBoxBlur(this,\''+type+'\',\''+ds+'\','+i+')"'
           +' onkeydown="pnKeyDown(event,\''+type+'\',\''+ds+'\','+i+')"'
           +' oncontextmenu="return insertUrlForSelection(event,this)"'
           +' onclick="event.stopPropagation()"'
-          +'>'
+          +'>\n'+escAttr(linkedItem.text)+'</textarea>'
           +'</div>';
       }else{
         h+='<div class="pn-chip" data-pn-index="'+i+'" style="background:var(--surface);border:'+border+';padding:6px 8px;border-radius:5px;font-size:12px;margin-bottom:4px;cursor:pointer;user-select:none;min-height:30px;line-height:1.4;position:relative;'+textStyle+'"'
@@ -271,8 +271,23 @@ var pnEditCanceled=false; // set right before an Escape-triggered blur, so the b
 function projectMentionLabel(p){return String(p?.siteTag||p?.name||'').trim();}
 function projectMentionMatches(query){const q=String(query||'').toLowerCase();return S.projects.filter(function(p){return p.status!=='done'&&(String(p.name||'')+' '+String(p.siteTag||'')).toLowerCase().includes(q);});}
 
+function sizePrivateNoteEditor(input){
+  if(CSS.supports('field-sizing','content'))return;
+  input.style.height='auto';
+  input.style.height=input.scrollHeight+'px';
+}
+
+function focusPrivateNoteEditor(input){
+  if(!input)return;
+  sizePrivateNoteEditor(input);
+  input.focus({preventScroll:true});
+  const end=input.value.length;
+  input.setSelectionRange(end,end);
+}
+
 window.pnInput=function(e,type,ds,idx){
   var inp=e.target;
+  sizePrivateNoteEditor(inp);
   var val=inp.value||'';
   var pos=inp.selectionStart||0;
   var textBefore=val.substring(0,pos);
@@ -319,6 +334,7 @@ window.pnInsertMention=function(e,type,ds,idx,projName){
   }
   // Stay in edit mode — the person may want to keep typing right after
   // the inserted tag, rather than the field immediately closing.
+  sizePrivateNoteEditor(inp);
   inp.focus();
 }
 
@@ -417,6 +433,8 @@ window.pnSaveBlur=async function(type,ds,idx){
 
 window.pnSelect=function(type,ds,idx){
   var previousEdit=S.privateEditing;
+  // Pointer selection already updated this chip. Keep its DOM node for the native double-click.
+  if(!previousEdit&&S.privateSelected?.[type+'|'+ds]===idx)return;
   if(previousEdit&&!(previousEdit.type===type&&previousEdit.ds===ds&&previousEdit.idx===idx)){
     var previousInput=document.getElementById('pnbox-'+previousEdit.type+'-'+previousEdit.ds+'-'+previousEdit.idx);
     if(previousInput)pnSaveBox(previousInput,previousEdit.type,previousEdit.ds,previousEdit.idx);
@@ -444,13 +462,10 @@ window.pnStartEdit=function(type,ds,idx){
   S.privateEditing={type:type,ds:ds,idx:idx};
   var pn=S.privateNotes||{work:{},personal:{}};
   var items=(pn[type]&&pn[type][ds])||[];
-  var text=items[idx]?items[idx].text||'':'';
-  updateFormulaBar(type,ds,idx,text);
+  const linked=normalizeLinkedItem(items[idx]||{});
+  updateFormulaBar(type,ds,idx,linked.text,undefined,linked.link);
   renderProgress();
-  setTimeout(function(){
-    var inp=document.getElementById('pnbox-'+type+'-'+ds+'-'+idx);
-    if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}
-  },0);
+  focusPrivateNoteEditor(document.getElementById('pnbox-'+type+'-'+ds+'-'+idx));
 }
 // Excel-style "select the cell, then just start typing" — the keystroke
 // replaces whatever was there, rather than appending to it.
@@ -463,7 +478,7 @@ window.pnStartEditWithChar=function(type,ds,idx,ch){
   updateFormulaBar(type,ds,idx,ch);
   renderProgress();
   var inp=document.getElementById('pnbox-'+type+'-'+ds+'-'+idx);
-  if(inp){pnImePending={type:type,ds:ds,idx:idx};inp.value=ch;pnSyncFormulaText(ch);inp.focus();var l=inp.value.length;inp.setSelectionRange(l,l);setTimeout(function(){pnImePending=null;},0);}
+  if(inp){pnImePending={type:type,ds:ds,idx:idx};inp.value=ch;pnSyncFormulaText(ch);focusPrivateNoteEditor(inp);setTimeout(function(){pnImePending=null;},0);}
 }
 var pnImePending=null;
 document.addEventListener('compositionstart',function(e){
@@ -487,7 +502,9 @@ window.pnPointerSelect=function(e,type,ds,idx){
     clearSpreadsheetSelections('private');
     selGen++;S.privateSelected={};S.privateSelected[key]=idx;
     var item=(((S.privateNotes||{})[type]||{})[ds]||[])[idx]||{};
-    updateFormulaBar(type,ds,idx,normalizeLinkedItem(item).text);
+    const linked=normalizeLinkedItem(item);
+    updateFormulaBar(type,ds,idx,linked.text,undefined,linked.link);
+    document.querySelectorAll('.ev-field.excel-selected').forEach(el=>el.classList.remove('excel-selected'));
     // 拖曳開始前不能重繪整張表，否則原生 drag source 會消失；先直接切換外框。
     if(previous){var previousCell=document.querySelector('[data-pn-cell="'+previous.type+'|'+previous.ds+'"]');var previousEl=previousCell?.querySelector('.pn-chip[data-pn-index="'+previous.idx+'"]');if(previousEl)previousEl.style.border='1.5px solid var(--border)';}
     document.querySelectorAll('.pn-chip[draggable="true"].pn-chip-sel').forEach(function(el){el.classList.remove('pn-chip-sel');});
@@ -608,8 +625,7 @@ window.pnAdd=async function(type,ds){
   persistLocalPrivateNotes();
   updateFormulaBar(type,ds,newIdx,'');
   renderProgress();
-  var newInput=document.getElementById('pnbox-'+type+'-'+ds+'-'+newIdx);
-  if(newInput){newInput.focus({preventScroll:true});newInput.setSelectionRange(0,0);}
+  focusPrivateNoteEditor(document.getElementById('pnbox-'+type+'-'+ds+'-'+newIdx));
   setSyncing();
   await setDoc(doc(db,'privateNotes',currentUser.uid),S.privateNotes);
   setSynced();

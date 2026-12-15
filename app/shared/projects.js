@@ -317,7 +317,7 @@ function showProjectForm(projId,draft=null){
       ${formPhotos.length?`<div class="project-photo-grid">${formPhotos.map(photo=>`<div class="project-photo-card"><img src="${escAttr(photo.url)}" alt="${escAttr(photo.name||'案件照片')}" onclick="window.open(this.src,'_blank','noopener')"><div class="project-photo-name" title="${escAttr(photo.name||'案件照片')}">${escAttr(photo.name||'案件照片')}</div><button class="project-photo-delete" title="刪除照片" onclick="deleteProjectPhotoFromForm('${p.id}','${photo.id}')">×</button></div>`).join('')}</div>`:'<div class="project-photo-empty">尚未上傳照片</div>'}
     </section>`:`<div style="font-size:11px;color:var(--text3);border:1px dashed var(--border);border-radius:var(--r);padding:8px;text-align:center">📷 請先儲存新案件，再回到編輯案件上傳照片。</div>`;
   $('mo-content').classList.remove('project-detail-modal');$('mo-content').classList.add('project-form-modal');
-  $('mo-content').innerHTML=`<div class="project-form-title"><div class="mo-title">${p?'編輯案件':'新增案件'}</div><input id="np-referrer" type="text" placeholder="介紹人" value="${escAttr(p?.referrer||'')}"></div>
+  $('mo-content').innerHTML=`<div class="project-form-title"><div class="mo-title">${p?'編輯案件基本資料':'新增案件'}</div><input id="np-referrer" type="text" placeholder="介紹人" value="${escAttr(p?.referrer||'')}"></div>
     <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:65vh;overflow-y:auto">
       <div class="project-form-pair"><input id="np-name" type="text" placeholder="案件名稱*" value="${escAttr(p?.name||'')}"><input id="np-site-tag" type="text" maxlength="12" placeholder="工地標記（例如：平等街）" value="${escAttr(p?.siteTag||'')}"></div>
       <div class="project-form-pair"><input id="np-owner" type="text" placeholder="業主姓名" value="${escAttr(p?.owner||'')}"><input id="np-phone" type="text" placeholder="電話" value="${escAttr(p?.phone||'')}"></div>
@@ -629,12 +629,39 @@ function renderProjectDesignReadOnly(p){
     </div>`;
   }).join('');
 }
+function projectInformationFields(project){
+  const area=parseFloat(project.area),price=parseFloat(project.pricePerPing);
+  const budgetOptions=[project.budgetIncludeFurniture?'含家具':'',project.budgetIncludeAC?'含空調':''].filter(Boolean);
+  const hasBudget=project.budget!=null&&String(project.budget).trim()!=='';
+  const constructionAmount=parseFloat(project.contractAmount);
+  return [
+    ['業主姓名',project.owner],
+    ['介紹人',project.referrer],
+    ['電話',project.phone],
+    ['案件地址',project.address,true],
+    ['類型',project.type],
+    ['設計師',project.designer],
+    ['預算',hasBudget?`${project.budget}萬${budgetOptions.length?'（'+budgetOptions.join('、')+'）':''}`:''],
+    ['設計簽約坪數',project.area],
+    ['單坪價格',project.pricePerPing],
+    ['設計合約金額',Number.isFinite(area*price)?(area*price).toLocaleString():''],
+    ['工程合約金額',Number.isFinite(constructionAmount)?constructionAmount.toLocaleString():project.contractAmount],
+    ['合約起始日',project.contractStart],
+    ['合約完工日',project.contractEnd||project.finish],
+    ['初驗日',project.initialInspectionDate]
+  ];
+}
+
+function projectInformationLinks(project){
+  return [['3D現場環景',project.panoramaUrl],['3D渲染圖',project.renderUrl]]
+    .filter(([,url])=>/^https?:\/\//i.test(String(url||'').trim()));
+}
+
 window.showProjectDetail=function(projId){
   const p=S.projects.find(x=>x.id===projId);
   if(!p)return;
   if(selectedProjectDetailId!==projId){selectedProjectDetailId=projId;selectedProjectDetailPhotoId='';selectedProjectDetailPhotoBlob=null;}
   const si=statusInfo(p.status);
-  const designAmount=(parseFloat(p.area)||0)*(parseFloat(p.pricePerPing)||0);
   const tradeSummary=projectTradeSummary(p.id);
   const designProgressMarkup=renderProjectDesignReadOnly(p);
   const photos=projectPhotos(p);
@@ -649,8 +676,8 @@ window.showProjectDetail=function(projId){
       ${photos.length?`<div class="project-photo-grid">${photos.map(photo=>`<div class="project-photo-card"><input class="project-photo-select" type="checkbox" aria-label="選取 ${escAttr(photo.name||'案件照片')}" ${selectedProjectDetailPhotoId===photo.id?'checked':''} ${selectedProjectDetailPhotoId&&selectedProjectDetailPhotoId!==photo.id?'disabled':''} onchange="setProjectDetailPhoto('${p.id}','${photo.id}',this.checked)"><img src="${escAttr(photo.url)}" alt="${escAttr(photo.name||'案件照片')}" onclick="window.open(this.src,'_blank','noopener')"><div class="project-photo-name" title="${escAttr(photo.name||'案件照片')}">${escAttr(photo.name||'案件照片')}</div></div>`).join('')}</div>`:'<div class="project-photo-empty">尚未上傳照片</div>'}
       <div class="project-share-row"><div class="project-share-actions"><button class="btn btn-sm" onclick="shareProjectText('${p.id}')">分享文字</button><button class="btn btn-sm btn-p" onclick="shareProjectPhotoCollage('${p.id}')">分享照片（合成）</button><button class="btn btn-sm" onclick="copySelectedProjectPhoto('${p.id}')" ${selectedProjectDetailPhotoId&&selectedProjectDetailPhotoBlob?'':'disabled'}>單張複製</button></div><div class="project-detail-actions">${canEditProjects()?`<button class="btn" onclick="showEditProject('${p.id}')">編輯</button>`:''}<button class="btn" onclick="closeMo()">關閉</button></div></div>
     </section>`;};
-  function row(label,val,copyable=false){
-    const content=copyable&&String(val||'').trim()?`<button type="button" aria-label="複製${label}" title="按一下複製完整文字" onclick="copyProjectDetailText(this)" style="border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;white-space:pre-wrap;word-break:break-word;max-width:100%;cursor:copy">${escAttr(val)}</button><span role="status" aria-live="polite" style="font-size:11px;color:var(--purple);margin-left:0"></span>`:copyable?escAttr(val||'—'):val||'—';
+  function row(label,val,copyable=false,markup=false){
+    const content=copyable&&String(val||'').trim()?`<button type="button" aria-label="複製${label}" title="按一下複製完整文字" onclick="copyProjectDetailText(this)" style="border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;white-space:pre-wrap;word-break:break-word;max-width:100%;cursor:copy">${escAttr(val)}</button><span role="status" aria-live="polite" style="font-size:11px;color:var(--purple);margin-left:0"></span>`:markup?val:escAttr(val==null||val===''?'—':val);
     return`<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px">
       <div style="width:110px;flex-shrink:0;color:var(--text2)">${label}</div>
       <div style="flex:1;white-space:pre-wrap;word-break:break-word">${content}</div>
@@ -658,24 +685,12 @@ window.showProjectDetail=function(projId){
   }
   $('mo-content').classList.remove('project-form-modal');
   $('mo-content').classList.add('project-detail-modal');
-  $('mo-content').innerHTML=`<div class="mo-title" style="display:flex;align-items:center;gap:12px"><span>${p.name}</span>${p.panoramaUrl?`<a class="project-panorama-link" href="${escAttr(p.panoramaUrl)}" target="_blank" rel="noopener noreferrer">◉ 3D現場環景</a>`:''}${p.renderUrl?`<a class="project-panorama-link" href="${escAttr(p.renderUrl)}" target="_blank" rel="noopener noreferrer">◉ 3D渲染圖</a>`:''}</div>
+  $('mo-content').innerHTML=`<h2 class="project-detail-window-title">案件基本資料</h2>
+    <div class="mo-title" style="display:flex;align-items:center;gap:12px"><span>${escAttr(p.name)}</span>${projectInformationLinks(p).map(([label,url])=>`<a class="project-panorama-link" href="${escAttr(url)}" target="_blank" rel="noopener noreferrer">◉ ${escAttr(label)}</a>`).join('')}</div>
     <div class="project-detail-grid has-design-progress">
       <div class="project-detail-main">
-      ${row('業主姓名',p.owner)}
-      ${row('介紹人',p.referrer)}
-      ${row('電話',p.phone)}
-      ${row('案件地址',p.address,true)}
-      ${row('類型',p.type)}
-      ${row('設計師',p.designer)}
-      ${row('預算',p.budget?`${p.budget}萬${p.budgetIncludeFurniture||p.budgetIncludeAC?'（'+[p.budgetIncludeFurniture?'含家具':'',p.budgetIncludeAC?'含空調':''].filter(Boolean).join('、')+'）':''}`:'')}
-      ${row('設計簽約坪數',p.area)}
-      ${row('單坪價格',p.pricePerPing)}
-      ${row('設計合約金額',designAmount?designAmount.toLocaleString():'')}
-      ${row('工程合約金額',p.contractAmount&&!isNaN(parseFloat(p.contractAmount))?parseFloat(p.contractAmount).toLocaleString():p.contractAmount)}
-      ${row('合約起始日',p.contractStart)}
-      ${row('合約完工日',p.contractEnd||p.finish)}
-      ${row('初驗日',p.initialInspectionDate)}
-      ${row('狀態',`<span class="badge" style="background:${si.bg};color:${si.color}">${si.l}</span>`)}
+      ${projectInformationFields(p).map(([label,value,copyable])=>row(label,value,copyable)).join('')}
+      ${row('狀態',`<span class="badge" style="background:${si.bg};color:${si.color}">${si.l}</span>`,false,true)}
       ${p.completionTypes&&p.completionTypes.length?row('完工類型',p.completionTypes.join('、')):''}
       ${row('廠商施工流程',p.process,true)}
       <div class="project-detail-mobile-photo">${photoPanel('mobile')}</div>

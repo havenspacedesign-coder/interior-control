@@ -137,6 +137,26 @@
 .ptd-item{margin-bottom:4px}
 .ptd-add-btn{font-size:11px;color:var(--text3);cursor:pointer;padding:2px 4px;display:block;text-align:left;border:none;background:none;font-family:inherit}
 .ptd-add-btn:hover{color:var(--purple)}
+.pn-inline-editor {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 1.4em;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  field-sizing: content;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  resize: none;
+}
 .pn-chip{transition:opacity .1s,transform 190ms cubic-bezier(.2,1.22,.35,1);will-change:transform}
 .pn-chip:hover{opacity:.85}
 .pn-chip-sel{box-shadow:0 0 0 2px var(--purple)!important}

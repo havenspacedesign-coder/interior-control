@@ -228,11 +228,14 @@ function initListeners(){
   onSnapshot(collection(db,'announcements'),snap=>{S.announcements=snap.docs.map(d=>({id:d.id,...d.data()}));if(activePanel==='home')renderHome();});
   onSnapshot(doc(db,'settings','bibleEmojiRecent'),snap=>{S.bibleEmojiRecent=normalizeBibleEmojiRecent(snap.exists()?snap.data().emojis:[]);if(typeof refreshBibleEmojiRecent==='function')refreshBibleEmojiRecent();});
   onSnapshot(doc(db,'settings','companyDuty'),snap=>{companyDutyConfig=normalizeCompanyDutyConfig(snap.exists()?snap.data():{});if(activePanel==='home')renderHome();});
-  onSnapshot(collection(db,'tradeCategories'),snap=>{S.tradeCategories=sortTradeCategories(snap.docs.map(d=>({id:d.id,...d.data()})));if(activePanel==='vendors')renderVendors();});
-  onSnapshot(collection(db,'tradeVendors'),snap=>{S.tradeVendors=snap.docs.map(d=>({id:d.id,...d.data()}));if(activePanel==='vendors')renderVendors();});
+  onSnapshot(collection(db,'tradeCategories'),snap=>{S.tradeCategories=sortTradeCategories(snap.docs.map(d=>({id:d.id,...d.data()})));if(activePanel==='vendors')renderVendors();
+    else if(typeof refreshSiteReportSection==='function')refreshSiteReportSection('site-report-trades');});
+  onSnapshot(collection(db,'tradeVendors'),snap=>{S.tradeVendors=snap.docs.map(d=>({id:d.id,...d.data()}));if(activePanel==='vendors')renderVendors();
+    else if(typeof refreshSiteReportSection==='function')refreshSiteReportSection('site-report-trades');});
   onSnapshot(collection(db,'otherVendorCategories'),snap=>{S.otherVendorCategories=snap.docs.map(d=>({id:d.id,...d.data()}));if(activePanel==='vendors')renderVendors();});
   onSnapshot(collection(db,'otherVendors'),snap=>{S.otherVendors=snap.docs.map(d=>({id:d.id,...d.data()}));if(activePanel==='vendors')renderVendors();});
-  onSnapshot(collection(db,'projectTradeSelections'),snap=>{S.projectTradeSelections={};snap.docs.forEach(d=>{S.projectTradeSelections[d.id]=d.data().categories||{}});if(activePanel==='vendors')renderVendors();});
+  onSnapshot(collection(db,'projectTradeSelections'),snap=>{S.projectTradeSelections={};snap.docs.forEach(d=>{S.projectTradeSelections[d.id]=d.data().categories||{}});if(activePanel==='vendors')renderVendors();
+    else if(typeof refreshSiteReportSection==='function')refreshSiteReportSection('site-report-trades');});
   onSnapshot(doc(db,'settings','designCols'),snap=>{
     const saved=snap.exists()?(snap.data().cols||DEFAULT_DESIGN_COLS):DEFAULT_DESIGN_COLS;
     const normalized=normalizeDesignCols(saved);
@@ -268,6 +271,7 @@ function initListeners(){
     S.meetingLogs={};
     snap.docs.forEach(d=>{S.meetingLogs[d.id]=d.data();});
     if(activePanel==='progress')renderProgress();
+    else if(typeof refreshSiteReportSection==='function')refreshSiteReportSection('site-report-meetings');
   });
   onSnapshot(doc(db,'globalNotes','dailyLogMemberOrder'),snap=>{
     dailyLogMemberOrder=snap.exists()&&Array.isArray(snap.data().order)?snap.data().order:[];

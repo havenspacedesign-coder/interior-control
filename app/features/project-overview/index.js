@@ -137,23 +137,27 @@ window.overviewRowDragOver=function(e){if(isAdmin()&&overviewRowDragSrc)e.preven
 window.overviewRowDrop=async function(e,targetId){e.preventDefault();if(!isAdmin()||!overviewRowDragSrc||overviewRowDragSrc===targetId)return;const ids=sortDesignProjs(S.projects).map(p=>p.id),from=ids.indexOf(overviewRowDragSrc),to=ids.indexOf(targetId);if(from<0||to<0)return;ids.splice(from,1);ids.splice(to,0,overviewRowDragSrc);overviewRowDragSrc=null;try{await writeProgressOrder(ids);}catch(error){alert(error.message);}}
 window.showSiteReport=function(id){overviewReportProjId=id;renderOverview();}
 window.closeSiteReport=function(){overviewReportProjId=null;renderOverview();}
-function renderSiteReportChecklist(project,stages){
-  const touchedStages=stages.filter(stage=>(S.checks[project.id+'_'+stage]||[]).some(item=>item?.done||item?.skip));
+function siteReportChecklistStages(project){
+  const snapshot=project.status==='done'?Object.keys(project.bibleSnapshot||{}):[];
+  return [...new Set([...snapshot,...getBibleStages()])];
+}
+function renderSiteReportChecklist(project){
+  const stages=siteReportChecklistStages(project);
+  const touchedStages=stages.filter(stage=>S.checks[project.id+'_'+stage]?.length&&projectBibleItemsMeta(project,stage).length);
   if(!touchedStages.length)return'<div class="empty">尚無勾選紀錄</div>';
-  return touchedStages.map(stage=>{
+  return '<p class="site-report-muted site-report-check-legend">✓ 勾選　✗ 叉選　○ 未決</p>'+touchedStages.map(stage=>{
     const metaItems=projectBibleItemsMeta(project,stage);
-    if(!metaItems.length)return'';
     const stored=S.checks[project.id+'_'+stage]||[];
     const requiredCount=metaItems.filter(bibleItemNeedsCheck).length;
     const done=metaItems.filter((item,index)=>bibleItemNeedsCheck(item)&&(stored[index]?.done||stored[index]?.skip)).length;
     return`<div style="margin-bottom:14px">
-      <div style="font-size:13px;font-weight:600;margin-bottom:4px">${stage}（${done}/${requiredCount}）</div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:4px">${escAttr(displayStageName(stage))}（${done}/${requiredCount}）</div>
       ${metaItems.map((item,index)=>{
         const state=stored[index]||{};
         const icon=item.emoji||(state.done?'✓':(state.skip?'✗':'○'));
         const color=!item.emoji&&state.done?'var(--teal)':'var(--text3)';
         const depth=item.depth||(item.isSub?1:0);
-        return`<div style="font-size:12px;padding:3px 0 3px ${depth*26}px;display:flex;gap:6px"><span style="color:${color};font-weight:600;width:14px">${icon}</span>${depth>0?'└ ':''}${item.text}</div>`;
+        return`<div style="font-size:12px;padding:3px 0 3px ${depth*26}px;display:flex;gap:6px"><span style="color:${color};font-weight:600;width:14px">${escAttr(icon)}</span>${depth>0?'└ ':''}${escAttr(item.text)}</div>`;
       }).join('')}
     </div>`;
   }).join('');
@@ -163,8 +167,7 @@ function refreshSiteReportChecklist(changed){
   const list=$('site-report-checklist');
   const project=list&&S.projects.find(item=>item.id===overviewReportProjId);
   if(!project)return;
-  const stages=getBibleStages();
-  if(stages.some(stage=>changed.has(project.id+'_'+stage)))list.innerHTML=renderSiteReportChecklist(project,stages);
+  if(siteReportChecklistStages(project).some(stage=>changed.has(project.id+'_'+stage)))list.innerHTML=renderSiteReportChecklist(project);
 }
 function projectConstructionDurations(project){
   let management=null,actual=null;
@@ -181,45 +184,228 @@ function projectConstructionDurations(project){
   }catch{/* Missing or invalid calendar dates cannot establish actual days. */}
   return {management,actual};
 }
+function siteReportText(value,placeholder='—'){
+  return escAttr(value==null||String(value).trim()===''?placeholder:value);
+}
+
+function renderSiteReportCard(id,title,body){
+  return `<section class="card" aria-labelledby="${id}-title">
+    <div class="card-hdr"><h2 class="card-title" id="${id}-title">${title}</h2></div>
+    <div class="site-report-body" id="${id}">${body}</div>
+  </section>`;
+}
+
+function renderSiteReportScroll(label,content){
+  return `<div class="site-report-scroll" role="region" aria-label="${label}" tabindex="0">${content}</div>`;
+}
+
+function renderSiteReportFacts(project,closedOn){
+  const {management,actual}=projectConstructionDurations(project);
+  const days=value=>value===null?'尚無法計算':`${value} 天`;
+  const state=STATUS_OPTS.find(option=>option.v===project.status);
+  const information=new Map(projectInformationFields(project));
+  const fields=(...labels)=>labels.map(label=>[label,information.get(label)]);
+  const process=`<section id="site-report-process">
+    <h3>廠商施工流程</h3><div class="site-report-preserve">${siteReportText(project.process,'尚無紀錄')}</div>
+  </section>`;
+  const groups=[
+    ['基本資訊',[
+      ['案件名稱',project.name],
+      ['工地標記',project.siteTag],
+      ...fields('業主姓名','介紹人','電話','案件地址'),
+      ['案件類型',information.get('類型')],
+      ...fields('設計師')
+    ]],
+    ['坪數及金額',fields('預算','設計簽約坪數','單坪價格','設計合約金額','工程合約金額'),process],
+    ['日期及工程狀態',[
+      ...fields('合約起始日','合約完工日'),
+      ['開工日',project.constructionStartDate],
+      ...fields('初驗日'),
+      ['工程管理天數',days(management)],
+      ['實際施工天數',days(actual)],
+      ['案件狀態',state?.l||project.status],
+      ['完工類型',Array.isArray(project.completionTypes)?project.completionTypes.join('、'):project.completionTypes],
+      ['設定已完工日',closedOn]
+    ]]
+  ];
+  const grid=`<div class="site-report-columns site-report-fact-groups">${groups.map(([title,rows,extra=''])=>`<section>
+    <h3>${title}</h3>
+    <dl class="site-report-facts">${rows.map(([label,value])=>`<div><dt>${label}</dt><dd>${siteReportText(value)}</dd></div>`).join('')}</dl>
+    ${extra}
+  </section>`).join('')}</div>`;
+  return renderSiteReportScroll('案件基本資料欄位',grid);
+}
+
+function siteReportDesignDate(progress,key){
+  const saved=String(progress[key+'__date']||'').split(/[-/]/);
+  const parts=['y','m','d'].map((part,index)=>String(progress[key+'__date_'+part]??saved[index]??'').trim());
+  const [year,month,day]=parts;
+  const display=parts.map((part,index)=>part?part+['年','月','日'][index]:'').join('');
+  if(!year||!month||!day||!parts.every(part=>/^\d+$/.test(part)))return {display,sort:Infinity};
+  const gregorianYear=year.length<4?Number(year)+1911:Number(year);
+  const date=[gregorianYear,month.padStart(2,'0'),day.padStart(2,'0')].join('-');
+  return {display,sort:progressValidDate(date)?Number(date.replaceAll('-','')):Infinity};
+}
+
+function renderSiteReportDesign(project){
+  const progress=project.designProgress||{};
+  const columns=new Map(getDesignCols().map(column=>[column.key||column.name,column]));
+  Object.keys(progress).forEach(field=>{
+    const key=field.replace(/__(?:date(?:_[ymd])?|stageLinks|customTags)$/,'');
+    if(!columns.has(key)){
+      const kind=Array.isArray(progress[key+'__customTags'])?'member':key==='備註'?'note':'text';
+      columns.set(key,{name:key,kind});
+    }
+  });
+  const memberNames=new Map(S.members.flatMap(member=>[member.uid,member.id].filter(Boolean).map(id=>[id,memberDisplayName(member)])));
+  const people=[],entries=[];
+  for(const [key,column] of columns){
+    const raw=progress[key];
+    const date=siteReportDesignDate(progress,key);
+    if(column.kind==='member'){
+      const ids=Array.isArray(raw)?raw:raw?[raw]:[];
+      const tags=Array.isArray(progress[key+'__customTags'])?progress[key+'__customTags']:[];
+      const names=[...ids.map(id=>memberNames.get(id)||id),...tags].filter(Boolean);
+      people.push([column.name,names.join('、')]);
+      if(date.display)entries.push({label:column.name,date,values:names});
+      continue;
+    }
+    const items=column.kind==='note'?[raw]:designStageLinks(project,key);
+    const values=items.filter(item=>typeof item==='string'&&item.trim()).map(item=>
+      column.kind!=='note'&&item.startsWith('#')?'#'+displayStageName(item.slice(1)):item
+    );
+    if(date.display||values.length)entries.push({label:column.kind==='note'?'備註':column.name,date,values});
+  }
+  entries.sort((a,b)=>a.date.sort===b.date.sort?0:a.date.sort-b.date.sort);
+  if(!entries.length&&!people.some(([,names])=>names))return '<p class="site-report-no-records">尚無紀錄</p>';
+  const assignments=`<dl class="site-report-facts site-report-people">${people.map(([name,names])=>`
+    <div><dt>${escAttr(name.replace(/負責人$/,''))}</dt><dd>${siteReportText(names)}</dd></div>`).join('')}</dl>`;
+  const history=entries.length?`<ol class="site-report-columns site-report-design-history">${entries.map(({label:entryLabel,date,values})=>`
+    <li>
+      <div class="site-report-design-entry"><strong class="site-report-design-date">${siteReportText(date.display)}</strong><span>${escAttr(entryLabel)}</span></div>
+      ${values.length?`<ul class="site-report-items">${values.map(value=>`<li>${escAttr(value)}</li>`).join('')}</ul>`:'—'}
+    </li>`).join('')}</ol>`:'<p class="site-report-no-records">尚無紀錄</p>';
+  return renderSiteReportScroll('設計進度欄位',`${assignments}<h3 class="site-report-history-title">設計歷史紀錄</h3>${history}`);
+}
+
+function renderSiteReportTrades(project){
+  const saved=S.projectTradeSelections[project.id]||{};
+  const categories=new Map(S.tradeCategories.map(category=>[category.id,category.name]));
+  const directory=new Map(S.tradeVendors.map(vendor=>[vendor.id,vendor]));
+  Object.keys(saved).forEach(id=>{if(!categories.has(id))categories.set(id,'工種名稱無紀錄');});
+  if(!categories.size)return '<p class="site-report-no-records">尚無紀錄</p>';
+  const grid=`<div class="site-report-columns site-report-trade-grid">${[...categories].map(([id,name])=>{
+    const selection=saved[id];
+    const selected=selection?.none?[]:[...new Set(selection?.vendorIds||[])];
+    const projectVendors=new Map((selection?.projectVendors||[]).map(vendor=>[vendor.id,vendor]));
+    return `<section class="site-report-trade">
+      <h3>${siteReportText(name)}</h3>
+      ${selected.length?`<ul class="site-report-items">${selected.map(vendorId=>{
+        const vendor=projectVendors.get(vendorId)||directory.get(vendorId);
+        const note=selection.notes?.[vendorId];
+        return `<li>
+          <strong>${siteReportText(vendor?.companyName,'尚無廠商名稱紀錄')}</strong>
+          <dl class="site-report-vendor-meta">
+            <div><dt>聯絡人</dt><dd>${siteReportText(vendor?.contactName)}</dd></div>
+            <div><dt>電話</dt><dd>${siteReportText(vendor?.phone)}</dd></div>
+            ${vendor?.serviceItem?`<div><dt>服務項目</dt><dd>${escAttr(vendor.serviceItem)}</dd></div>`:''}
+            ${vendor?.lineId?`<div><dt>LINE ID</dt><dd>${escAttr(vendor.lineId)}</dd></div>`:''}
+            ${note?`<div><dt>備註</dt><dd class="site-report-preserve">${escAttr(note)}</dd></div>`:''}
+          </dl>
+        </li>`;
+      }).join('')}</ul>`:'<div class="site-report-muted">無</div>'}
+    </section>`;
+  }).join('')}</div>`;
+  return renderSiteReportScroll('案件工班欄位',grid);
+}
+
+function renderSiteReportPhotos(project){
+  const photos=projectPhotos(project);
+  const links=projectInformationLinks(project);
+  return `${links.length?`<ul class="site-report-links">${links.map(([label,url])=>`<li>
+      <a class="project-panorama-link" href="${escAttr(url)}" target="_blank" rel="noopener noreferrer">${escAttr(label)}</a>
+    </li>`).join('')}</ul>`:'<p class="site-report-muted">尚無相關連結</p>'}
+    ${photos.length?`<div class="site-report-gallery">${photos.map((photo,index)=>{
+      const name=photo.name||`案件照片 ${index+1}`;
+      const url=String(photo.url).trim();
+      const supported=/^(https?:\/\/|data:image\/)/i.test(url);
+      return `<figure>${supported?`<button type="button" class="site-report-thumbnail"
+        aria-label="放大查看 ${escAttr(name)}" onclick="openSiteReportPhoto(this)">
+        <img src="${escAttr(url)}" alt="${escAttr(name)}" loading="lazy" decoding="async">
+      </button>`:'<div class="site-report-muted">照片來源無法讀取</div>'}
+      <figcaption>${escAttr(name)}</figcaption></figure>`;
+    }).join('')}</div>
+    <dialog class="site-report-photo-dialog" aria-labelledby="site-report-photo-caption">
+      <form method="dialog"><button class="btn btn-sm" type="submit" autofocus>關閉照片</button></form>
+      <figure><img alt=""><figcaption id="site-report-photo-caption"></figcaption></figure>
+    </dialog>`:'<div class="empty">尚無案件照片</div>'}`;
+}
+
+window.openSiteReportPhoto=function(button){
+  const thumbnail=button.querySelector('img');
+  const dialog=button.closest('.site-report').querySelector('.site-report-photo-dialog');
+  const image=dialog.querySelector('img');
+  image.src=thumbnail.currentSrc||thumbnail.src;
+  image.alt=thumbnail.alt;
+  dialog.querySelector('figcaption').textContent=thumbnail.alt;
+  dialog.showModal();
+}
+
+function renderSiteReportSchedule(project){
+  const schedule=progressAllSchedule(project).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+  const notes=Object.entries(project.progressMonths||{}).sort(([a],[b])=>a.localeCompare(b))
+    .filter(([,record])=>String(record?.siteNote||'').trim()).map(([month,record])=>[month,record.siteNote]);
+  if(String(project.siteNote||'').trim())notes.push(['月份未記錄',project.siteNote]);
+  const entries=schedule.length?`<ul class="site-report-records">${schedule.map(event=>`<li>
+    <strong>${siteReportText(event.date)}</strong>
+    ${event.time?`<span>${escAttr(event.time)}</span>`:''}
+    <span>${siteReportText(event.label||event.stage)}</span>
+    ${event.stage&&event.label&&event.stage!==event.label?`<span class="site-report-muted">工種 ${escAttr(event.stage)}</span>`:''}
+    ${event.completed?'<span class="site-report-muted">已完成</span>':''}
+    ${event.note?`<div class="site-report-preserve">${escAttr(event.note)}</div>`:''}
+  </li>`).join('')}</ul>`:'<div class="empty">尚無工地進度紀錄</div>';
+  return entries+(notes.length?`<h3 class="site-report-subtitle">工地共用備註</h3><ul class="site-report-records">
+    ${notes.map(([label,note])=>`<li><strong>${escAttr(label)}</strong><div class="site-report-preserve">${escAttr(note)}</div></li>`).join('')}
+  </ul>`:'');
+}
+
+function renderSiteReportMeetings(project){
+  const meetings=getMeetingEntriesForProject(project);
+  return meetings.length?`<ul class="site-report-records">${meetings.map(entry=>`<li>
+    <strong>${siteReportText(entry.date)}</strong>
+    <span>［${siteReportText(entry.rowLabel)}］</span>
+    <span class="site-report-preserve">${siteReportText(entry.text)}</span>
+  </li>`).join('')}</ul>`:'<div class="empty">沒有標記這個工地的會議/其他事項紀錄</div>';
+}
+
+function refreshSiteReportSection(sectionId){
+  if(activePanel!=='overview'||!overviewReportProjId)return;
+  const section=$(sectionId);
+  const project=section&&S.projects.find(item=>item.id===overviewReportProjId);
+  if(!project)return;
+  const render=sectionId==='site-report-trades'?renderSiteReportTrades:renderSiteReportMeetings;
+  section.innerHTML=render(project);
+}
+
 function renderSiteReport(projId){
-  const p=S.projects.find(x=>x.id===projId);
-  if(!p)return`<div class="empty">找不到這個案件</div><button class="btn" onclick="closeSiteReport()">← 返回</button>`;
-  const stages=getBibleStages();
-  const schedule=progressAllSchedule(p).sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:0));
-  const meetingEntries=getMeetingEntriesForProject(p);
-  const closedOn=progressClosureLabel(p);
-  const {management,actual}=projectConstructionDurations(p);
-  const duration=days=>days===null?'尚無法計算':days+' 天';
-  return`
-  <button class="btn btn-sm" onclick="closeSiteReport()">← 返回案件總覽</button>
-  <div class="card" style="margin-top:12px">
-    <div class="card-hdr"><span class="card-title">${p.name} — 工地總報告表</span></div>
-    <div style="font-size:13px;line-height:2;color:var(--text2)">
-      業主姓名：${p.owner||'—'}　類型：${p.type||'—'}　設計師：${p.designer||'—'}<br>
-      預算：${p.budget||'—'}　合約起始日：${escAttr(p.contractStart||'—')}　合約完工日：${escAttr(p.contractEnd||p.finish||'—')}<br>
-      開工日：${escAttr(p.constructionStartDate||'尚未填寫')}　初驗日：${escAttr(p.initialInspectionDate||'尚未填寫')}<br>
-      工程管理天數：${duration(management)}　實際施工天數：${duration(actual)}<br>
-      完工類型：${p.completionTypes&&p.completionTypes.length?p.completionTypes.join('、'):'—'}
-      ${p.status==='done'?`<br>設定已完工日：${closedOn||'未留結案紀錄'}`:''}
-    </div>
-  </div>
-  <div data-gantt-report-slot></div>
-  <div class="card">
-    <div class="card-hdr"><span class="card-title">📖 施工寶典勾選結果</span></div>
-    <div id="site-report-checklist">${renderSiteReportChecklist(p,stages)}</div>
-  </div>
-  <div class="card">
-    <div class="card-hdr"><span class="card-title">🏗 工地進度</span></div>
-    ${schedule.length?schedule.map(ev=>`<div style="font-size:12px;padding:4px 0;border-bottom:1px solid var(--border)">
-      <strong>${ev.date}</strong>　${ev.time||''}　${ev.label||ev.stage||''}${ev.note?'　— '+ev.note:''}
-    </div>`).join(''):'<div class="empty">尚無工地進度紀錄</div>'}
-  </div>
-  <div class="card">
-    <div class="card-hdr"><span class="card-title">🗓 會議 / 其他事項</span></div>
-    ${meetingEntries.length?meetingEntries.map(e=>`<div style="font-size:12px;padding:4px 0;border-bottom:1px solid var(--border)">
-      <strong>${e.date}</strong>　［${e.rowLabel}］　${e.text}
-    </div>`).join(''):'<div class="empty">沒有標記這個工地的會議/其他事項紀錄</div>'}
-  </div>`;
+  const project=S.projects.find(item=>item.id===projId);
+  if(!project)return '<div class="empty">找不到這個案件</div><button class="btn" onclick="closeSiteReport()">← 返回</button>';
+  const closedOn=progressClosureLabel(project);
+  return `<article class="site-report">
+    <header class="site-report-header">
+      <button type="button" class="btn btn-sm" onclick="closeSiteReport()">← 返回案件總覽</button>
+      <h1>${siteReportText(project.name)} — 工地總報告表</h1>
+    </header>
+    ${renderSiteReportCard('site-report-facts','案件基本資料',renderSiteReportFacts(project,closedOn))}
+    ${renderSiteReportCard('site-report-design','設計進度',renderSiteReportDesign(project))}
+    ${renderSiteReportCard('site-report-trades','案件工班',renderSiteReportTrades(project))}
+    ${renderSiteReportCard('site-report-photos','案件照片及相關連結',renderSiteReportPhotos(project))}
+    ${renderSiteReportCard('site-report-checklist','施工寶典勾選結果',renderSiteReportChecklist(project))}
+    ${renderSiteReportCard('site-report-schedule','工地進度',renderSiteReportSchedule(project))}
+    <div data-gantt-report-slot>${project.status==='done'&&typeof ganttCanAccess==='function'&&ganttCanAccess()
+      ?renderSiteReportCard('site-report-gantt-empty','甘特圖','<div class="empty">尚無甘特圖紀錄</div>'):''}</div>
+    ${renderSiteReportCard('site-report-meetings','會議 / 其他事項',renderSiteReportMeetings(project))}
+  </article>`;
 }
 function getMeetingEntriesForProject(project){
   const out=[];
@@ -229,8 +415,8 @@ function getMeetingEntriesForProject(project){
     const historicalName=log.date&&progressRosterAt(project,log.date.slice(0,7))?.name;
     const rowInfo=MEETING_ROWS.find(r=>r.id===log.rowId);
     (log.items||[]).forEach(item=>{
-      const m=(item.text||'').match(/\[proj:([^\]]+)\]/);
-      if(m&&(m[1]===project.name||m[1]===historicalName)){
+      const tags=[...(item.text||'').matchAll(/\[proj:([^\]]+)\]/g)];
+      if(tags.some(([,name])=>name===project.name||name===historicalName)){
         out.push({date:log.date,rowLabel:rowInfo?rowInfo.name:(log.rowId||''),text:(item.text||'').replace(/\[proj:[^\]]+\]/g,'').trim()});
       }
     });
