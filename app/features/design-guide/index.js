@@ -343,10 +343,11 @@ function guideDetail(item){
   return '<div class="dg-detail-toolbar">'+guideNotice()+
     '<button class="btn dg-detail-close" type="button" data-guide="closeDialog" aria-label="關閉案例" autofocus>×</button></div>'+
     '<div class="dg-detail-body"><div class="dg-detail-photos">'+guidePhotoArea(item,true)+'</div>'+
-    '<section class="dg-detail-info"><header><div class="dg-detail-title"><h1>'+escAttr(item.title)+'</h1>'+guideBadge(item)+'</div>'+
+    '<section class="dg-detail-info"><header><div class="dg-detail-title"><h1>'+escAttr(item.title)+'</h1>'+
+    (reference?'<a class="btn dg-reference" href="'+escAttr(reference)+'" target="_blank" rel="noopener noreferrer">查看參考網站 ↗</a>':'')+
+    guideBadge(item)+'</div>'+
     '<p class="dg-detail-path">'+escAttr(guideNames(item).join(' › '))+'</p></header>'+
-    (item.description?'<section class="dg-description"><h2>詳細說明</h2><p>'+escAttr(item.description)+'</p></section>':'')+
-    (reference?'<p class="dg-detail-reference"><a class="btn dg-reference" href="'+escAttr(reference)+'" target="_blank" rel="noopener noreferrer">查看參考網站 ↗</a></p>':'')+
+    (item.description?'<div class="dg-description"><p>'+escAttr(item.description)+'</p></div>':'')+
     (admin?'<div class="dg-detail-actions">'+guideButton('editCase','編輯案例')+guideButton('deleteCase','刪除案例')+'</div>':'')+
     '</section></div>';
 }

@@ -169,13 +169,14 @@ html:has(#panel-design-guide .dg-detail-dialog[open]) { overflow: hidden; scroll
 }
 .dg-detail-photos { position: sticky; top: 0; }
 .dg-detail-info { min-width: 0; overflow-wrap: anywhere; }
-.dg-detail-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.dg-detail-title { display: flex; align-items: center; gap: 8px; }
+.dg-detail-title h1 { min-width: 0; }
+.dg-detail-title .dg-reference { flex: none; white-space: nowrap; }
+.dg-detail-title .dg-level { margin-inline-start: auto; }
 .dg-detail-path { margin: 5px 0 0; }
 .dg-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .dg-description { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); }
-.dg-dialog .dg-description h2 { margin: 0 0 7px; font-size: 15px; }
 .dg-description p { font-size: 14px; margin: 0; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
-.dg-detail-reference { margin: 12px 0 0; }
 .dg-lightbox { width: min(1100px,calc(100vw - 26px)); }
 .dg-lightbox .dg-dialog-actions { margin: 0 0 8px; }
 .dg-lightbox .dg-photo-stage img { max-height: 73dvh; }

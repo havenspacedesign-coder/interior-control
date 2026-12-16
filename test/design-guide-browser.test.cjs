@@ -123,7 +123,15 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     await editor.waitFor({state:'hidden'});
     await guide.getByRole('heading',{name:'電視牆薄板示範',exact:true}).waitFor();
     assert.ok((await guide.locator('.dg-description p').textContent()).includes('30,000\n圓弧'));
-    assert.equal(await guide.getByRole('link',{name:/查看參考網站/}).getAttribute('href'),'https://example.com/design');
+    const reference=guide.locator('.dg-detail-title').getByRole('link',{name:/查看參考網站/});
+    assert.equal(await reference.getAttribute('href'),'https://example.com/design');
+    const assertReferenceBesideTitle=async()=>{
+      const title=await guide.locator('.dg-detail-title h1').boundingBox();
+      const link=await reference.boundingBox();
+      assert.ok(link.x>=title.x+title.width);
+      assert.ok(link.y<title.y+title.height&&title.y<link.y+link.height);
+    };
+    await assertReferenceBesideTitle();
     const photoLayout=async(selector,name,naturalSize)=>{
       const photo=guide.locator(selector).and(guide.getByRole('img',{name}));
       await photo.waitFor();
@@ -173,6 +181,7 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     assert.equal(await count.textContent(),'2 / 2');
 
     await page.setViewportSize({width:390,height:510});
+    await assertReferenceBesideTitle();
     const narrow=await photoLayout(detailImage,'初始主照片.png',[960,1600]);
     assert.ok(narrow.width<=narrow.frameWidth&&narrow.width<390);
     assert.ok((await photos.boundingBox()).y<(await info.boundingBox()).y);
