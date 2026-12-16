@@ -117,6 +117,7 @@ if(!IS_LOCAL_PREVIEW){
   catch(e){alert('登入失敗：'+e.message);}
   onAuthStateChanged(auth,async user=>{
   if(!user){
+    if(typeof guideLeave==='function'){guideLeave();guideClearImages();}
     if(typeof disposeProgressGantt==='function')disposeProgressGantt();
     if(typeof clearGanttSiteReport==='function')clearGanttSiteReport();
     $('login-screen').style.display='flex';

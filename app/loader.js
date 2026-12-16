@@ -76,6 +76,7 @@ const bindings = {
   getStorage:firebaseStorage.getStorage, storageRef:firebaseStorage.ref,
   aiDatabaseSdk:{fs:firestore,storageSdk:firebaseStorage},
   uploadBytes:firebaseStorage.uploadBytes, getDownloadURL:firebaseStorage.getDownloadURL,
+  guideStorageGetBlob:firebaseStorage.getBlob,
   deleteObject:firebaseStorage.deleteObject
 };
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;

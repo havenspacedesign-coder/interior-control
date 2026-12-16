@@ -39,6 +39,12 @@ export const PROGRESS_MODULES = [
   'app/features/construction-progress/gantt/gantt.js'
 ];
 
+const DESIGN_GUIDE_MODULES = [
+  'app/features/design-guide/store.js',
+  'app/features/design-guide/index.js',
+  'app/features/design-guide/manage.js'
+];
+
 export const MODULE_ORDER = [
   'app/shared/firebase-config.js',
   'app/shared/core.js',
@@ -48,6 +54,7 @@ export const MODULE_ORDER = [
   ...HOME_MODULES.slice(0, -1),
   'app/features/project-overview/index.js',
   'app/features/design-progress/index.js',
+  ...DESIGN_GUIDE_MODULES,
   ...PROGRESS_MODULES,
   'app/features/construction-guide/index.js',
   'app/features/vendors/index.js',
@@ -61,6 +68,7 @@ export const FEATURE_MODULES = {
   home: HOME_MODULES,
   overview: [...B1F_MODULES, 'app/features/project-overview/index.js', 'app/features/design-progress/index.js', ...PROGRESS_MODULES],
   design: ['app/features/design-progress/index.js', ...PROGRESS_MODULES],
+  'design-guide': DESIGN_GUIDE_MODULES,
   progress: ['app/features/design-progress/index.js', ...PROGRESS_MODULES],
   bible: ['app/features/construction-guide/index.js'],
   vendors: ['app/features/vendors/index.js'],
