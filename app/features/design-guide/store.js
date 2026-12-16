@@ -1,5 +1,5 @@
 // Runtime-composed module. Design guide storage and transactions.
-const DESIGN_GUIDE_PRODUCTION_ENABLED = false;
+const DESIGN_GUIDE_PRODUCTION_ENABLED = true;
 const GUIDE_COLLECTIONS = {
   spaces: 'designGuideSpaces', positions: 'designGuidePositions',
   cases: 'designGuideCases', photos: 'designGuidePhotos'
