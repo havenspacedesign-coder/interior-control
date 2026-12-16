@@ -1,12 +1,17 @@
 // Runtime-composed module. Design guide navigation and browsing.
 const guideView={owner:null,active:false,loading:false,epoch:0,data:null,spaceId:'',positionId:null,level:'',query:'',caseId:null,photoIndex:0,photos:[],photoEpoch:0,draft:null,drag:null,busy:false,message:''};
 const guideImageCache=new Map();
+const guidePhotoLists=new WeakMap();
 const guideImageObserver=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries){
     if(!isIntersecting)continue;
     guideImageObserver.unobserve(target);
     const image=target.querySelector('[data-guide-image]');
-    if(image)guideLoadImage(image);
+    if(image){
+      guideLoadImage(image);
+      const card=image.closest('.dg-card');
+      if(card)guidePrepareCardPhotos(card,image.dataset.guideCase);
+    }
   }
 },{rootMargin:'240px'});
 
@@ -22,7 +27,8 @@ function guideLeave(){
   guideImageObserver.disconnect();
   const root=guideRoot();
   root?.querySelector('.dg-category-menu')?.remove();
-  root?.querySelector('dialog[open]')?.close();
+  [...(root?.querySelectorAll('dialog[open]')||[])].reverse().forEach(dialog=>dialog.close());
+  guideResetCase();
   guideReleaseDraft();
 }
 
@@ -79,7 +85,9 @@ async function guideRefresh(){
     }else if(guideView.positionId&&!positions.some(item=>item.id===guideView.positionId)){
       guideView.positionId=null;
     }
-    if(guideView.caseId&&!cases.some(item=>item.id===guideView.caseId&&item.state==='ready'))guideView.caseId=null;
+    if(guideView.caseId&&!cases.some(item=>item.id===guideView.caseId&&item.state==='ready')){
+      guideRoot().querySelector('.dg-detail-dialog[open]')?.close();
+    }
   }catch(error){
     if(epoch===guideView.epoch)guideView.message=guideError(error);
   }finally{
@@ -107,12 +115,6 @@ function guideBadge(item){
 
 function guideButton(action,label,extra=''){
   return '<button type="button" class="btn btn-sm" data-guide="'+action+'" '+extra+'>'+escAttr(label)+'</button>';
-}
-
-function guideRankControls(kind,id){
-  return '<span class="dg-rank-controls"><button type="button" class="btn btn-sm dg-grip" title="拖曳排序" aria-label="拖曳排序" draggable="true" data-guide-rank="'+kind+'" data-guide-id="'+id+'">⠿</button>'+
-    guideButton('moveUp','↑','aria-label="上移" data-kind="'+kind+'" data-id="'+id+'"')+
-    guideButton('moveDown','↓','aria-label="下移" data-kind="'+kind+'" data-id="'+id+'"')+'</span>';
 }
 
 function guideChildNavigation(){
@@ -188,6 +190,63 @@ function guideWatchImages(container){
   container.querySelectorAll('[data-guide-image]').forEach(item=>guideImageObserver.observe(item.parentElement));
 }
 
+function guideCasePhotos(item){
+  let request=guidePhotoLists.get(item);
+  if(!request){
+    request=guideList('photos',item.id)
+      .then(photos=>photos.filter(photo=>photo.state==='ready').sort((a,b)=>a.order-b.order))
+      .catch(error=>{guidePhotoLists.delete(item);throw error;});
+    guidePhotoLists.set(item,request);
+  }
+  return request;
+}
+
+function guidePhotoNav(action,label,className=''){
+  const count=action==='cardPhoto'?'<span class="dg-card-photo-count" aria-live="polite" aria-atomic="true"></span>':'';
+  return '<div class="dg-photo-nav '+className+'" hidden>'+
+    [-1,1].map(step=>'<button type="button" class="dg-photo-arrow" data-guide="'+action+'" data-step="'+step+
+      '" aria-label="'+(step<0?'上一張':'下一張')+label+'">'+(step<0?'‹':'›')+'</button>').join('')+count+'</div>';
+}
+
+async function guidePrepareCardPhotos(card,id){
+  const item=guideView.data?.cases.find(row=>row.id===id);
+  if(!item)return;
+  try{
+    const photos=await guideCasePhotos(item);
+    if(!card.isConnected||photos.length<2)return;
+    const index=Math.max(0,photos.findIndex(photo=>photo.id===item.coverId));
+    guideCardPhotoCount(card,index,photos.length);
+    card.querySelector('.dg-card-photo-nav').hidden=false;
+  }catch{}
+}
+
+function guideReplaceImage(image,caseId,photoId,variant,alt){
+  const wrapper=image.parentElement;
+  wrapper.insertAdjacentHTML('afterend',guideImage(caseId,photoId,variant,alt));
+  const next=wrapper.nextElementSibling;
+  guideImageObserver.unobserve(wrapper);
+  wrapper.remove();
+  guideLoadImage(next.querySelector('img'));
+}
+
+function guideCardPhotoCount(card,index,total){
+  card.querySelector('.dg-card-photo-count').textContent=(index+1)+' / '+total;
+}
+
+async function guideStepCard(card,step){
+  const item=guideView.data?.cases.find(row=>row.id===card.querySelector('.dg-card-open').dataset.id);
+  if(!item)return;
+  try{
+    const photos=await guideCasePhotos(item);
+    if(!card.isConnected||photos.length<2)return;
+    const image=card.querySelector('.dg-card-open img');
+    const index=Math.max(0,photos.findIndex(photo=>photo.id===image.dataset.guideImage));
+    const nextIndex=(index+step+photos.length)%photos.length;
+    guideReplaceImage(image,item.id,photos[nextIndex].id,'thumb','');
+    guideCardPhotoCount(card,nextIndex,photos.length);
+  }catch(error){guideMessage(guideError(error));}
+}
+
 function guideGallery(){
   const body=guideRoot().querySelector('[data-guide-gallery]');
   if(!body)return;
@@ -200,18 +259,16 @@ function guideGallery(){
       return query.every(word=>searchable.includes(word));
     }
     return (!spaceId||item.spaceId===spaceId)&&(!positionId||item.positionId===positionId);
-  });
-  const canSort=guideCanEdit()&&!!spaceId&&!query.length&&!level;
+  }).sort((a,b)=>(b.createdAt??0)-(a.createdAt??0));
   const heading=query.length?'搜尋結果':(data.positions.find(item=>item.id===positionId)?.name||data.spaces.find(item=>item.id===spaceId)?.name||'所有案例');
   const drafts=guideCanEdit()?data.cases.filter(item=>item.state!=='ready'):[];
   body.innerHTML='<div class="dg-results-heading"><h2>'+escAttr(heading)+'</h2><span aria-live="polite">'+ready.length+' 筆</span></div>'+
-    (ready.length?'<div class="dg-card-grid">'+ready.map(item=>{
-      const sortable=canSort&&(positionId||!item.positionId);
-      return '<article class="dg-card"'+(sortable?' data-guide-drop="cases" data-id="'+escAttr(item.id)+'"':'')+'>'+
-        '<button class="dg-card-open" type="button" data-guide="open" data-id="'+escAttr(item.id)+'">'+guideImage(item.id,item.coverId,'thumb','')+
-        '<div class="dg-card-info"><strong>'+escAttr(item.title)+'</strong>'+guideBadge(item)+'</div><div class="dg-card-path">'+escAttr(guideNames(item).join(' › '))+'</div></button>'+
-        (sortable?guideRankControls('cases',escAttr(item.id)):'')+'</article>';
-    }).join('')+'</div>':'<div class="dg-state">找不到符合的案例。</div>')+
+    (ready.length?'<div class="dg-card-grid">'+ready.map(item=>
+      '<article class="dg-card"><button class="dg-card-open" type="button" data-guide="open" data-id="'+escAttr(item.id)+
+        '" aria-label="'+escAttr(item.title)+'">'+guideImage(item.id,item.coverId,'thumb','')+
+        '<span class="dg-card-info"><span class="dg-card-description">'+escAttr(item.description||'')+'</span>'+guideBadge(item)+'</span></button>'+
+        guidePhotoNav('cardPhoto','預覽照片','dg-card-photo-nav')+'</article>'
+    ).join('')+'</div>':'<div class="dg-state">找不到符合的案例。</div>')+
     (drafts.length?'<details class="dg-drafts"><summary>待處理案例（'+drafts.length+'）</summary>'+drafts.map(item=>'<div>'+escAttr(item.title)+' '+guideButton('cleanCase','清理','data-id="'+escAttr(item.id)+'"')+'</div>').join('')+'</details>':'');
   guideWatchImages(body);
 }
@@ -220,12 +277,10 @@ function guidePaint(){
   const workspace=guideRoot()?.querySelector('.dg-workspace');
   if(!workspace||!guideView.active)return;
   guideImageObserver.disconnect();
-  const {data,message,loading,caseId}=guideView;
-  const notice='<p class="dg-message" role="status"'+(message?'':' hidden')+'>'+escAttr(message)+'</p>';
+  const {data,loading}=guideView;
+  const notice=guideNotice();
   if(!data){workspace.innerHTML='<div class="card dg-state"><h1>設計指南</h1>'+notice+
     (loading?'<p>載入案例中…</p>':guideButton('refresh','重新載入'))+'</div>';return;}
-  const selected=data.cases.find(item=>item.id===caseId&&item.state==='ready');
-  if(selected){guidePaintDetail(workspace,selected,notice);return;}
   workspace.closest('#panel-design-guide').querySelector('.dg-category-menu')?.remove();
   const navScroll=workspace.querySelector('.dg-nav')?.scrollLeft;
   workspace.innerHTML='<header class="dg-header"><h1>設計指南</h1><div class="dg-header-actions">'+
@@ -238,59 +293,120 @@ function guidePaint(){
   guideGallery();
 }
 
-async function guideOpenCase(id){
+function guideResetCase(){
+  Object.assign(guideView,{caseId:null,photos:[],photoIndex:0});
+  guideView.photoEpoch++;
+}
+
+async function guideOpenCase(id,startPhotoId){
+  const item=guideView.data?.cases.find(row=>row.id===id&&row.state==='ready');
+  if(!item||!guideView.active)return;
   guideView.caseId=id;
   guideView.photos=[];
   guideView.photoIndex=0;
   const epoch=++guideView.photoEpoch;
-  guidePaint();
+  const content=guideDetail(item);
+  let dialog=guideRoot().querySelector('.dg-detail-dialog[open]');
+  if(dialog){
+    dialog.setAttribute('aria-label',item.title);
+    dialog.innerHTML=content;
+    dialog.querySelector('.dg-detail-close').focus({preventScroll:true});
+  }else{
+    const scroll={left:window.scrollX,top:window.scrollY,behavior:'instant'};
+    dialog=guideDialog('dg-detail-dialog',item.title,content);
+    window.scrollTo(scroll);
+    dialog.addEventListener('keydown',guidePhotoKey);
+    dialog.addEventListener('close',()=>{
+      if(guideRoot().querySelector('.dg-detail-dialog[open]'))return;
+      guideResetCase();
+      if(guideView.active)window.scrollTo(scroll);
+    },{once:true});
+  }
+  guideWatchImages(dialog);
   try{
-    const photos=await guideList('photos',id);
-    if(epoch!==guideView.photoEpoch)return;
-    guideView.photos=photos.filter(item=>item.state==='ready').sort((a,b)=>a.order-b.order);
-  }catch(error){if(epoch===guideView.photoEpoch)guideView.message=guideError(error);}
-  finally{if(epoch===guideView.photoEpoch)guidePaint();}
+    const photos=await guideCasePhotos(item);
+    if(epoch!==guideView.photoEpoch||!dialog.open)return;
+    guideView.photos=photos;
+    guideView.photoIndex=Math.max(0,photos.findIndex(photo=>photo.id===(startPhotoId||item.coverId)));
+    guideUpdatePhotoArea(dialog,item);
+    const lightbox=guideRoot().querySelector('.dg-lightbox[open]');
+    if(lightbox)guideUpdatePhotoArea(lightbox,item);
+  }catch(error){
+    if(epoch===guideView.photoEpoch&&dialog.open)guideMessage(guideError(error));
+  }
 }
 
-function guidePaintDetail(workspace,item,notice){
-  const photos=guideView.photos;
-  const current=photos[guideView.photoIndex];
+function guideDetail(item){
   const admin=guideCanEdit();
   let reference='';
   try{reference=guideSafeUrl(item.url);}catch{}
-  workspace.innerHTML='<article class="dg-detail"><div class="dg-detail-actions">'+guideButton('back','← 返回圖庫')+
-    (admin?guideButton('editCase','編輯案例')+guideButton('deleteCase','刪除案例'):'')+'</div>'+notice+
-    '<header class="dg-detail-header"><div><h1>'+escAttr(item.title)+'</h1><p>'+escAttr(guideNames(item).join(' › '))+'</p></div>'+guideBadge(item)+'</header>'+
-    '<div class="dg-photo-stage"><button class="dg-photo-zoom" type="button" data-guide="zoom" aria-label="放大照片">'+guideImage(item.id,current?.id||item.coverId,'full',current?.name||item.title)+'</button>'+
-    (photos.length>1?'<div class="dg-carousel">'+guideButton('previousPhoto','‹ 上一張')+'<span aria-live="polite">'+(guideView.photoIndex+1)+' / '+photos.length+'</span>'+guideButton('nextPhoto','下一張 ›')+'</div>':'')+'</div>'+
+  return '<div class="dg-detail-toolbar">'+guideNotice()+
+    '<button class="btn dg-detail-close" type="button" data-guide="closeDialog" aria-label="關閉案例" autofocus>×</button></div>'+
+    '<div class="dg-detail-body"><div class="dg-detail-photos">'+guidePhotoArea(item,true)+'</div>'+
+    '<section class="dg-detail-info"><header><div class="dg-detail-title"><h1>'+escAttr(item.title)+'</h1>'+guideBadge(item)+'</div>'+
+    '<p class="dg-detail-path">'+escAttr(guideNames(item).join(' › '))+'</p></header>'+
     (item.description?'<section class="dg-description"><h2>詳細說明</h2><p>'+escAttr(item.description)+'</p></section>':'')+
-    (reference?'<p><a class="btn dg-reference" href="'+escAttr(reference)+'" target="_blank" rel="noopener noreferrer">查看參考網站 ↗</a></p>':'')+'</article>';
-  guideWatchImages(workspace);
+    (reference?'<p class="dg-detail-reference"><a class="btn dg-reference" href="'+escAttr(reference)+'" target="_blank" rel="noopener noreferrer">查看參考網站 ↗</a></p>':'')+
+    (admin?'<div class="dg-detail-actions">'+guideButton('editCase','編輯案例')+guideButton('deleteCase','刪除案例')+'</div>':'')+
+    '</section></div>';
+}
+
+function guidePhotoArea(item,zoomable){
+  const photo=guideView.photos[guideView.photoIndex];
+  const image=guideImage(item.id,photo?.id||item.coverId,'full',photo?.name||item.title);
+  return '<div class="dg-photo-stage">'+(zoomable?'<button class="dg-photo-zoom" type="button" data-guide="zoom" aria-label="放大照片">'+image+'</button>':image)+
+    guidePhotoNav('stepPhoto','照片')+'</div><p class="dg-photo-count" aria-live="polite" hidden></p>';
+}
+
+function guideUpdatePhotoArea(dialog,item){
+  const photo=guideView.photos[guideView.photoIndex];
+  const image=dialog.querySelector('.dg-photo-stage img');
+  const photoId=photo?.id||item.coverId;
+  const name=photo?.name||item.title;
+  if(image.dataset.guideImage!==photoId)guideReplaceImage(image,item.id,photoId,'full',name);
+  else image.alt=name;
+  const total=guideView.photos.length;
+  dialog.querySelector('.dg-photo-nav').hidden=total<2;
+  const count=dialog.querySelector('.dg-photo-count');
+  count.hidden=total<2;
+  count.textContent=total>1?(guideView.photoIndex+1)+' / '+total:'';
+}
+
+function guideNotice(){
+  const {message}=guideView;
+  return '<p class="dg-message" role="status"'+(message?'':' hidden')+'>'+escAttr(message)+'</p>';
 }
 
 function guideMessage(message){
   guideView.message=message;
-  const notice=guideRoot()?.querySelector('.dg-message');
-  if(notice){notice.textContent=message;notice.hidden=!message;}
+  guideRoot()?.querySelectorAll('.dg-message').forEach(notice=>{
+    notice.textContent=message;
+    notice.hidden=!message;
+  });
 }
 
-function guidePhotoStep(position){
+function guidePhotoStep(step){
   const length=guideView.photos.length;
   if(length<2)return;
-  const dialog=guideRoot().querySelector('.dg-lightbox[open]');
-  guideView.photoIndex=(guideView.photoIndex+position+length)%length;
-  guidePaint();
-  if(dialog)guidePaintLightbox(dialog);
-  else guideRoot().querySelector('[data-guide="'+(position<0?'previousPhoto':'nextPhoto')+'"]')?.focus();
+  const item=guideView.data.cases.find(row=>row.id===guideView.caseId);
+  guideView.photoIndex=(guideView.photoIndex+step+length)%length;
+  guideRoot().querySelectorAll('.dg-detail-dialog[open], .dg-lightbox[open]').forEach(dialog=>guideUpdatePhotoArea(dialog,item));
 }
 
-function guidePaintLightbox(dialog){
+function guidePhotoKey(event){
+  if(!['ArrowLeft','ArrowRight'].includes(event.key)||guideView.photos.length<2)return;
+  event.preventDefault();
+  guidePhotoStep(event.key==='ArrowRight'?1:-1);
+}
+
+function guideOpenLightbox(){
   const item=guideView.data.cases.find(row=>row.id===guideView.caseId);
-  const photo=guideView.photos[guideView.photoIndex];
-  dialog.innerHTML='<form method="dialog" class="dg-dialog-actions"><button class="btn btn-sm" autofocus>關閉照片</button></form>'+
-    guideImage(item.id,photo?.id||item.coverId,'full',photo?.name||item.title)+
-    (guideView.photos.length>1?'<div class="dg-carousel">'+guideButton('previousPhoto','‹ 上一張')+'<span>'+(guideView.photoIndex+1)+' / '+guideView.photos.length+'</span>'+guideButton('nextPhoto','下一張 ›')+'</div>':'');
+  const dialog=guideDialog('dg-lightbox','案例照片',
+    '<form method="dialog" class="dg-dialog-actions"><button class="btn btn-sm" autofocus>關閉照片</button></form>'+
+    guidePhotoArea(item,false));
+  guideUpdatePhotoArea(dialog,item);
   guideWatchImages(dialog);
+  dialog.addEventListener('keydown',guidePhotoKey);
 }
 
 function guideNavigate(action,id){

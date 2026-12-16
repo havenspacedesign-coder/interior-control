@@ -129,38 +129,31 @@ async function guideRemoveClassification(kind,id){
   await guideRefresh();
 }
 
-function guideSiblings(kind,row){
-  return guideView.data[kind].filter(item=>{
-    if(kind==='positions')return item.spaceId===row.spaceId;
-    return item.state==='ready'&&item.spaceId===row.spaceId&&item.positionId===row.positionId;
-  });
-}
-
-async function guideReorder(kind,id,targetId,side){
+async function guideReorderPosition(id,targetId,side){
   guideRequireEdit();
-  const row=guideView.data[kind].find(item=>item.id===id);
+  const {positions}=guideView.data;
+  const row=positions.find(item=>item.id===id);
   if(!row||targetId===id)return;
-  const peers=guideSiblings(kind,row).filter(item=>item.id!==id);
+  const peers=positions.filter(item=>item.spaceId===row.spaceId&&item.id!==id);
   const at=peers.findIndex(item=>item.id===targetId);
   if(at<0)return;
   const index=at+(side==='after'?1:0);
   const before=peers[index-1],after=peers[index];
   const rank=guideRankBetween(before?.rank,after?.rank);
   await guideTransaction(async tx=>{
-    const current=await tx.get(kind,id);
-    if(!current||current.rank!==row.rank||current.spaceId!==row.spaceId||current.positionId!==row.positionId||
-      (kind==='cases'&&current.state!=='ready'))throw new Error('項目已更新，請重新載入後再排序。');
-    tx.put(kind,{...current,rank,...(kind==='cases'?{revision:current.revision+1}:{})});
+    const current=await tx.get('positions',id);
+    if(!current||current.rank!==row.rank||current.spaceId!==row.spaceId)throw new Error('項目已更新，請重新載入後再排序。');
+    tx.put('positions',{...current,rank});
   });
   await guideRefresh();
 }
 
 function guideDrag(event){
   if(!guideCanEdit())return;
-  const handle=event.target.closest('[data-guide-rank]');
-  const target=event.target.closest('[data-guide-drop]');
+  const handle=event.target.closest('[data-guide-rank="positions"]');
+  const target=event.target.closest('[data-guide-drop="positions"]');
   if(event.type==='dragstart'&&handle){
-    guideView.drag={kind:handle.dataset.guideRank,id:handle.dataset.guideId};
+    guideView.drag=handle.dataset.guideId;
     event.dataTransfer.effectAllowed='move';
     event.dataTransfer.setData('text/plain',handle.dataset.guideId);
     return;
@@ -168,9 +161,9 @@ function guideDrag(event){
   if(event.type==='dragend'||event.type==='drop'){
     guideRoot().querySelectorAll('.dg-drop-target').forEach(el=>el.classList.remove('dg-drop-target'));
   }
-  const state=guideView.drag;
+  const id=guideView.drag;
   if(event.type==='dragend'){guideView.drag=null;return;}
-  if(!state||!target||target.dataset.guideDrop!==state.kind)return;
+  if(!id||!target)return;
   if(event.type==='dragleave'){
     if(!target.contains(event.relatedTarget))target.classList.remove('dg-drop-target');
     return;
@@ -181,7 +174,7 @@ function guideDrag(event){
     guideView.drag=null;
     const bounds=target.getBoundingClientRect();
     const after=event.clientX>=bounds.left+bounds.width/2;
-    guideRun(()=>guideReorder(state.kind,state.id,target.dataset.id,after?'after':'before'));
+    guideRun(()=>guideReorderPosition(id,target.dataset.id,after?'after':'before'));
   }
 }
 
@@ -228,6 +221,7 @@ async function guideSaveCase(form){
 function guideInput(event){
   const input=event.target;
   if(input.matches('[data-guide-search]')){
+    if(guideView.query===input.value)return;
     guideView.query=input.value;
     guideGallery();
     return;
@@ -327,22 +321,14 @@ function guideCategoryAction(event){
 function guideClick(event){
   const button=event.target.closest('[data-guide]');
   if(!button||guideView.busy)return;
-  const {guide:action,id,kind,value,index}=button.dataset;
+  const {guide:action,id,kind,value,index,step}=button.dataset;
   if(action==='space'||action==='position'){guideNavigate(action,id);return;}
   if(action==='filter'){guideView.level=value;guideRoot().querySelectorAll('[data-guide=filter]').forEach(control=>control.setAttribute('aria-pressed',String(control===button)));guideGallery();return;}
-  if(action==='open'){guideOpenCase(id);return;}
+  if(action==='open'){guideOpenCase(id,button.querySelector('img').dataset.guideImage);return;}
+  if(action==='cardPhoto'){guideStepCard(button.closest('.dg-card'),Number(step));return;}
   if(action==='refresh'){guideRefresh();return;}
-  if(action==='back'){guideView.caseId=null;guideView.photoEpoch++;guidePaint();return;}
-  if(action==='previousPhoto'||action==='nextPhoto'){guidePhotoStep(action==='nextPhoto'?1:-1);return;}
-  if(action==='zoom'){
-    const dialog=guideDialog('dg-lightbox','案例照片','');
-    guidePaintLightbox(dialog);
-    dialog.addEventListener('keydown',key=>{
-      if(!['ArrowLeft','ArrowRight'].includes(key.key))return;
-      key.preventDefault();guidePhotoStep(key.key==='ArrowRight'?1:-1);
-    });
-    return;
-  }
+  if(action==='stepPhoto'){guidePhotoStep(Number(step));return;}
+  if(action==='zoom'){guideOpenLightbox();return;}
   if(action==='closeDialog'){button.closest('dialog').close();return;}
   if(!guideCanEdit())return;
   const {data,caseId,draft}=guideView;
@@ -362,7 +348,7 @@ function guideClick(event){
     if(!selected||!confirm('確定移除「'+selected.title+'」？')||!confirm('再次確認：這筆案例及其照片將永久移除。'))return;
     guideRun(async()=>{
       await guideDeleteCase(selected);
-      guideView.caseId=null;
+      guideRoot().querySelector('.dg-detail-dialog[open]')?.close();
       guideView.message='案例已移除。';
       await guideRefresh();
     });
@@ -376,14 +362,6 @@ function guideClick(event){
       draft.recovery=[];
       dialog.querySelector('[data-guide=cleanPhotos]')?.parentElement.remove();
     });
-    return;
-  }
-  if(action==='moveUp'||action==='moveDown'){
-    const row=data[kind].find(entry=>entry.id===id);
-    const peers=guideSiblings(kind,row);
-    const offset=action==='moveUp'?-1:1;
-    const neighbor=peers[peers.findIndex(entry=>entry.id===id)+offset];
-    if(neighbor)guideRun(()=>guideReorder(kind,id,neighbor.id,offset<0?'before':'after'));
     return;
   }
   if(draft&&['photoLeft','photoRight','removePhoto'].includes(action)){

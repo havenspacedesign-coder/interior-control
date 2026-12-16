@@ -16,7 +16,10 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
       const response=await route.fetch({maxRedirects:0});
       await route.fulfill({response,body:(await response.text())+
         '\nwindow.guideTestRole=role=>{guideLeave();currentRole=role;renderActive();};'+
-        '\nwindow.guideTestCollection=kind=>guideList(kind);'});
+        '\nwindow.guideTestCollection=kind=>guideList(kind);'+
+        '\nwindow.guideTestPhotoReads=[];'+
+        '\nconst readTestPhoto=guidePhotoBlob;guidePhotoBlob=(caseId,photoId,variant)=>{'+
+        'window.guideTestPhotoReads.push({photoId,variant});return readTestPhoto(caseId,photoId,variant);};'});
     });
     const page=await context.newPage();
     page.setDefaultTimeout(8000);
@@ -79,11 +82,26 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     assert.equal(await editor.getByText('請加入至少一張照片。',{exact:true}).count(),0);
     await editor.getByLabel('案例名稱').fill('電視牆薄板示範');
     await editor.getByLabel('設計等級').selectOption('high');
-    await editor.getByLabel('詳細說明').fill('薄板 $30,000\n圓弧加價 $10,000，實木層板 NT$20,000，寬度 ３５０ＣＭ。');
+    await editor.getByLabel('詳細說明').fill('薄板 $30,000\n圓弧加價 $10,000，實木層板 NT$20,000，寬度 ３５０ＣＭ。'+'\n施工說明'.repeat(100));
     await editor.getByLabel('參考網址').fill('https://example.com/design');
     const photoInput=editor.locator('input[type=file]');
-    const files=['初始主照片.gif','另一張照片.gif','第三張.gif','第四張.gif','第五張.gif','第六張.gif']
-      .map(name=>({name,mimeType:'image/gif',buffer:pixel}));
+    const imageFixture=async(name,width,height)=>{
+      const dataUrl=await page.evaluate(({width,height})=>{
+        const canvas=document.createElement('canvas');
+        canvas.width=width;
+        canvas.height=height;
+        const context=canvas.getContext('2d');
+        context.fillStyle='#54479e';
+        context.fillRect(0,0,width,height);
+        return canvas.toDataURL('image/png');
+      },{width,height});
+      return {name,mimeType:'image/png',buffer:Buffer.from(dataUrl.split(',')[1],'base64')};
+    };
+    const files=[
+      await imageFixture('初始主照片.png',960,1600),
+      await imageFixture('另一張照片.png',2400,1200),
+      ...['第三張.gif','第四張.gif','第五張.gif','第六張.gif'].map(name=>({name,mimeType:'image/gif',buffer:pixel}))
+    ];
     const photoCards=editor.locator('.dg-photo-list li');
     await photoInput.setInputFiles(files);
     await editor.getByRole('alert').filter({hasText:'最多 5 張'}).waitFor();
@@ -106,14 +124,148 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     await guide.getByRole('heading',{name:'電視牆薄板示範',exact:true}).waitFor();
     assert.ok((await guide.locator('.dg-description p').textContent()).includes('30,000\n圓弧'));
     assert.equal(await guide.getByRole('link',{name:/查看參考網站/}).getAttribute('href'),'https://example.com/design');
-    await guide.getByRole('img',{name:'另一張照片.gif'}).waitFor();
-    await button('下一張 ›').click();
-    await guide.getByRole('img',{name:'初始主照片.gif'}).waitFor();
-    await button('放大照片').click();
-    await guide.getByRole('dialog',{name:'案例照片'}).getByRole('img',{name:'初始主照片.gif'}).waitFor();
-    await page.keyboard.press('Escape');
+    const photoLayout=async(selector,name,naturalSize)=>{
+      const photo=guide.locator(selector).and(guide.getByRole('img',{name}));
+      await photo.waitFor();
+      await page.waitForFunction(selector=>document.querySelector(selector)?.naturalWidth>0,selector);
+      const layout=await photo.evaluate(img=>{
+        const {width,height}=img.getBoundingClientRect();
+        const frame=img.parentElement.getBoundingClientRect();
+        return {width,height,frameWidth:frame.width,frameHeight:frame.height,
+          naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight};
+      });
+      assert.deepEqual([layout.naturalWidth,layout.naturalHeight],naturalSize);
+      assert.ok(Math.abs(layout.height-layout.width*layout.naturalHeight/layout.naturalWidth)<1);
+      assert.ok(Math.abs(layout.frameHeight-layout.height)<1);
+      return layout;
+    };
+    const detail=guide.getByRole('dialog',{name:'電視牆薄板示範',exact:true});
+    const galleryCard=button('電視牆薄板示範');
+    const detailImage='.dg-detail-dialog img';
+    const count=detail.locator('.dg-photo-count');
+    const landscape=await photoLayout(detailImage,'另一張照片.png',[1800,900]);
+    assert.ok(landscape.width<=landscape.frameWidth);
+    assert.equal(await count.textContent(),'1 / 2');
+    const modalBox=await detail.boundingBox();
+    assert.ok(modalBox.width>=1366*.75&&modalBox.width<=1366*.85);
+    assert.ok(Math.abs(modalBox.x+(modalBox.width/2)-1366/2)<12);
+    const photos=detail.locator('.dg-detail-photos');
+    const info=detail.locator('.dg-detail-info');
+    assert.ok((await photos.boundingBox()).x<(await info.boundingBox()).x);
+    assert.ok(await detail.locator('.dg-detail-body').evaluate(body=>body.scrollHeight>body.clientHeight));
 
-    await button('← 返回圖庫').click();
+    await button('下一張照片',detail).click();
+    const portrait=await photoLayout(detailImage,'初始主照片.png',[960,1600]);
+    assert.ok(portrait.width<landscape.width);
+    assert.ok(portrait.height>landscape.height);
+    assert.equal(await count.textContent(),'2 / 2');
+    await button('放大照片',detail).click();
+    const lightbox=guide.getByRole('dialog',{name:'案例照片',exact:true});
+    const zoomed=await photoLayout('.dg-lightbox img','初始主照片.png',[960,1600]);
+    assert.ok(zoomed.height<=880*.73);
+    await button('下一張照片',lightbox).click();
+    await photoLayout('.dg-lightbox img','另一張照片.png',[1800,900]);
+    await page.keyboard.press('Escape');
+    await lightbox.waitFor({state:'hidden'});
+    assert.equal(await count.textContent(),'1 / 2');
+    await button('上一張照片',detail).click();
+    await photoLayout(detailImage,'初始主照片.png',[960,1600]);
+    assert.equal(await count.textContent(),'2 / 2');
+
+    await page.setViewportSize({width:390,height:510});
+    const narrow=await photoLayout(detailImage,'初始主照片.png',[960,1600]);
+    assert.ok(narrow.width<=narrow.frameWidth&&narrow.width<390);
+    assert.ok((await photos.boundingBox()).y<(await info.boundingBox()).y);
+    await button('關閉案例',detail).click();
+    await detail.waitFor({state:'hidden'});
+    await page.setViewportSize({width:390,height:420});
+    await button('高').click();
+    const search=guide.getByRole('searchbox',{name:'搜尋案例'});
+    await search.fill('實木層板');
+    await galleryCard.waitFor();
+    const cardDescription=galleryCard.locator('.dg-card-description');
+    assert.match(await cardDescription.textContent(),/^薄板 \$30,000\n圓弧/);
+    assert.equal(await galleryCard.getByText('電視牆薄板示範',{exact:true}).count(),0);
+    assert.equal(await galleryCard.getByText('客廳 › 電視牆',{exact:true}).count(),0);
+    assert.equal(await cardDescription.evaluate(el=>getComputedStyle(el).webkitLineClamp),'5');
+    assert.ok(await cardDescription.evaluate(el=>el.scrollHeight>el.clientHeight));
+    const columnCount=()=>guide.locator('.dg-card-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    assert.equal(await columnCount(),2);
+    await page.setViewportSize({width:1264,height:909});
+    assert.equal(await columnCount(),5);
+    await page.setViewportSize({width:1920,height:880});
+    assert.equal(await columnCount(),5);
+    await page.setViewportSize({width:390,height:420});
+    const previewImage=galleryCard.locator('img');
+    const coverId=await previewImage.getAttribute('data-guide-image');
+    const previewNav=guide.locator('.dg-card-photo-nav:not([hidden])');
+    const previewCount=previewNav.locator('.dg-card-photo-count');
+    const nextPreview=button('下一張預覽照片');
+    const previousPreview=button('上一張預覽照片');
+    await previewNav.waitFor();
+    const cardFrame=galleryCard.locator('.dg-image');
+    const frameSize=await cardFrame.boundingBox();
+    const previewOpacity=()=>previewNav.evaluate(element=>getComputedStyle(element).opacity);
+    await search.hover();
+    assert.equal(await previewOpacity(),'0');
+    await galleryCard.locator('.dg-card-info').hover();
+    assert.equal(await previewOpacity(),'0');
+    await cardFrame.hover();
+    assert.equal(await previewOpacity(),'1');
+    assert.equal(await previewCount.textContent(),'1 / 2');
+
+    const thumbReads=()=>page.evaluate(()=>window.guideTestPhotoReads.filter(read=>read.variant==='thumb').map(read=>read.photoId));
+    assert.deepEqual(await thumbReads(),[coverId]);
+
+    const coverImage=galleryCard.locator('img[data-guide-image="'+coverId+'"]');
+    const otherImage=galleryCard.locator('img:not([data-guide-image="'+coverId+'"])');
+    await previousPreview.click();
+    await otherImage.waitFor();
+    assert.equal(await previewCount.textContent(),'2 / 2');
+    assert.equal((await cardFrame.boundingBox()).height,frameSize.height);
+    assert.equal(await detail.count(),0);
+    const secondId=await otherImage.getAttribute('data-guide-image');
+    assert.deepEqual(await thumbReads(),[coverId,secondId]);
+    await nextPreview.click();
+    await coverImage.waitFor();
+    assert.equal(await previewCount.textContent(),'1 / 2');
+
+    const device=await context.newCDPSession(page);
+    await device.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+    await page.mouse.move(0,0);
+    assert.equal(await page.evaluate(()=>matchMedia('(hover: none) and (pointer: coarse)').matches),true);
+    assert.equal(await previewOpacity(),'1');
+    await nextPreview.scrollIntoViewIfNeeded();
+    const touchTarget=await nextPreview.boundingBox();
+    await device.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
+      {x:touchTarget.x+touchTarget.width/2,y:touchTarget.y+touchTarget.height/2}
+    ]});
+    await device.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await otherImage.waitFor();
+    assert.equal(await previewCount.textContent(),'2 / 2');
+    assert.equal(await detail.count(),0);
+    await device.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+    await device.detach();
+    await galleryCard.scrollIntoViewIfNeeded();
+    const scrollBeforeOpen=await page.evaluate(()=>window.scrollY);
+    assert.ok(scrollBeforeOpen>0);
+    await galleryCard.click();
+    await photoLayout(detailImage,'初始主照片.png',[960,1600]);
+    assert.equal(await count.textContent(),'2 / 2');
+    await page.keyboard.press('Escape');
+    await detail.waitFor({state:'hidden'});
+    await page.waitForFunction(scroll=>window.scrollY===scroll,scrollBeforeOpen);
+    assert.equal(await search.inputValue(),'實木層板');
+    assert.equal(await button('高').getAttribute('aria-pressed'),'true');
+    assert.equal(await button('電視牆',nav).getAttribute('aria-pressed'),'true');
+    assert.equal(await galleryCard.evaluate(el=>document.activeElement===el),true);
+    await cardFrame.hover();
+    await previousPreview.click();
+    await coverImage.waitFor();
+    assert.equal(await previewCount.textContent(),'1 / 2');
+    await page.setViewportSize({width:1366,height:880});
+    await search.fill('');
+
     await button('低').click();
     assert.equal(await guide.locator('.dg-card').count(),0);
     await button('全部').click();
@@ -126,27 +278,29 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     assert.deepEqual(await parentTabs.allTextContents(),['玄關','客廳','餐廳','料理區','臥室','浴室','展示櫃','屏風']);
     for(const keyword of ['薄板','圓弧','實木層板','350cm','３００００','30,000','電視牆']){
       await guide.getByRole('searchbox',{name:'搜尋案例'}).fill(keyword);
-      await button('電視牆薄板示範 高 客廳 › 電視牆').waitFor();
+      await galleryCard.waitFor();
     }
     await page.reload();
     await guide.getByRole('heading',{name:'設計指南',exact:true}).waitFor();
     await button('客廳',nav).click();
-    await button('電視牆薄板示範 高 客廳 › 電視牆').click();
+    await galleryCard.click();
     await guide.getByRole('heading',{name:'電視牆薄板示範',exact:true}).waitFor();
     await page.evaluate(()=>window.guideTestRole('staff'));
-    await guide.getByRole('heading',{name:'電視牆薄板示範',exact:true}).waitFor();
+    await galleryCard.click();
+    await detail.waitFor();
     assert.equal(await button('編輯案例').count(),0);
     assert.equal(await button('刪除案例').count(),0);
-    await button('← 返回圖庫').click();
+    await button('關閉案例').click();
     assert.equal(await button('＋ 新增案例').count(),0);
     assert.equal(await nav.locator('[draggable=true]').count(),0);
     await button('客廳',nav).dblclick();
     assert.equal(await guide.getByRole('dialog',{name:'重新命名空間分類'}).count(),0);
     await button('客廳',nav).click({button:'right'});
     assert.equal(await button('刪除').count(),0);
-    await button('電視牆薄板示範 高 客廳 › 電視牆').click();
+    await galleryCard.click();
 
     await page.evaluate(()=>window.guideTestRole('admin'));
+    await galleryCard.click();
     await button('編輯案例').click();
     const update=guide.getByRole('dialog',{name:'編輯案例'});
     await update.getByLabel('案例名稱').fill('薄板與展示設計');
@@ -156,9 +310,9 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     await button('儲存案例',update).click();
     await update.waitFor({state:'hidden'});
     await guide.getByRole('heading',{name:'薄板與展示設計',exact:true}).waitFor();
-    assert.equal(await button('下一張 ›').count(),0);
+    assert.equal(await button('下一張照片').isVisible(),false);
     assert.equal((await page.evaluate(()=>window.guideTestCollection('photos'))).length,1);
-    await button('← 返回圖庫').click();
+    await button('關閉案例').click();
     await button('客廳',nav).click();
     await button('客廳',nav).click({button:'right'});
     await button('刪除').click();
@@ -194,18 +348,16 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     await editor.locator('input[type=file]').setInputFiles({name:'主照片.gif',mimeType:'image/gif',buffer:pixel});
     await button('儲存案例',editor).click();
     await editor.waitFor({state:'hidden'});
-    await button('← 返回圖庫').click();
-    const ordered=()=>guide.locator('.dg-card strong').allTextContents();
+    await button('關閉案例').click();
+    const ordered=()=>guide.locator('.dg-card-open').evaluateAll(cards=>cards.map(card=>card.getAttribute('aria-label')));
     assert.deepEqual(await ordered(),['新展示櫃案例','薄板與展示設計']);
-    await guide.locator('.dg-card').first().getByRole('button',{name:'下移'}).click();
-    await guide.locator('.dg-card').first().filter({hasText:'薄板與展示設計'}).waitFor();
-    assert.deepEqual(await ordered(),['薄板與展示設計','新展示櫃案例']);
+    assert.equal(await guide.locator('.dg-card .dg-rank-controls').count(),0);
     await page.reload();
     await button('展示櫃',nav).click();
-    assert.deepEqual(await ordered(),['薄板與展示設計','新展示櫃案例']);
-    await guide.locator('.dg-card').last().getByRole('button',{name:/新展示櫃案例/}).click();
+    assert.deepEqual(await ordered(),['新展示櫃案例','薄板與展示設計']);
+    await button('新展示櫃案例').click();
     await button('刪除案例').click();
-    await guide.locator('.dg-card').last().filter({hasText:'薄板與展示設計'}).waitFor();
+    await button('薄板與展示設計').waitFor();
 
     await page.setViewportSize({width:390,height:844});
     await button('玄關',nav).click();
@@ -220,9 +372,12 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     assert.equal(await button('端景',nav).getAttribute('aria-pressed'),'true');
     assert.ok((await scrollingNav()).left>=initialScroll.left);
     await button('展示櫃',nav).click();
-    await button('薄板與展示設計 低 展示櫃').waitFor();
+    const singlePhotoCard=guide.locator('.dg-card').filter({has:page.getByRole('button',{name:'薄板與展示設計',exact:true})});
+    await singlePhotoCard.locator('.dg-image').hover();
+    assert.equal(await button('下一張預覽照片',singlePhotoCard).isVisible(),false);
+    assert.equal(await singlePhotoCard.locator('.dg-card-photo-count').isVisible(),false);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
-    await button('薄板與展示設計 低 展示櫃').click();
+    await button('薄板與展示設計').click();
     await button('刪除案例').click();
     await guide.getByText('找不到符合的案例。',{exact:true}).waitFor();
     assert.equal(confirms,5);
@@ -269,7 +424,7 @@ test('legacy design guide keeps stored category IDs and inserts the bathroom', a
         transaction.objectStore('positions').put({id:'legacy-position',spaceId:'legacy-space-0',name:'原有電視牆',rank:'1',caseCount:1},'legacy-position');
         const cases=transaction.objectStore('cases');
         cases.put({id:'legacy-case',spaceId:'legacy-space-0',positionId:'legacy-position',title:'原有案例',rank:'1',state:'ready',level:'low',coverId:'legacy-photo'},'legacy-case');
-        cases.put({id:'direct-case',spaceId:'legacy-space-0',positionId:null,title:'客廳案例',rank:'2',state:'ready',level:'low',coverId:'direct-photo'},'direct-case');
+        cases.put({id:'direct-case',spaceId:'legacy-space-0',positionId:null,title:'客廳案例',rank:'2',state:'ready',level:'low',coverId:'direct-photo',createdAt:1},'direct-case');
       };
       request.onsuccess=()=>{request.result.close();resolve();};
     }));
@@ -279,16 +434,16 @@ test('legacy design guide keeps stored category IDs and inserts the bathroom', a
     await nav.getByRole('button',{name:'浴室',exact:true}).waitFor();
     assert.deepEqual(await nav.locator('[data-guide="space"]').allTextContents(),['玄關','客廳','餐廳','廚房','臥室','浴室','展示櫃','屏風','自訂分類']);
     await nav.getByRole('button',{name:'客廳',exact:true}).click();
-    const cards=page.locator('.dg-card strong');
-    assert.deepEqual(await cards.allTextContents(),['原有案例','客廳案例']);
-    await page.locator('.dg-card').filter({hasText:'客廳案例'}).getByRole('button',{name:'拖曳排序'}).waitFor();
+    const cardNames=()=>page.locator('.dg-card-open').evaluateAll(cards=>cards.map(card=>card.getAttribute('aria-label')));
+    assert.deepEqual(await cardNames(),['客廳案例','原有案例']);
+    assert.equal(await page.locator('.dg-card .dg-rank-controls').count(),0);
     const position=nav.getByRole('button',{name:'原有電視牆',exact:true});
     await position.click();
     assert.equal(await position.getAttribute('aria-pressed'),'true');
-    assert.deepEqual(await cards.allTextContents(),['原有案例']);
+    assert.deepEqual(await cardNames(),['原有案例']);
     await position.click();
     assert.equal(await position.getAttribute('aria-pressed'),'false');
-    assert.deepEqual(await cards.allTextContents(),['原有案例','客廳案例']);
+    assert.deepEqual(await cardNames(),['客廳案例','原有案例']);
   }finally{await browser.close();}
 });
 
