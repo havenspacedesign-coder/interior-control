@@ -206,7 +206,7 @@ async function guideSaveCase(form){
     const removed=draft.existing.filter(photo=>!retained.has(photo.id));
     await guideCommitCase(item,values,rank,ordered,removed);
     const cleanup=await Promise.allSettled(removed.map(guideCleanPhoto));
-    if(removed.length)guideClearImages();
+    removed.forEach(photo=>guideClearImages(item.id,photo.id));
     return {id:item.id,cleanupPending:cleanup.some(result=>result.status==='rejected')};
   }catch(error){
     const recovery=await Promise.allSettled(staged.map(guideCleanPhoto));
@@ -348,6 +348,7 @@ function guideClick(event){
     if(!selected||!confirm('確定移除「'+selected.title+'」？')||!confirm('再次確認：這筆案例及其照片將永久移除。'))return;
     guideRun(async()=>{
       await guideDeleteCase(selected);
+      guideClearImages(selected.id);
       guideRoot().querySelector('.dg-detail-dialog[open]')?.close();
       guideView.message='案例已移除。';
       await guideRefresh();

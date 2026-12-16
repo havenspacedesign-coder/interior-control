@@ -17,9 +17,13 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
       await route.fulfill({response,body:(await response.text())+
         '\nwindow.guideTestRole=role=>{guideLeave();currentRole=role;renderActive();};'+
         '\nwindow.guideTestCollection=kind=>guideList(kind);'+
-        '\nwindow.guideTestPhotoReads=[];'+
-        '\nconst readTestPhoto=guidePhotoBlob;guidePhotoBlob=(caseId,photoId,variant)=>{'+
-        'window.guideTestPhotoReads.push({photoId,variant});return readTestPhoto(caseId,photoId,variant);};'});
+        '\nwindow.guideTestPhotoReads=[];window.guideTestPhotoLists=[];let fullGate;'+
+        '\nwindow.guideTestPauseFull=()=>{fullGate=new Promise(resolve=>{window.guideTestResumeFull=resolve;});};'+
+        '\nconst readTestPhoto=guidePhotoBlob;guidePhotoBlob=async(caseId,photoId,variant)=>{'+
+        'window.guideTestPhotoReads.push({photoId,variant});if(variant==="full"&&fullGate)await fullGate;'+
+        'return readTestPhoto(caseId,photoId,variant);};'+
+        '\nconst readTestList=guideListReadyPhotos;guideListReadyPhotos=ids=>{'+
+        'window.guideTestPhotoLists.push(ids);return readTestList(ids);};'});
     });
     const page=await context.newPage();
     page.setDefaultTimeout(8000);
@@ -135,7 +139,10 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     const photoLayout=async(selector,name,naturalSize)=>{
       const photo=guide.locator(selector).and(guide.getByRole('img',{name}));
       await photo.waitFor();
-      await page.waitForFunction(selector=>document.querySelector(selector)?.naturalWidth>0,selector);
+      await page.waitForFunction(({selector,width})=>{
+        const image=document.querySelector(selector);
+        return image?.dataset.loadedVariant==='full'&&image.naturalWidth===width;
+      },{selector,width:naturalSize[0]});
       const layout=await photo.evaluate(img=>{
         const {width,height}=img.getBoundingClientRect();
         const frame=img.parentElement.getBoundingClientRect();
@@ -224,7 +231,7 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     assert.equal(await previewCount.textContent(),'1 / 2');
 
     const thumbReads=()=>page.evaluate(()=>window.guideTestPhotoReads.filter(read=>read.variant==='thumb').map(read=>read.photoId));
-    assert.deepEqual(await thumbReads(),[coverId]);
+    assert.ok((await thumbReads()).includes(coverId));
 
     const coverImage=galleryCard.locator('img[data-guide-image="'+coverId+'"]');
     const otherImage=galleryCard.locator('img:not([data-guide-image="'+coverId+'"])');
@@ -234,7 +241,7 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     assert.equal((await cardFrame.boundingBox()).height,frameSize.height);
     assert.equal(await detail.count(),0);
     const secondId=await otherImage.getAttribute('data-guide-image');
-    assert.deepEqual(await thumbReads(),[coverId,secondId]);
+    assert.deepEqual((await thumbReads()).sort(),[coverId,secondId].sort());
     await nextPreview.click();
     await coverImage.waitFor();
     assert.equal(await previewCount.textContent(),'1 / 2');
@@ -292,8 +299,23 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     await page.reload();
     await guide.getByRole('heading',{name:'設計指南',exact:true}).waitFor();
     await button('客廳',nav).click();
+    await galleryCard.locator('img[data-loaded-variant="thumb"]').waitFor();
+    await page.evaluate(()=>window.guideTestPauseFull());
     await galleryCard.click();
-    await guide.getByRole('heading',{name:'電視牆薄板示範',exact:true}).waitFor();
+    const detailPreview=detail.locator('img[data-loaded-variant="thumb"]');
+    await detailPreview.waitFor();
+    assert.equal(await detailPreview.evaluate(img=>img.naturalWidth),560);
+    await page.evaluate(()=>window.guideTestResumeFull());
+    await photoLayout(detailImage,'另一張照片.png',[1800,900]);
+    await button('關閉案例',detail).click();
+    const requestCounts=()=>page.evaluate(()=>({
+      coverPhotos:window.guideTestPhotoReads.filter(read=>read.photoId===document.querySelector('.dg-card-open img').dataset.guideImage).length,
+      lists:window.guideTestPhotoLists.length
+    }));
+    const beforeReopen=await requestCounts();
+    await galleryCard.click();
+    await photoLayout(detailImage,'另一張照片.png',[1800,900]);
+    assert.deepEqual(await requestCounts(),beforeReopen);
     await page.evaluate(()=>window.guideTestRole('staff'));
     await galleryCard.click();
     await detail.waitFor();

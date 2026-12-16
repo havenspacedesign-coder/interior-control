@@ -150,6 +150,30 @@ async function guideList(kind,caseId){
   return result.docs.map(item=>({...item.data(),id:item.id}));
 }
 
+async function guideListReadyPhotos(caseIds){
+  if(!guideCanRead()||(!localTestMode&&!DESIGN_GUIDE_PRODUCTION_ENABLED))throw new Error('設計指南尚無讀取權限。');
+  if(localTestMode){
+    const wanted=new Set(caseIds);
+    const photos=await guideLocalTransaction(['photos'],'readonly',tx=>guideIDBRequest(tx.objectStore('photos').getAll()));
+    return photos.filter(photo=>photo.state==='ready'&&wanted.has(photo.caseId));
+  }
+
+  const photos=collection(db,GUIDE_COLLECTIONS.photos);
+  try{
+    const result=await getDocs(query(photos,where('caseId','in',caseIds),where('state','==','ready')));
+    return result.docs.map(item=>({...item.data(),id:item.id}));
+  }catch(error){
+    // Keep the existing per-case read available for projects without a matching index.
+    if(error.code!=='failed-precondition')throw error;
+    const result=[];
+    for(const id of caseIds){
+      const rows=await guideList('photos',id);
+      result.push(...rows.filter(photo=>photo.state==='ready'));
+    }
+    return result;
+  }
+}
+
 async function guideTransaction(work){
   guideRequireEdit();
   if(localTestMode){
