@@ -1,126 +1,126 @@
 {
-  "date": "2026-12-16",
-  "updatedAt": "2026-12-16T09:46:13.638Z",
+  "date": "2026-12-17",
+  "updatedAt": "2026-12-17T02:12:47.646Z",
   "news": [
     {
-      "id": "4e6e7c367992cb2c",
+      "id": "eccd84ee4569668c",
       "source": "壹蘋",
       "category": "國際",
-      "title": "哈利梅根曬聖誕全家福！亞契、莉莉貝牽手望窗外　依舊不露臉",
-      "url": "https://news.nextapple.com/international/20261216/29DB5E732140E70323F0F35DF5F426EF",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/29DB5E732140E70323F0F35DF5F426EF/7c280650ee8938a20ce47fd120d56eb7_1280.webp",
-      "publishedAt": "2026-12-16T09:08:21.000Z",
-      "fetchedAt": "2026-12-16T09:46:13.638Z"
+      "title": "台灣軍購有望加速！美眾院通過「豪豬法案」　下一步送川普",
+      "url": "https://news.nextapple.com/international/20261217/210C3E799D65F93E8F689EAC0F866430",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/210C3E799D65F93E8F689EAC0F866430/a150fbb2ff52311c7032144a5d156a61_1280.webp",
+      "publishedAt": "2026-12-17T01:19:59.000Z",
+      "fetchedAt": "2026-12-17T02:12:47.646Z"
     },
     {
-      "id": "35ae1ee943f82fca",
+      "id": "aea59a1c2f9ff402",
       "source": "壹蘋",
       "category": "生活",
-      "title": "自來水管線工程順利完工　台中30萬戶下午4時提前復水",
-      "url": "https://news.nextapple.com/life/20261216/B9F31B7F9678E783942CA540D0D924B3",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B9F31B7F9678E783942CA540D0D924B3/99712ae23ab09c889adc2ddada705261_1280.webp",
-      "publishedAt": "2026-12-16T08:18:46.000Z",
-      "fetchedAt": "2026-12-16T09:46:13.638Z"
+      "title": "999元機票今起開搶　國航限時2天「全航線優惠」",
+      "url": "https://news.nextapple.com/life/20261217/0B527A228F59D32C132705133A88151F",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/0B527A228F59D32C132705133A88151F/ff4b527728b56651e247e839373d2533_1280.webp",
+      "publishedAt": "2026-12-17T02:01:54.000Z",
+      "fetchedAt": "2026-12-17T02:12:47.646Z"
     },
     {
-      "id": "6d681b9f01cdfe7c",
+      "id": "7eced938974083af",
       "source": "壹蘋",
       "category": "社會",
-      "title": "狂漲3倍！合歡山2停車場單日收費上限調至900元　元旦起實施",
-      "url": "https://news.nextapple.com/local/20261216/986A38B7C02F90BCB0029D7E1FEDDC99",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/986A38B7C02F90BCB0029D7E1FEDDC99/e69b5703f23f8c16acf520c968e1e5f8_1280.webp",
-      "publishedAt": "2026-12-16T09:22:28.000Z",
-      "fetchedAt": "2026-12-16T09:46:13.638Z"
+      "title": "狠前任尿淋、暴打女友　逼脫衣、下跪凌虐逾8小時！起訴求重刑、續押",
+      "url": "https://news.nextapple.com/local/20261217/647929C47F3FD4A7C5880104A26F8222",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/647929C47F3FD4A7C5880104A26F8222/dcedba0fad7ebd0e9f923276eb39a01b_1280.webp",
+      "publishedAt": "2026-12-17T02:09:32.000Z",
+      "fetchedAt": "2026-12-17T02:12:47.646Z"
     },
     {
-      "id": "d020653ac7d41df7",
+      "id": "b44a10b7d3b6da61",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "徐佳瑩新歌唱到淚崩！哭腔被完整保留　金馬主持掏心一生只愛過一個人",
-      "url": "https://news.nextapple.com/entertainment/20261216/1618F9D55695CB9C809A77A8972F33B1",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/1618F9D55695CB9C809A77A8972F33B1/03e1a47642179378031f7ffdef16486c_1280.webp",
-      "publishedAt": "2026-12-16T09:32:22.000Z",
-      "fetchedAt": "2026-12-16T09:46:13.638Z"
+      "title": "不甩101頭貼風波　賈永婕預告：Line新訊息是我本人喔！",
+      "url": "https://news.nextapple.com/entertainment/20261217/46F3CBE262ACEE2BB637F547BAD39F25",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/46F3CBE262ACEE2BB637F547BAD39F25/e6562f84601607d39e3d69c94e165bed_1280.webp",
+      "publishedAt": "2026-12-17T02:01:00.000Z",
+      "fetchedAt": "2026-12-17T02:12:47.646Z"
     },
     {
-      "id": "989780471fec3484",
+      "id": "6048696eb1bbad89",
       "source": "壹蘋",
       "category": "AI科技／3C",
-      "title": "個資外洩連環爆！Whoscall：台灣詐騙電話、簡訊暴增93%",
-      "url": "https://news.nextapple.com/aitech/20261216/95D4B77E17D456CFCDC3243628C0F213",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/95D4B77E17D456CFCDC3243628C0F213/e7aef2aa7fc88f8195c632fe4e8ef7b8_1280.webp",
-      "publishedAt": "2026-12-16T06:04:00.000Z",
-      "fetchedAt": "2026-12-16T09:46:13.638Z"
+      "title": "身體不舒服就問AI　近4成台灣人曾用AI查健康資訊",
+      "url": "https://news.nextapple.com/aitech/20261217/4E6ABEE0FC4225860B564F56089E7EEC",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/4E6ABEE0FC4225860B564F56089E7EEC/5ab70540a0d10c4d13d44796aa69a5dd_1280.webp",
+      "publishedAt": "2026-12-17T01:36:00.000Z",
+      "fetchedAt": "2026-12-17T02:12:47.646Z"
     },
     {
-      "id": "dca30ef644c5ca55",
+      "id": "f50630c47de71591",
       "source": "壹蘋",
       "category": "財經股市",
-      "title": "00919換股出爐！8進8出　納入威剛、技嘉、踢除中信金",
-      "url": "https://news.nextapple.com/finance/20261216/DC9983019DAF7F1367C3D56E212D79B7",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/DC9983019DAF7F1367C3D56E212D79B7/0e3ce0a5a3e9d31eb3df2014ca328f6c_1280.webp",
-      "publishedAt": "2026-12-16T09:43:49.000Z",
-      "fetchedAt": "2026-12-16T09:46:13.638Z"
+      "title": "台股震盪0050連結基金扣款逆勢創高　獨吸TISA近半資金",
+      "url": "https://news.nextapple.com/finance/20261217/39131883716F0FE1BA440D932F4DE4B3",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/39131883716F0FE1BA440D932F4DE4B3/0e3ce0a5a3e9d31eb3df2014ca328f6c_1280.webp",
+      "publishedAt": "2026-12-17T01:43:10.000Z",
+      "fetchedAt": "2026-12-17T02:12:47.646Z"
     },
     {
-      "id": "09ca551d028531d0",
+      "id": "9a8f8ebf0699f41b",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "玩多P拍片散播被捕！線索指向20歲男星　1個月沒PO文恐出事了",
-      "url": "https://news.nextapple.com/entertainment/20261216/BE0F4578C74E65091CA5D2122628D18C",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/BE0F4578C74E65091CA5D2122628D18C/9b1fb899b54e24f350fbc3957669f448_1280.webp",
-      "publishedAt": "2026-12-16T09:10:10.000Z",
-      "fetchedAt": "2026-12-16T09:46:13.638Z"
+      "title": "2026星聞5大條｜蔡康永羅大佑插足選戰成箭靶　陳淑樺亮相曝神祕生活（壹蘋10點強打）",
+      "url": "https://news.nextapple.com/entertainment/20261217/F156875EA8185D56E053A1290526A171",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/F156875EA8185D56E053A1290526A171/a348acfa925d56a97f03bb0845e125fa_1280.webp",
+      "publishedAt": "2026-12-17T01:50:00.000Z",
+      "fetchedAt": "2026-12-17T02:12:47.646Z"
     },
     {
-      "id": "ab34b3883367feed",
+      "id": "d2d6c2189c510319",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "孫德榮爆巴鈺低價搶主持棒　「苦主」嚴立婷淡然回應",
-      "url": "https://news.nextapple.com/entertainment/20261216/4247BA6B1B9837020217C41D1EFABEF3",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/4247BA6B1B9837020217C41D1EFABEF3/16d108c017d213715ba86c6106cbe1ae_1280.webp",
-      "publishedAt": "2026-12-16T08:51:39.000Z",
-      "fetchedAt": "2026-12-16T09:46:13.638Z"
+      "title": "陶晶瑩主持雙城論壇挨轟　陳沂點名蔡康永",
+      "url": "https://news.nextapple.com/entertainment/20261217/47215DE5AB47E298292DF5D6100CC697",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/47215DE5AB47E298292DF5D6100CC697/84fbcc5442ec14d993f173611da160ae_1280.webp",
+      "publishedAt": "2026-12-17T01:37:27.000Z",
+      "fetchedAt": "2026-12-17T02:12:47.646Z"
     },
     {
-      "id": "5b07aa45370b8563",
+      "id": "9f5bff2546df0bab",
       "source": "壹蘋",
-      "category": "財經股市",
-      "title": "經濟部重大宣布　撒花！民生及工業電價全凍漲",
-      "url": "https://news.nextapple.com/finance/20261216/30C249D48F71BE45C3FA2EAF3E3DE627",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/30C249D48F71BE45C3FA2EAF3E3DE627/e45740d2b7066e224470732a21eba554_1280.webp",
-      "publishedAt": "2026-12-16T09:41:23.000Z",
-      "fetchedAt": "2026-12-16T09:46:13.638Z"
+      "category": "社會",
+      "title": "國1雲林系統聯結車翻覆釀塞車　南下回堵2公里　駕駛輕傷送醫",
+      "url": "https://news.nextapple.com/local/20261217/62590ECFFE32037B9E304596DA157827",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/62590ECFFE32037B9E304596DA157827/079c30cee03df60d5d41cb202d5ec56d_1280.webp",
+      "publishedAt": "2026-12-17T02:04:37.000Z",
+      "fetchedAt": "2026-12-17T02:12:47.646Z"
     },
     {
-      "id": "15bda73b56a88e4d",
+      "id": "5d0e21724294b807",
+      "source": "壹蘋",
+      "category": "社會",
+      "title": "高雄養生館暗中賣淫　警突襲「2對連結中」逮5女2男",
+      "url": "https://news.nextapple.com/local/20261217/506699E7CC493002AE47AD30CA57675A",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/506699E7CC493002AE47AD30CA57675A/63afafdd85982dbf5d93b4cbca329bb5_1280.webp",
+      "publishedAt": "2026-12-17T01:52:28.000Z",
+      "fetchedAt": "2026-12-17T02:12:47.646Z"
+    },
+    {
+      "id": "79fecbbb2a0eb0e5",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "夫妻合唱曲紅到拍成電影！《吸血鬼日記》女星成「單親媽媽」迎來第二春",
-      "url": "https://news.nextapple.com/entertainment/20261216/CFD9EB757EC417F703408EBDCFE40315",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/CFD9EB757EC417F703408EBDCFE40315/74e6ae4dca14ed7c8fea25d58d92f1c7_1280.webp",
-      "publishedAt": "2026-12-16T09:31:25.000Z",
-      "fetchedAt": "2026-12-16T09:46:13.638Z"
+      "title": "2026日娛大事件｜東野圭吾、草間彌生大師辭世　木村拓哉54歲生日與台粉歡度",
+      "url": "https://news.nextapple.com/entertainment/20261217/DDD7BF484ED3F9424FEA6E0174D513D1",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/DDD7BF484ED3F9424FEA6E0174D513D1/782f4d16cacbf6ef7b34995afe7a0e05_1280.webp",
+      "publishedAt": "2026-12-17T01:52:00.000Z",
+      "fetchedAt": "2026-12-17T02:12:47.646Z"
     },
     {
-      "id": "ac64b487490b3916",
+      "id": "08abeb5aaa1e6788",
       "source": "壹蘋",
-      "category": "財經股市",
-      "title": "00713換股出爐！新增刪除各15檔　納入AI、內需雙題材",
-      "url": "https://news.nextapple.com/finance/20261216/842EDDEBAB7A527516C6449FD754C2EA",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/842EDDEBAB7A527516C6449FD754C2EA/8e01a56dc2671b68345f88327cd4ce50_1280.webp",
-      "publishedAt": "2026-12-16T09:30:56.000Z",
-      "fetchedAt": "2026-12-16T09:46:13.638Z"
-    },
-    {
-      "id": "659d90d6b0a3602c",
-      "source": "壹蘋",
-      "category": "財經股市",
-      "title": "和椿打造250坪機器人數據採集中心！攜安格、晶翔機電搶商機",
-      "url": "https://news.nextapple.com/finance/20261216/A7BFB18EC1ADF518BC24719959301761",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/A7BFB18EC1ADF518BC24719959301761/710c00b53bde06e65d3e98ca70407c71_1280.webp",
-      "publishedAt": "2026-12-16T09:26:10.000Z",
-      "fetchedAt": "2026-12-16T09:46:13.638Z"
+      "category": "娛樂時尚",
+      "title": "2026韓娛最勁爆｜BIGBANG、BTS熱力演出炸裂北高　IU分手李鍾碩4年情斷",
+      "url": "https://news.nextapple.com/entertainment/20261217/C882FAAD3F1DE73B2E021BDAEBC0C1F1",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/C882FAAD3F1DE73B2E021BDAEBC0C1F1/618636bd630c12ffd01aa10ff1147500_1280.webp",
+      "publishedAt": "2026-12-17T01:51:00.000Z",
+      "fetchedAt": "2026-12-17T02:12:47.646Z"
     }
   ]
 }
