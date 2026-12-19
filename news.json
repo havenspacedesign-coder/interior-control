@@ -1,126 +1,126 @@
 {
-  "date": "2026-12-18",
-  "updatedAt": "2026-12-18T01:23:00.374Z",
+  "date": "2026-12-19",
+  "updatedAt": "2026-12-19T01:10:17.399Z",
   "news": [
     {
-      "id": "5cf2857af30e090a",
+      "id": "a8ba7ede171e537b",
       "source": "壹蘋",
       "category": "國際",
-      "title": "壹蘋派生活美語　跟你「拼」了！耐心及眼力大考驗",
-      "url": "https://news.nextapple.com/international/20261218/8E9555A3679B128A6711AFAA604FBA8D",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/8E9555A3679B128A6711AFAA604FBA8D/e27d6eb1c61130969d6787cc15ffc599_1280.webp",
-      "publishedAt": "2026-12-18T00:00:00.000Z",
-      "fetchedAt": "2026-12-18T01:23:00.374Z"
+      "title": "黃仁勳閃辭12天就回鍋！輝達董事會大爆內幕：現實考量",
+      "url": "https://news.nextapple.com/international/20261219/4BF0B4AA84143E8F522418747136D51C",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/4BF0B4AA84143E8F522418747136D51C/c94c03e6b61e05e1091c4f55411f2a21_1280.webp",
+      "publishedAt": "2026-12-19T00:28:51.000Z",
+      "fetchedAt": "2026-12-19T01:10:17.399Z"
     },
     {
-      "id": "eaae94584e5f49eb",
+      "id": "450a2348dfffbf2a",
       "source": "壹蘋",
       "category": "生活",
-      "title": "走大財運黃金時間點　2星座把握明年！最慘這星座再等10年",
-      "url": "https://news.nextapple.com/life/20261218/600A86BE2014080A6BE3469C4B6A68E0",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/600A86BE2014080A6BE3469C4B6A68E0/a80c1b63a1ea9a192055336861ed9067_1280.webp",
-      "publishedAt": "2026-12-18T00:31:00.000Z",
-      "fetchedAt": "2026-12-18T01:23:00.374Z"
+      "title": "柴山晨跑勇者遇獼猴大軍！30隻迎面逼近　驚人影像曝光",
+      "url": "https://news.nextapple.com/life/20261219/6213FBA8322535CD54AE506C2BADBD81",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/6213FBA8322535CD54AE506C2BADBD81/0c967ada8a9e7c0e2cad13b3add4907c_1280.webp",
+      "publishedAt": "2026-12-19T01:00:00.000Z",
+      "fetchedAt": "2026-12-19T01:10:17.399Z"
     },
     {
-      "id": "e4a86fa32a210be7",
+      "id": "955c2a24388f4e21",
       "source": "壹蘋",
       "category": "社會",
-      "title": "北市10歲男童8樓墜落亡！出事前疑與父親吵架",
-      "url": "https://news.nextapple.com/local/20261218/99304C9611562A61155BD46C1AD62873",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/99304C9611562A61155BD46C1AD62873/b9520791042ef683b5c4861b3019f817_1280.webp",
-      "publishedAt": "2026-12-18T00:02:00.000Z",
-      "fetchedAt": "2026-12-18T01:23:00.374Z"
+      "title": "殺2警「酒鬼可逃死？」媒體人悲憤：死刑成台灣家屬最卑微請求",
+      "url": "https://news.nextapple.com/local/20261219/995652766DD146465D270420348ADFD3",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/995652766DD146465D270420348ADFD3/cd5fd3f20b772959adbfc0aa100c5eb7_1280.webp",
+      "publishedAt": "2026-12-19T00:29:21.000Z",
+      "fetchedAt": "2026-12-19T01:10:17.399Z"
     },
     {
-      "id": "f719b9759814f364",
+      "id": "ae8b6992f180c3c3",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "王大陸遭中國網瘋傳判死刑　深夜突發文吐心聲",
-      "url": "https://news.nextapple.com/entertainment/20261218/4AC329E97F71F210C1BA0AEEBFE1B138",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/4AC329E97F71F210C1BA0AEEBFE1B138/713d5da7b873b0f2b7b8265f363f3d5c_1280.webp",
-      "publishedAt": "2026-12-18T00:59:17.000Z",
-      "fetchedAt": "2026-12-18T01:23:00.374Z"
+      "title": "男星再轟孫德榮　爆演員已開拍仍遭一句話換掉",
+      "url": "https://news.nextapple.com/entertainment/20261219/DD7A7EE127DEAEBDF4579AAD4595CC30",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/DD7A7EE127DEAEBDF4579AAD4595CC30/8c5a09378758b747c64c788dfccb1cff_1280.webp",
+      "publishedAt": "2026-12-19T01:07:25.000Z",
+      "fetchedAt": "2026-12-19T01:10:17.399Z"
     },
     {
-      "id": "fd25ff07027c710b",
+      "id": "cd6a6b6fa6e22c60",
       "source": "壹蘋",
       "category": "AI科技／3C",
-      "title": "Meta AI助理Muse再進化　還能生成30秒有聲影片",
-      "url": "https://news.nextapple.com/aitech/20261217/E1C699BDD605CD27B7D6D8606DFF3342",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/E1C699BDD605CD27B7D6D8606DFF3342/b78b3d08548994cc85dcfb1c43a65f55_1280.webp",
-      "publishedAt": "2026-12-17T10:52:03.000Z",
-      "fetchedAt": "2026-12-18T01:23:00.374Z"
+      "title": "LINE貼圖沒買也能傳　新功能免費試用5次",
+      "url": "https://news.nextapple.com/aitech/20261218/13E154B33D5151D27B43B48F13751777",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/13E154B33D5151D27B43B48F13751777/3f3ed2b68197addb52d7f0a2dc94f8e0_1280.webp",
+      "publishedAt": "2026-12-18T09:24:20.000Z",
+      "fetchedAt": "2026-12-19T01:10:17.399Z"
     },
     {
-      "id": "e98979ece7c5ee57",
+      "id": "f39353b711bab152",
       "source": "壹蘋",
       "category": "財經股市",
-      "title": "台股開盤狂飆逾千點　台積電衝2155元",
-      "url": "https://news.nextapple.com/finance/20261218/9A868C13570146E596B0E332A22A4C3A",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/9A868C13570146E596B0E332A22A4C3A/0e3ce0a5a3e9d31eb3df2014ca328f6c_1280.webp",
-      "publishedAt": "2026-12-18T01:05:52.000Z",
-      "fetchedAt": "2026-12-18T01:23:00.374Z"
+      "title": "那指勁揚！美股連3紅　台指期夜盤大漲842點",
+      "url": "https://news.nextapple.com/finance/20261219/520748B5BE159F2697D7BA299A4100AD",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/520748B5BE159F2697D7BA299A4100AD/6b5b81932a4ecdf6b439196f929562fa_1280.webp",
+      "publishedAt": "2026-12-18T23:30:17.000Z",
+      "fetchedAt": "2026-12-19T01:10:17.399Z"
     },
     {
-      "id": "943d9047cce2149d",
+      "id": "afb62f0d1252dada",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "犯大忌！「傾藍」軍官挺賴清德：那幾個學長活該可恥",
-      "url": "https://news.nextapple.com/politics/20261218/A1ACD76674626A8392DAED94D20879FA",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/A1ACD76674626A8392DAED94D20879FA/005b15821b8274731cf6740ed016be9b_1280.webp",
-      "publishedAt": "2026-12-18T00:02:33.000Z",
-      "fetchedAt": "2026-12-18T01:23:00.374Z"
+      "title": "購物袋「雞蛋放上面」是錯的！破解迷思：放底層才不會破",
+      "url": "https://news.nextapple.com/life/20261219/5E937CB05738FDC199B471BED0375DB9",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/5E937CB05738FDC199B471BED0375DB9/b16b18c6af1141a4fd88b7cbbcde78c4_1280.webp",
+      "publishedAt": "2026-12-19T00:00:00.000Z",
+      "fetchedAt": "2026-12-19T01:10:17.399Z"
     },
     {
-      "id": "14a57b2ff7160000",
+      "id": "d45067ecfa4c3690",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "中共攻台「麻煩大了」！美商務部長國會作證：黃仁勳可受調查但不該起訴",
-      "url": "https://news.nextapple.com/international/20261218/BC58277DDF67F144360B64E69CEE0612",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/BC58277DDF67F144360B64E69CEE0612/89304bff12e33140ae2103d1776eee4e_1280.webp",
-      "publishedAt": "2026-12-17T23:59:42.000Z",
-      "fetchedAt": "2026-12-18T01:23:00.374Z"
+      "title": "專訪｜程予希告別「無殼蝸牛」砸3千萬買新房！全因國師唐綺陽這句話",
+      "url": "https://news.nextapple.com/entertainment/20261219/5DE2DB9BEE094B1A7F9CEFCE71AF8D91",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/5DE2DB9BEE094B1A7F9CEFCE71AF8D91/7e6776899551683d756df5c8e9bc716a_1280.webp",
+      "publishedAt": "2026-12-18T23:15:00.000Z",
+      "fetchedAt": "2026-12-19T01:10:17.399Z"
     },
     {
-      "id": "1e4722aebafbed94",
+      "id": "545db19fa0ea2d3d",
       "source": "壹蘋",
-      "category": "財經股市",
-      "title": "台北金融科技展今登場！逾百家機構齊秀AI、數位資產新應用",
-      "url": "https://news.nextapple.com/finance/20261218/0D898D2A9576AD4BB28E6EA9A743F164",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/0D898D2A9576AD4BB28E6EA9A743F164/799312a4825ce3d7db9129958136f9e5_1280.webp",
-      "publishedAt": "2026-12-18T00:46:52.000Z",
-      "fetchedAt": "2026-12-18T01:23:00.374Z"
+      "category": "國際",
+      "title": "北海道7.2強震！台灣旅客逃生遇「1驚魂狀況」急求助",
+      "url": "https://news.nextapple.com/international/20261219/A6783B83B277C1205DD4B470A708F117",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/A6783B83B277C1205DD4B470A708F117/e76c702ec5cbca8213e86b2944680981_1280.webp",
+      "publishedAt": "2026-12-19T00:26:03.000Z",
+      "fetchedAt": "2026-12-19T01:10:17.399Z"
     },
     {
-      "id": "fdb3c78f5f337ba6",
+      "id": "352d0d54b7c18672",
+      "source": "壹蘋",
+      "category": "生活",
+      "title": "12星座最強運勢｜射手座奪冠、水瓶座緊追在後　金牛座排第3",
+      "url": "https://news.nextapple.com/life/20261219/FF87232950268F97929D28A97A6CCF98",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/FF87232950268F97929D28A97A6CCF98/90f239d419628a994e89ee8b9c804470_1280.webp",
+      "publishedAt": "2026-12-18T23:05:00.000Z",
+      "fetchedAt": "2026-12-19T01:10:17.399Z"
+    },
+    {
+      "id": "c94fc649a3229803",
+      "source": "壹蘋",
+      "category": "生活",
+      "title": "今晚「入冬最冷」要來了！跌破8℃＋全台炸雨　下波又更強",
+      "url": "https://news.nextapple.com/life/20261219/F1B64BA2EAD495427918B1A68767E44F",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/F1B64BA2EAD495427918B1A68767E44F/f06a9c4ba2b1a899c3d0cf582f11b912_1280.webp",
+      "publishedAt": "2026-12-18T23:02:13.000Z",
+      "fetchedAt": "2026-12-19T01:10:17.399Z"
+    },
+    {
+      "id": "4b98afe21ccc5541",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "賈永婕自拍又登台北101官方LINE　網酸：自戀101",
-      "url": "https://news.nextapple.com/entertainment/20261218/DECCD2B68718AF93809C463E5C533957",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/DECCD2B68718AF93809C463E5C533957/a9e9ed358a3c8cf3acdc700ef229a6d5_1280.webp",
-      "publishedAt": "2026-12-18T00:22:12.000Z",
-      "fetchedAt": "2026-12-18T01:23:00.374Z"
-    },
-    {
-      "id": "3dea8de39c3d24c9",
-      "source": "壹蘋",
-      "category": "娛樂時尚",
-      "title": "李珠珢性感熱舞GD偷按讚　她驚喜回覆「愛心突取消了」",
-      "url": "https://news.nextapple.com/entertainment/20261218/CEFAD5A918DCCA8018AEA85912409B4A",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/CEFAD5A918DCCA8018AEA85912409B4A/555a3768191f378c4e67d7ad58ad5a25_1280.webp",
-      "publishedAt": "2026-12-17T23:48:14.000Z",
-      "fetchedAt": "2026-12-18T01:23:00.374Z"
-    },
-    {
-      "id": "4088fa732904ab4a",
-      "source": "壹蘋",
-      "category": "推薦／熱門",
-      "title": "賴總統演講2軍官訕笑　陳沂逆風挺賴清德！曝多年前一幕感動至今",
-      "url": "https://news.nextapple.com/politics/20261218/B3F8574A0F5776E8CBFDD8CDCAFE4A7D",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B3F8574A0F5776E8CBFDD8CDCAFE4A7D/0bc66671f4e7686159df8df5418a7375_1280.webp",
-      "publishedAt": "2026-12-17T23:33:26.000Z",
-      "fetchedAt": "2026-12-18T01:23:00.374Z"
+      "title": "專訪｜程予希「玉女變慾女」沙發抬腿激戰！筋打超開變Ｗ形　做完身心疲憊",
+      "url": "https://news.nextapple.com/entertainment/20261219/ED56426058DBE3F690204337FE74C377",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/ED56426058DBE3F690204337FE74C377/6f0f6aab8b6b7b619e2b63fe9072c8ef_1280.webp",
+      "publishedAt": "2026-12-18T23:00:00.000Z",
+      "fetchedAt": "2026-12-19T01:10:17.399Z"
     }
   ]
 }
