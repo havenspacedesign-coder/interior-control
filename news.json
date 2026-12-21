@@ -1,126 +1,126 @@
 {
-  "date": "2026-12-20",
-  "updatedAt": "2026-12-20T00:45:34.944Z",
+  "date": "2026-12-21",
+  "updatedAt": "2026-12-21T01:07:21.272Z",
   "news": [
     {
-      "id": "4c9d0450066c8c28",
+      "id": "86fb4c80bdac04fc",
       "source": "壹蘋",
       "category": "國際",
-      "title": "AI真的來搶飯碗了！印度校園徵才腰斬　全球年輕白領工作難保",
-      "url": "https://news.nextapple.com/international/20261220/572955C3209E9BBF5E5ED530A4C26991",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/572955C3209E9BBF5E5ED530A4C26991/f583ab2e90b129168ea0aa83e0947021_1280.webp",
-      "publishedAt": "2026-12-19T23:37:55.000Z",
-      "fetchedAt": "2026-12-20T00:45:34.944Z"
+      "title": "小粉紅也能用Google了？中國近千所大學開「官方通道」　前提是先過這關",
+      "url": "https://news.nextapple.com/international/20261221/7B71509FFC8033C8DAB9916E0CD6C8F6",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/7B71509FFC8033C8DAB9916E0CD6C8F6/2f700852b94bc30ab8945b070d03d996_1280.webp",
+      "publishedAt": "2026-12-21T00:31:00.000Z",
+      "fetchedAt": "2026-12-21T01:07:21.272Z"
     },
     {
-      "id": "8c2ae4e3cc651fdc",
+      "id": "2d42c05e9e3a1e75",
       "source": "壹蘋",
       "category": "生活",
-      "title": "10縣市大雨！今11.1℃越晚越冷　「聖誕節又一波」1週低溫曝光",
-      "url": "https://news.nextapple.com/life/20261220/33E6840FE74AE3F5111F885A46EC360A",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/33E6840FE74AE3F5111F885A46EC360A/f30f858fd896f92d49ea632e2b142a7f_1280.webp",
-      "publishedAt": "2026-12-20T00:19:00.000Z",
-      "fetchedAt": "2026-12-20T00:45:34.944Z"
+      "title": "大陸冷氣團發威！玉山-4°C下「冰珠」　路面一片晶瑩剔透",
+      "url": "https://news.nextapple.com/life/20261221/D07664790DF83DCAECE777C887119013",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/D07664790DF83DCAECE777C887119013/d63533ebcfbe3ca8c5e7c499837c9832_1280.webp",
+      "publishedAt": "2026-12-20T23:16:42.000Z",
+      "fetchedAt": "2026-12-21T01:07:21.272Z"
     },
     {
-      "id": "ec8de1edd2ad29be",
+      "id": "7d06dd7c166b2eb6",
       "source": "壹蘋",
       "category": "社會",
-      "title": "毒駕載瓦斯撞車只判10月　高分院怒斥不定時炸彈改重判",
-      "url": "https://news.nextapple.com/local/20261220/B269F76C9E8ECD80DA471B1191837166",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B269F76C9E8ECD80DA471B1191837166/a40d783de901fc081b721746b63e68f2_1280.webp",
-      "publishedAt": "2026-12-19T16:01:00.000Z",
-      "fetchedAt": "2026-12-20T00:45:34.944Z"
+      "title": "一萬元還沒領詐團先來了！假普發通知釣個資　警急喊：先停手別點",
+      "url": "https://news.nextapple.com/local/20261221/A98036E679D6AFD725F10A3ACCCB2F03",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/A98036E679D6AFD725F10A3ACCCB2F03/4afecd044e6899964e30ebaac0263dd9_1280.webp",
+      "publishedAt": "2026-12-20T16:01:00.000Z",
+      "fetchedAt": "2026-12-21T01:07:21.272Z"
     },
     {
-      "id": "5ec50865a5f50f4f",
+      "id": "913faec55a51d090",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "《中國好聲音》小巨人奮戰乳癌6年病逝！伍佳麗終年40歲",
-      "url": "https://news.nextapple.com/entertainment/20261220/10E30491978EF1131C1A2942B7B0A66E",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/10E30491978EF1131C1A2942B7B0A66E/a68735e77343152aee89b208ba39c70b_1280.webp",
-      "publishedAt": "2026-12-20T00:41:25.000Z",
-      "fetchedAt": "2026-12-20T00:45:34.944Z"
+      "title": "鄭家純顧2孩　曝月嫂與外籍幫傭的驚人價差",
+      "url": "https://news.nextapple.com/entertainment/20261221/A42D3882C85518EB04068448B521BE43",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/A42D3882C85518EB04068448B521BE43/9a0c74d203a64c62cda608c61b824956_1280.webp",
+      "publishedAt": "2026-12-21T01:02:00.000Z",
+      "fetchedAt": "2026-12-21T01:07:21.272Z"
     },
     {
-      "id": "fd28499ca4cd69a4",
+      "id": "77f43091acc96461",
       "source": "壹蘋",
       "category": "AI科技／3C",
-      "title": "三星三摺疊手機再進化　Galaxy Z TriFold 2傳換上全新螢幕比例",
-      "url": "https://news.nextapple.com/aitech/20261220/92C31307465B8AFA3C908AB3546DDE49",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/92C31307465B8AFA3C908AB3546DDE49/fcbf801cac2a0e3ab0978052546b172e_1280.webp",
-      "publishedAt": "2026-12-19T16:05:00.000Z",
-      "fetchedAt": "2026-12-20T00:45:34.944Z"
+      "title": "2款iPhone確定淘汰！原廠宣布故障不再維修",
+      "url": "https://news.nextapple.com/aitech/20261220/70645818F8D5D221727C0F578611F4E5",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/70645818F8D5D221727C0F578611F4E5/9944a4e0768e65513e685f9755533197_1280.webp",
+      "publishedAt": "2026-12-20T11:12:17.000Z",
+      "fetchedAt": "2026-12-21T01:07:21.272Z"
     },
     {
-      "id": "6130bc6553fe9379",
+      "id": "8a2f9f1c6d16f9b7",
       "source": "壹蘋",
       "category": "財經股市",
-      "title": "AI換臉防詐、24小時理財管家　華南金控秀六大金融科技應用",
-      "url": "https://news.nextapple.com/finance/20261219/670D78296A377426042BE17E026F0B2C",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/670D78296A377426042BE17E026F0B2C/2b25d31fcdce5fde75b492a748af8504_1280.webp",
-      "publishedAt": "2026-12-19T09:54:25.000Z",
-      "fetchedAt": "2026-12-20T00:45:34.944Z"
+      "title": "攜手4家子公司　華南金控推「Deepfake視訊防偽」技術",
+      "url": "https://news.nextapple.com/finance/20261221/B9E3790D0A85F66383E1F99642AEFE9E",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B9E3790D0A85F66383E1F99642AEFE9E/aca9dd4b658a61d061c6d576f7b14fcd_1280.webp",
+      "publishedAt": "2026-12-21T00:52:11.000Z",
+      "fetchedAt": "2026-12-21T01:07:21.272Z"
     },
     {
-      "id": "2ab657957fa3d75f",
+      "id": "965371b908c52c51",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "是真的？有錢人都有「同1條家規」　網：吊車大王也禁女兒",
-      "url": "https://news.nextapple.com/life/20261220/63A79DC5C2AB9E8970B81336C1D71B6F",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/63A79DC5C2AB9E8970B81336C1D71B6F/09cccd297c847d2d7175231146bfdd77_1280.webp",
-      "publishedAt": "2026-12-20T00:00:00.000Z",
-      "fetchedAt": "2026-12-20T00:45:34.944Z"
+      "title": "陶晶瑩遭公審！　蔣萬安皺眉「出征文化我無法接受」",
+      "url": "https://news.nextapple.com/politics/20261221/475F416A90552FC47E32C1D5CA43858D",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/475F416A90552FC47E32C1D5CA43858D/6f156b712ad61e007b2b9ae7998d0c10_1280.webp",
+      "publishedAt": "2026-12-21T01:00:00.000Z",
+      "fetchedAt": "2026-12-21T01:07:21.272Z"
     },
     {
-      "id": "89d7086c967267de",
+      "id": "c7250c5f2736d475",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "郭書瑤深U禮服播報國道連假路況　高公局揭拍攝內幕",
-      "url": "https://news.nextapple.com/life/20261220/5F0AFD53AD4F03449A0AAC4C33E3F4D1",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/5F0AFD53AD4F03449A0AAC4C33E3F4D1/2d1889627dbe1823b8becf99d72f637b_1280.webp",
-      "publishedAt": "2026-12-19T23:49:16.000Z",
-      "fetchedAt": "2026-12-20T00:45:34.944Z"
+      "title": "日本羽球女神尺度大突破！志田千陽寫真集開賣「香肩美腿全曝光」",
+      "url": "https://news.nextapple.com/sports/20261221/1722986A2FF75106349C19CD7D56536A",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/1722986A2FF75106349C19CD7D56536A/46d23a955c7b6d9788c7aa12e5f27e90_1280.webp",
+      "publishedAt": "2026-12-21T00:35:00.000Z",
+      "fetchedAt": "2026-12-21T01:07:21.272Z"
     },
     {
-      "id": "abfe2fe580061039",
+      "id": "890e0c4160accdd3",
       "source": "壹蘋",
-      "category": "生活",
-      "title": "12生肖本周運勢｜龍成空中飛人　牛聖誕孤單　猴考慮生子",
-      "url": "https://news.nextapple.com/life/20261220/B678ED27A1A766982F04E12545A747A0",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B678ED27A1A766982F04E12545A747A0/89dbf2928b427ecdbcd4dbc3eba14af2_1280.webp",
-      "publishedAt": "2026-12-19T23:25:00.000Z",
-      "fetchedAt": "2026-12-20T00:45:34.944Z"
+      "category": "推薦／熱門",
+      "title": "影片｜拳賽爆笑畫面瘋傳1億次！挨拳「整片假髮飛走」　裁判笑到失控",
+      "url": "https://news.nextapple.com/sports/20261221/6B76D2124B655807D3A18BB1FCE79733",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/6B76D2124B655807D3A18BB1FCE79733/03c7545b0d2749496d20e2bea7cef562_1280.webp",
+      "publishedAt": "2026-12-21T00:35:00.000Z",
+      "fetchedAt": "2026-12-21T01:07:21.272Z"
     },
     {
-      "id": "b37e303c436bd0cf",
+      "id": "e89aa144a493db61",
       "source": "壹蘋",
-      "category": "國際",
-      "title": "AI要接管塔台了？《紐時》爆美國暗推「取代航管員」計畫　官方火速駁斥",
-      "url": "https://news.nextapple.com/international/20261220/465731929607E301F44F22443C9A3C0D",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/465731929607E301F44F22443C9A3C0D/a83dbee4f8db48b2cd394fc3fb3f447e_1280.webp",
-      "publishedAt": "2026-12-19T22:52:37.000Z",
-      "fetchedAt": "2026-12-20T00:45:34.944Z"
+      "category": "財經股市",
+      "title": "AI投資阻詐預警系統　台企銀推WISDOM智慧安全防禦",
+      "url": "https://news.nextapple.com/finance/20261221/E039339BB1D08F89CE4C6690BA481308",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/E039339BB1D08F89CE4C6690BA481308/9fdbd6c6c45296b722d91203f8c08f4f_1280.webp",
+      "publishedAt": "2026-12-21T00:33:29.000Z",
+      "fetchedAt": "2026-12-21T01:07:21.272Z"
     },
     {
-      "id": "0fd0cdc3d94c9373",
-      "source": "壹蘋",
-      "category": "生活",
-      "title": "一週天氣預報 - 先濕冷後回暖，聖誕節再降溫",
-      "url": "https://news.nextapple.com/life/20261220/27F5E4482E24A984B203762A3CAC0BAE",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/27F5E4482E24A984B203762A3CAC0BAE/a76bfeed91f0437123957ba35214888b_1280.webp",
-      "publishedAt": "2026-12-19T18:10:08.000Z",
-      "fetchedAt": "2026-12-20T00:45:34.944Z"
-    },
-    {
-      "id": "f7d8b0d0f73dd43e",
+      "id": "deeadccc6bba4a3c",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "奧斯卡影后訂做老公惹全村眼紅　《就是柳柳的他》讓北歐男神變身柳編暖男",
-      "url": "https://news.nextapple.com/entertainment/20261220/DCE4B10F0AF7AD9A78DA77C07C0D22DC",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/DCE4B10F0AF7AD9A78DA77C07C0D22DC/9e05d117ca44d8c5753664ec8d5782e6_1280.webp",
-      "publishedAt": "2026-12-19T17:31:03.000Z",
-      "fetchedAt": "2026-12-20T00:45:34.944Z"
+      "title": "賀一航離世7年　默默助「5寶媽」秘事曝光！",
+      "url": "https://news.nextapple.com/entertainment/20261221/C9DE287C3A32197C49C551AA6BBA919D",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/C9DE287C3A32197C49C551AA6BBA919D/e9f9940ba24ed418fd48b7a73a040778_1280.webp",
+      "publishedAt": "2026-12-21T00:21:31.000Z",
+      "fetchedAt": "2026-12-21T01:07:21.272Z"
+    },
+    {
+      "id": "d50b521847a2af56",
+      "source": "壹蘋",
+      "category": "國際",
+      "title": "壹蘋派生活美語　藉由語音日記說出心裡話",
+      "url": "https://news.nextapple.com/international/20261221/9DED99725685DB58CDA05F04BE6F1C1E",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/9DED99725685DB58CDA05F04BE6F1C1E/f1416b20b963f3fe6b25bc3596165af1_1280.webp",
+      "publishedAt": "2026-12-21T00:00:00.000Z",
+      "fetchedAt": "2026-12-21T01:07:21.272Z"
     }
   ]
 }
