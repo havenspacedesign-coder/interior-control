@@ -1,46 +1,46 @@
 {
-  "date": "2026-12-27",
-  "updatedAt": "2026-12-27T01:21:37.057Z",
+  "date": "2026-12-28",
+  "updatedAt": "2026-12-28T02:00:32.966Z",
   "news": [
     {
-      "id": "45cbbe2433f13935",
+      "id": "52af7083249c042e",
       "source": "壹蘋",
       "category": "國際",
-      "title": "最強「羅馬假期」！81.4萬人擠爆耶誕跨年　警出動無人機維安",
-      "url": "https://news.nextapple.com/international/20261227/E1936CA7119037CA033ADFD12A555A2A",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/E1936CA7119037CA033ADFD12A555A2A/769e2cade6da4269d00d6f27e1c864e7_1280.webp",
-      "publishedAt": "2026-12-27T01:11:58.000Z",
-      "fetchedAt": "2026-12-27T01:21:37.057Z"
+      "title": "再稱「台灣屬於中國」！川普：晶片管制法讓中共犯台無可避免",
+      "url": "https://news.nextapple.com/international/20261228/FFF68C2BEE091A697D0476394547017E",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/FFF68C2BEE091A697D0476394547017E/98021cad4801d6eeaa2c23af707f079e_1280.webp",
+      "publishedAt": "2026-12-28T01:21:00.000Z",
+      "fetchedAt": "2026-12-28T02:00:32.966Z"
     },
     {
-      "id": "8dc1a63a586fb225",
+      "id": "10c050a85e3d7be7",
       "source": "壹蘋",
       "category": "生活",
-      "title": "新自強號出軌繼續開？　乘客遭甩飛　馬桶應聲炸裂",
-      "url": "https://news.nextapple.com/life/20261227/678871738E7218B2FB5E269A54041029",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/678871738E7218B2FB5E269A54041029/97d73e1c8afdcf7d49ab9ff8638c6f14_1280.webp",
-      "publishedAt": "2026-12-27T01:13:19.000Z",
-      "fetchedAt": "2026-12-27T01:21:37.057Z"
+      "title": "2026年美食圈風向變了！吃到飽2大危機　5家韓系名店熄燈（壹蘋10點強打）",
+      "url": "https://news.nextapple.com/life/20261228/BF5995E7DF40A15EC9C1D5A817BAFE3E",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/BF5995E7DF40A15EC9C1D5A817BAFE3E/ca5559f0b0cddd0845165fe67ab4e47a_1280.webp",
+      "publishedAt": "2026-12-28T01:50:00.000Z",
+      "fetchedAt": "2026-12-28T02:00:32.966Z"
     },
     {
-      "id": "270d654b10de3a6c",
+      "id": "4ab0863e6a886deb",
       "source": "壹蘋",
       "category": "社會",
-      "title": "台大醫輕生亡！同仁嘆「誰來接住我們…」醫護還原急救現場",
-      "url": "https://news.nextapple.com/local/20261227/B6EC3A1F87EB085109F9DD612134B84A",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B6EC3A1F87EB085109F9DD612134B84A/1d1e58097ed69f67756efcc3a2fdd6a8_1280.webp",
-      "publishedAt": "2026-12-27T00:52:39.000Z",
-      "fetchedAt": "2026-12-27T01:21:37.057Z"
+      "title": "台大25歲醫師輕生亡　學長嗆這些人：以為躲著沒人知？",
+      "url": "https://news.nextapple.com/local/20261228/144D9C2A30C55C9C05901B4F75B9B1DF",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/144D9C2A30C55C9C05901B4F75B9B1DF/d8185e189235b1beacb14d892ceaeead_1280.webp",
+      "publishedAt": "2026-12-28T01:34:00.000Z",
+      "fetchedAt": "2026-12-28T02:00:32.966Z"
     },
     {
-      "id": "68b47f96af4a779e",
+      "id": "192a9a11331867f1",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "陳德容15歲電影處女作美翻！直問庹宗華「喜歡我嗎」　網驚：可以這樣問老師？",
-      "url": "https://news.nextapple.com/entertainment/20261227/DF84BB0B7EB258D12174A1ED1D4A3646",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/DF84BB0B7EB258D12174A1ED1D4A3646/833459f076cbe40dc5e8f669c694e5db_1280.webp",
-      "publishedAt": "2026-12-27T01:10:00.000Z",
-      "fetchedAt": "2026-12-27T01:21:37.057Z"
+      "title": "林青霞吸瓦城董娘追星「我的女神」　蔡康永、庾澄慶同場歡聚",
+      "url": "https://news.nextapple.com/entertainment/20261228/4559B3A48847726450810F31B9147B75",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/4559B3A48847726450810F31B9147B75/18e0f2165a7c9addd4e2fa965090ff9f_1280.webp",
+      "publishedAt": "2026-12-28T01:27:07.000Z",
+      "fetchedAt": "2026-12-28T02:00:32.966Z"
     },
     {
       "id": "5f4126c53aab011b",
@@ -50,77 +50,77 @@
       "url": "https://news.nextapple.com/aitech/20261226/F500A7AC42314604F286A8A7A271B063",
       "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/F500A7AC42314604F286A8A7A271B063/8c8ec8b73e5396c59b25a1a1726b1869_1280.webp",
       "publishedAt": "2026-12-26T10:58:00.000Z",
-      "fetchedAt": "2026-12-27T01:21:37.057Z"
+      "fetchedAt": "2026-12-28T02:00:32.966Z"
     },
     {
-      "id": "51e5a54a412991a4",
+      "id": "bd230c41a3be69dc",
       "source": "壹蘋",
       "category": "財經股市",
-      "title": "跨年油價確定不漲！中油第33度凍漲　95無鉛維持32.7元",
-      "url": "https://news.nextapple.com/finance/20261226/17F46831FB99A58EA76637AC304E6E6D",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/17F46831FB99A58EA76637AC304E6E6D/eb26df8a9f0cdfb7f6e8cca552d4c7c1_1280.webp",
-      "publishedAt": "2026-12-26T09:52:41.000Z",
-      "fetchedAt": "2026-12-27T01:21:37.057Z"
+      "title": "股市震盪資金轉進債市！7檔百億債券ETF人氣大增",
+      "url": "https://news.nextapple.com/finance/20261228/FE037FAA49E487B658A917A7BDBE9000",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/FE037FAA49E487B658A917A7BDBE9000/738befb310eda00b60923c40966a3d15_1280.webp",
+      "publishedAt": "2026-12-28T01:58:27.000Z",
+      "fetchedAt": "2026-12-28T02:00:32.966Z"
     },
     {
-      "id": "a8959edcc641b2f5",
+      "id": "37b001d0975fe138",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "準備對古巴動武？美軍突大舉部署　傳川普密謀「斬首式」打擊",
-      "url": "https://news.nextapple.com/international/20261227/14CEA569192C063641AE543D88DDFFAA",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/14CEA569192C063641AE543D88DDFFAA/ae23ebc0a4e065708e0b725202c2c493_1280.webp",
-      "publishedAt": "2026-12-27T00:09:56.000Z",
-      "fetchedAt": "2026-12-27T01:21:37.057Z"
+      "title": "沈伯洋接中職會長破局？他斷言「沒機會了」　揭背後關鍵原因",
+      "url": "https://news.nextapple.com/sports/20261228/130C1DFDE6F70D3AC9F1A975011D4479",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/130C1DFDE6F70D3AC9F1A975011D4479/778d29cb507fac3f15b09402546d38e7_1280.webp",
+      "publishedAt": "2026-12-28T01:40:00.000Z",
+      "fetchedAt": "2026-12-28T02:00:32.966Z"
     },
     {
-      "id": "4d1f7372348053b1",
+      "id": "e38c6649f3807945",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "湊不齊6人「轉讓晶華軒訂位」　小編竟留言制止：位子已取消！",
-      "url": "https://news.nextapple.com/life/20261227/4F25CA0E2B40669F56B55336CF8CE798",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/4F25CA0E2B40669F56B55336CF8CE798/968ca0374195346e1f9eeee395be053c_1280.webp",
-      "publishedAt": "2026-12-26T23:58:16.000Z",
-      "fetchedAt": "2026-12-27T01:21:37.057Z"
+      "title": "李珠珢和車侑城什麼關係？韓媒也在追　「富邦CP」紅回韓國",
+      "url": "https://news.nextapple.com/sports/20261228/71866C6E7D30C3EC4ADE30291C671E3B",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/71866C6E7D30C3EC4ADE30291C671E3B/8682cf1c1a1de8b4f65960a536ee2459_1280.webp",
+      "publishedAt": "2026-12-28T01:40:00.000Z",
+      "fetchedAt": "2026-12-28T02:00:32.966Z"
     },
     {
-      "id": "e6a71e8278c055e5",
+      "id": "eb5c0dfbdd41cbf8",
+      "source": "壹蘋",
+      "category": "財經股市",
+      "title": "華邦電凌晨證實遭駭！一週7家上市櫃科技廠爆資安事件",
+      "url": "https://news.nextapple.com/finance/20261228/DF17524FD34C2B8714C3A4957BEF3C6C",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/DF17524FD34C2B8714C3A4957BEF3C6C/f4eecb62a92834b70d315d9583b83acc_1280.webp",
+      "publishedAt": "2026-12-28T01:52:15.000Z",
+      "fetchedAt": "2026-12-28T02:00:32.966Z"
+    },
+    {
+      "id": "3fb33add026fb7ad",
+      "source": "壹蘋",
+      "category": "財經股市",
+      "title": "台股跌逾800點3萬8得而復失　台積電跌30元",
+      "url": "https://news.nextapple.com/finance/20261228/D2A3D6D8E0F8A68AAF1E856C97889709",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/D2A3D6D8E0F8A68AAF1E856C97889709/1086b6315da1c7fb487781d16706ccb3_1280.webp",
+      "publishedAt": "2026-12-28T01:41:31.000Z",
+      "fetchedAt": "2026-12-28T02:00:32.966Z"
+    },
+    {
+      "id": "911eb138c942f94b",
       "source": "壹蘋",
       "category": "生活",
-      "title": "2026食安風暴五大爆！中聯致癌油罰1.65億、清六食堂176人中毒　連校園營養午餐也淪陷",
-      "url": "https://news.nextapple.com/life/20261227/6E9AA0CD597F2B4F663C38ED41BC8E70",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/6E9AA0CD597F2B4F663C38ED41BC8E70/5cce6f61a2b9055ad2e4b254875481a2_1280.webp",
-      "publishedAt": "2026-12-27T01:00:00.000Z",
-      "fetchedAt": "2026-12-27T01:21:37.057Z"
+      "title": "6縣市跨年濕冷！元旦追曙光　建議攜帶雨具",
+      "url": "https://news.nextapple.com/life/20261228/721213F723730618372CBED5A2DF0AA9",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/721213F723730618372CBED5A2DF0AA9/e8bbf33c0634e85d80d3cf52d829bd7c_1280.webp",
+      "publishedAt": "2026-12-28T01:41:00.000Z",
+      "fetchedAt": "2026-12-28T02:00:32.966Z"
     },
     {
-      "id": "5daede1a0f557b03",
+      "id": "14e503d2bcb3df73",
       "source": "壹蘋",
-      "category": "娛樂時尚",
-      "title": "挺過人設翻車…YTR劉芒懷孕了！曬超音波照放閃「變劉mom」",
-      "url": "https://news.nextapple.com/entertainment/20261227/FE097CCB108ED4D5BC86EDE563610D9F",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/FE097CCB108ED4D5BC86EDE563610D9F/9863bd24b9729b27f39b9cf08541358b_1280.webp",
-      "publishedAt": "2026-12-26T23:25:26.000Z",
-      "fetchedAt": "2026-12-27T01:21:37.057Z"
-    },
-    {
-      "id": "26669cfff95a727e",
-      "source": "壹蘋",
-      "category": "國際",
-      "title": "耶誕發糧變「恐怖踩踏」！奈及利亞連兩天傳悲劇　慘釀39死",
-      "url": "https://news.nextapple.com/international/20261227/E410ECFD0ADDB4F74E8FC8F995F00B1E",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/E410ECFD0ADDB4F74E8FC8F995F00B1E/e0f6a4b74709baffdc22ef6883b52499_1280.webp",
-      "publishedAt": "2026-12-26T23:09:29.000Z",
-      "fetchedAt": "2026-12-27T01:21:37.057Z"
-    },
-    {
-      "id": "6e1c35ac6bdcd2d3",
-      "source": "壹蘋",
-      "category": "生活",
-      "title": "今晨最冷7.8℃！全台20縣市跌破10℃　元旦再撞冷氣團",
-      "url": "https://news.nextapple.com/life/20261227/6DD47B87C64F43F107F7B4D7FEF11EF1",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/6DD47B87C64F43F107F7B4D7FEF11EF1/5395aaf6920ba886b68e26ae17ba7ffb_1280.webp",
-      "publishedAt": "2026-12-26T22:55:00.000Z",
-      "fetchedAt": "2026-12-27T01:21:37.057Z"
+      "category": "財經股市",
+      "title": "AI引爆PCB材料荒！台廠迎擴產關鍵期　法人點名6檔受惠股",
+      "url": "https://news.nextapple.com/finance/20261228/06BB7A4A3F18BCE7D06E9C456B325DCE",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/06BB7A4A3F18BCE7D06E9C456B325DCE/80e6578ad5e080f7661bdabac1e7d098_1280.webp",
+      "publishedAt": "2026-12-28T01:23:40.000Z",
+      "fetchedAt": "2026-12-28T02:00:32.966Z"
     }
   ]
 }
