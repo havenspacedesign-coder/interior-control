@@ -134,7 +134,35 @@
 .dg-photo-form h3 { font-size: 14px; margin: 0; }
 .dg-photo-form p { margin: 4px 0 8px; }
 .dg-photo-form-header p { margin: 0; }
-.dg-file { margin: 8px 0; }
+.dg-title-field { position: relative; }
+.dg-case-suggestions {
+  position: absolute; z-index: 1; top: 100%; inset-inline: 0; max-height: 180px;
+  overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 4px 0 0; padding: 4px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+  box-shadow: 0 5px 16px rgb(0 0 0 / 12%);
+}
+.dg-case-suggestions li {
+  padding: 7px 9px; border-radius: var(--r); font-size: 13px; cursor: pointer; overflow-wrap: anywhere;
+}
+.dg-case-suggestions li:hover, .dg-case-suggestions li[aria-selected=true] {
+  background: var(--pl); color: var(--purple);
+}
+.dg-reference-choices { margin-top: 5px; color: var(--text2); font-size: 12px; }
+.dg-reference-choices p { margin: 0 0 4px; }
+.dg-reference-choices button {
+  display: block; max-width: 100%; margin: 3px 0; padding: 4px 7px; text-align: left; overflow-wrap: anywhere;
+  border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); color: var(--purple);
+  font: inherit; cursor: pointer;
+}
+.dg-reference-choices button:hover { background: var(--pl); }
+.dg-photo-drop {
+  margin-top: 5px; padding: 7px 10px; border: 1px dashed var(--border);
+  border-radius: var(--r); background: var(--bg);
+}
+.dg-photo-drop p { margin: 0 0 5px; }
+.dg-photo-drop.dg-photo-drag-over { border-color: var(--purple); background: var(--pl); }
+.dg-photo-drop.dg-photo-drag-over p { color: var(--purple); }
+.dg-file { margin: 0; }
 .dg-photo-list {
   display: grid; grid-auto-flow: column; grid-auto-columns: 128px; gap: 8px;
   overflow-x: auto; list-style: none; margin: 4px 0 0; padding: 0 1px 5px;

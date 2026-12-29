@@ -17,6 +17,9 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
       await route.fulfill({response,body:(await response.text())+
         '\nwindow.guideTestRole=role=>{guideLeave();currentRole=role;renderActive();};'+
         '\nwindow.guideTestCollection=kind=>guideList(kind);'+
+        '\nwindow.guideTestAddNameMatches=()=>{const [first]=guideView.data.cases;guideView.data.cases.push('+ 
+        '{...first}, {...first,title:"大塊森濤",url:"https://example.com/a"},'+
+        '{...first,title:"大塊森濤",url:"https://example.com/b"});};'+
         '\nwindow.guideTestPhotoReads=[];window.guideTestPhotoLists=[];let fullGate;'+
         '\nwindow.guideTestPauseFull=()=>{fullGate=new Promise(resolve=>{window.guideTestResumeFull=resolve;});};'+
         '\nconst readTestPhoto=guidePhotoBlob;guidePhotoBlob=async(caseId,photoId,variant)=>{'+
@@ -110,7 +113,36 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     await photoInput.setInputFiles(files);
     await editor.getByRole('alert').filter({hasText:'最多 5 張'}).waitFor();
     assert.equal(await photoCards.count(),0);
-    await photoInput.setInputFiles(files.slice(0,5));
+    const dropFiles=async(target,uploads,checkHighlight=false)=>{
+      const transfer=await page.evaluateHandle(files=>{
+        const data=new DataTransfer();
+        for(const {name,mimeType,bytes,size} of files){
+          const body=bytes?Uint8Array.from(bytes):new ArrayBuffer(size||1);
+          data.items.add(new File([body],name,{type:mimeType}));
+        }
+        return data;
+      },uploads.map(({name,mimeType,buffer,size})=>({name,mimeType,bytes:buffer?[...buffer]:null,size})));
+      await target.dispatchEvent('dragenter',{dataTransfer:transfer});
+      if(checkHighlight)assert.equal(await target.evaluate(element=>element.classList.contains('dg-photo-drag-over')),true);
+      const cancelled=await target.evaluate((element,dataTransfer)=>!element.dispatchEvent(
+        new DragEvent('drop',{dataTransfer,bubbles:true,cancelable:true})
+      ),transfer);
+      await transfer.dispose();
+      assert.equal(cancelled,true);
+    };
+    const dropArea=editor.locator('[data-guide-photo-drop]');
+    await dropFiles(editor.getByLabel('案例名稱'),files.slice(0,1));
+    assert.equal(await photoCards.count(),0);
+    await dropFiles(dropArea,[{name:'不是照片.pdf',mimeType:'application/pdf'}]);
+    await editor.getByRole('alert').filter({hasText:'不是照片.pdf'}).waitFor();
+    await dropFiles(dropArea,[{name:'太大的照片.png',mimeType:'image/png',size:15*1024*1024+1}]);
+    await editor.getByRole('alert').filter({hasText:'15 MB'}).waitFor();
+    await dropFiles(dropArea,files.slice(0,2),true);
+    assert.equal(await dropArea.evaluate(element=>element.classList.contains('dg-photo-drag-over')),false);
+    assert.equal(await photoCards.count(),2);
+    assert.equal(await photoCards.locator('img[src^="blob:"]').count(),2);
+    assert.equal((await page.evaluate(()=>window.guideTestCollection('cases'))).length,0);
+    await photoInput.setInputFiles(files.slice(2,5));
     assert.equal(await photoCards.count(),5);
     const photoBounds=await photoCards.evaluateAll(cards=>cards.map(card=>({x:card.offsetLeft,y:card.offsetTop})));
     assert.ok(photoBounds.every(card=>card.y===photoBounds[0].y));
@@ -334,7 +366,14 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     await galleryCard.click();
     await button('編輯案例').click();
     const update=guide.getByRole('dialog',{name:'編輯案例'});
-    await update.getByLabel('案例名稱').fill('薄板與展示設計');
+    const editName=update.getByRole('combobox',{name:'案例名稱'});
+    await editName.fill('電');
+    assert.equal(await update.getByRole('option',{name:'電視牆薄板示範',exact:true}).count(),1);
+    await editName.press('ArrowDown');
+    await editName.press('Enter');
+    assert.equal(await editName.inputValue(),'電視牆薄板示範');
+    assert.equal(await update.getByLabel('參考網址').inputValue(),'https://example.com/design');
+    await editName.fill('薄板與展示設計');
     await update.getByLabel('設計等級').selectOption('low');
     await update.getByLabel('空間分類').selectOption({label:'展示櫃'});
     await button('移除',update).last().click();
@@ -372,8 +411,26 @@ test('design guide categories, photos, search, role restrictions and cleanup', a
     assert.equal(confirms,1);
 
     await button('展示櫃',nav).click();
+    await page.evaluate(()=>window.guideTestAddNameMatches());
     await button('＋ 新增案例').click();
-    await editor.getByLabel('案例名稱').fill('新展示櫃案例');
+    const newName=editor.getByRole('combobox',{name:'案例名稱'});
+    const newReference=editor.getByLabel('參考網址');
+    await newName.fill('薄');
+    const existingName=editor.getByRole('option',{name:'薄板與展示設計',exact:true});
+    assert.equal(await existingName.count(),1);
+    await existingName.click();
+    assert.equal(await newName.inputValue(),'薄板與展示設計');
+    assert.equal(await newReference.inputValue(),'https://example.com/design');
+    await newName.fill('大');
+    const duplicateName=editor.getByRole('option',{name:'大塊森濤',exact:true});
+    assert.equal(await duplicateName.count(),1);
+    await duplicateName.click();
+    assert.equal(await newReference.inputValue(),'');
+    await editor.getByRole('button',{name:'https://example.com/b'}).click();
+    assert.equal(await newReference.inputValue(),'https://example.com/b');
+    await newReference.fill('https://example.com/manual');
+    assert.equal(await newReference.inputValue(),'https://example.com/manual');
+    await newName.fill('新展示櫃案例');
     assert.equal(await editor.getByLabel('空間分類').locator('option:checked').textContent(),'展示櫃');
     await editor.getByLabel('詳細說明').fill('層板與銀色燈條。');
     await editor.locator('input[type=file]').setInputFiles({name:'主照片.gif',mimeType:'image/gif',buffer:pixel});

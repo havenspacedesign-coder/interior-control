@@ -44,11 +44,17 @@ async function guideEditor(item){
   const title=item?'編輯案例':'新增案例';
   const dialog=guideDialog('dg-case-dialog',title,'<form data-guide-form="case">'+
     '<h2>'+title+'</h2><div class="dg-form-grid">'+
-    '<label class="dg-form-wide">案例名稱<input name="title" type="text" maxlength="120" required autofocus value="'+escAttr(item?.title||'')+'"></label>'+
-    '<label class="dg-form-wide">參考網址<input name="url" type="url" maxlength="2048" value="'+escAttr(item?.url||'')+'"></label>'+
+    '<div class="dg-form-wide dg-title-field"><label>案例名稱<input name="title" type="text" maxlength="120" required autofocus '+
+    'role="combobox" aria-autocomplete="list" aria-controls="dg-case-suggestions" aria-expanded="false" value="'+escAttr(item?.title||'')+'"></label>'+
+    '<ul class="dg-case-suggestions" id="dg-case-suggestions" role="listbox" aria-label="既有案例建議" hidden></ul></div>'+
+    '<div class="dg-form-wide"><label>參考網址<input name="url" type="url" maxlength="2048" value="'+escAttr(item?.url||'')+'"></label>'+
+    '<div class="dg-reference-choices" data-guide-reference-choices hidden></div></div>'+
     '<section class="dg-photo-form dg-form-wide"><div class="dg-photo-form-header"><h3>案例照片</h3>'+
     '<p>最左邊是主照片。每張原圖最多 15 MB，共可選 '+GUIDE_MAX_PHOTOS+' 張。</p></div>'+
-    '<div data-guide-draft-photos></div><label class="dg-file">加入照片<input type="file" name="photos" accept="image/*" multiple></label>'+
+    '<div data-guide-draft-photos></div><div class="dg-photo-drop" data-guide-photo-drop>'+
+    '<p>將照片拖曳到這裡，或使用下方的選擇檔案。</p>'+
+    '<label class="dg-file">加入照片<input type="file" name="photos" accept="image/*" multiple></label></div>'+
+    '<p class="dg-form-error" data-guide-photo-error role="alert" hidden></p>'+
     (guideView.draft.recovery.length?'<p>有待清理的照片。 '+guideButton('cleanPhotos','清理未完成照片')+'</p>':'')+'</section>'+
     '<label>空間分類<select name="spaceId" aria-label="空間分類">'+guideSpaceOptions(spaceId)+'</select></label>'+
     '<label>設計位置（選填）<select name="positionId" aria-label="設計位置">'+guideOptions(spaceId,positionId)+'</select></label>'+
@@ -56,7 +62,155 @@ async function guideEditor(item){
     '<label class="dg-form-wide">詳細說明<textarea name="description" rows="6" maxlength="40000" placeholder="例如材料、尺寸、做法與費用說明">\n'+escAttr(item?.description||'')+'</textarea></label>'+
     '</div><p class="dg-form-error" role="alert" hidden></p><div class="dg-dialog-actions">'+guideButton('closeDialog','取消')+
     '<button type="submit" class="btn btn-sm" data-primary>儲存案例</button></div></form>');
+  guideSetupCaseSuggestions(dialog);
+  guideSetupPhotoDrop(dialog);
   guideDraftPhotos(dialog);
+}
+
+function guideSetupCaseSuggestions(dialog){
+  const title=dialog.querySelector('[name="title"]');
+  const url=dialog.querySelector('[name="url"]');
+  const list=dialog.querySelector('.dg-case-suggestions');
+  const references=dialog.querySelector('[data-guide-reference-choices]');
+  const casesByName=new Map();
+  for(const item of guideView.data.cases){
+    if(item.state!=='ready'||!item.title?.trim())continue;
+    const name=item.title.trim();
+    const key=guideSearchText(name);
+    if(!casesByName.has(key))casesByName.set(key,{name,urls:new Set()});
+    try{
+      const reference=guideSafeUrl(item.url?.trim());
+      if(reference)casesByName.get(key).urls.add(reference);
+    }catch{}
+  }
+
+  let matches=[],active=-1,autoUrl='';
+  function hide(){
+    list.hidden=true;
+    title.setAttribute('aria-expanded','false');
+    title.removeAttribute('aria-activedescendant');
+    active=-1;
+  }
+  function fillUrl(value){
+    url.value=value;
+    autoUrl=value;
+    references.hidden=true;
+  }
+  function select(index){
+    const match=matches[index];
+    if(!match||guideView.busy)return;
+    title.value=match.name;
+    if(match.urls.size===1)fillUrl(match.urls.values().next().value);
+    else{
+      if(autoUrl&&url.value===autoUrl)url.value='';
+      autoUrl='';
+      references.hidden=match.urls.size<2;
+      references.replaceChildren();
+      if(match.urls.size>1){
+        const message=document.createElement('p');
+        message.textContent='同名案例有多個參考網址，請選擇要帶入的網址，或自行輸入。';
+        references.append(message);
+        for(const address of match.urls){
+          const button=document.createElement('button');
+          button.type='button';
+          button.textContent=address;
+          button.addEventListener('click',()=>{
+            if(guideView.busy)return;
+            fillUrl(address);
+            url.focus();
+          });
+          references.append(button);
+        }
+      }
+    }
+    hide();
+  }
+
+  title.addEventListener('input',()=>{
+    if(guideView.busy)return;
+    references.hidden=true;
+    hide();
+    const query=guideSearchText(title.value.trim());
+    if(!query)return;
+    const prefix=[],other=[];
+    for(const [key,item] of casesByName){
+      if(key.startsWith(query))prefix.push(item);
+      else if(key.includes(query))other.push(item);
+    }
+    matches=[...prefix,...other].slice(0,8);
+    if(!matches.length)return;
+    list.innerHTML=matches.map(({name},index)=>
+      '<li id="dg-case-option-'+index+'" role="option" aria-selected="false" data-index="'+index+'">'+
+      escAttr(name)+'</li>').join('');
+    list.hidden=false;
+    title.setAttribute('aria-expanded','true');
+  });
+  title.addEventListener('blur',hide);
+  title.addEventListener('keydown',event=>{
+    if(list.hidden||event.isComposing||event.keyCode===229)return;
+    if(event.key==='Escape'){
+      event.preventDefault();
+      hide();
+    }else if(event.key==='Enter'&&active>=0){
+      event.preventDefault();
+      select(active);
+    }else if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+      event.preventDefault();
+      list.children[active]?.setAttribute('aria-selected','false');
+      const step=event.key==='ArrowDown'?1:-1;
+      active=active<0?(step===1?0:matches.length-1):(active+step+matches.length)%matches.length;
+      const option=list.children[active];
+      option.setAttribute('aria-selected','true');
+      title.setAttribute('aria-activedescendant',option.id);
+      option.scrollIntoView({block:'nearest'});
+    }
+  });
+  list.addEventListener('mousedown',event=>{
+    if(event.button===0&&event.target.closest('[role="option"]'))event.preventDefault();
+  });
+  list.addEventListener('click',event=>{
+    const option=event.target.closest('[role="option"]');
+    if(option)select(Number(option.dataset.index));
+  });
+}
+
+function guideAddDraftPhotos(dialog,files){
+  if(guideView.busy||!guideView.draft||!files.length)return;
+  const items=guideView.draft.items;
+  const error=dialog.querySelector('[data-guide-photo-error]');
+  let message='';
+  if(items.length+files.length>GUIDE_MAX_PHOTOS)message='最多 '+GUIDE_MAX_PHOTOS+' 張照片，目前還可加入 '+(GUIDE_MAX_PHOTOS-items.length)+' 張。';
+  else{
+    const invalid=files.find(file=>guidePhotoFileError(file));
+    if(invalid)message='「'+invalid.name+'」'+guidePhotoFileError(invalid);
+  }
+  error.textContent=message;
+  error.hidden=!message;
+  if(message)return;
+  items.push(...files.map(file=>({name:file.name,file,preview:URL.createObjectURL(file)})));
+  guideDraftPhotos(dialog);
+}
+
+function guideSetupPhotoDrop(dialog){
+  const area=dialog.querySelector('[data-guide-photo-drop]');
+  const controller=new AbortController();
+  const options={capture:true,signal:controller.signal};
+  function handle(event){
+    if(!dialog.open||!event.dataTransfer?.types.includes('Files'))return;
+    event.preventDefault();
+    const inside=area.contains(event.target)&&!guideView.busy;
+    area.classList.toggle('dg-photo-drag-over',inside&&event.type!=='drop');
+    if(event.type==='drop'){
+      if(inside)guideAddDraftPhotos(dialog,[...event.dataTransfer.files]);
+    }else event.dataTransfer.dropEffect=inside?'copy':'none';
+  }
+  document.addEventListener('dragenter',handle,options);
+  document.addEventListener('dragover',handle,options);
+  document.addEventListener('drop',handle,options);
+  area.addEventListener('dragleave',event=>{
+    if(!area.contains(event.relatedTarget))area.classList.remove('dg-photo-drag-over');
+  });
+  dialog.addEventListener('close',()=>controller.abort(),{once:true});
 }
 
 function guideDraftPhotos(dialog){
@@ -229,25 +383,17 @@ function guideInput(event){
   if(input.name==='spaceId'&&input.form?.dataset.guideForm==='case'){
     input.form.elements.positionId.innerHTML=guideOptions(input.value,null);
   }
-  if(input.name==='photos'&&input.form?.dataset.guideForm==='case'){
-    const draft=guideView.draft;
+  if(event.type==='change'&&input.name==='photos'&&input.form?.dataset.guideForm==='case'){
     const files=[...input.files];
-    if(!files.length)return;
     input.value='';
-    const error=input.form.querySelector('.dg-form-error');
-    if(draft.items.length+files.length>GUIDE_MAX_PHOTOS||files.some(file=>!file.type.startsWith('image/')||file.size>15*1024*1024)){
-      error.textContent='最多 '+GUIDE_MAX_PHOTOS+' 張，每張須為 15 MB 以內的圖片。';error.hidden=false;return;
-    }
-    error.hidden=true;
-    draft.items.push(...files.map(file=>({name:file.name,file,preview:URL.createObjectURL(file)})));
-    guideDraftPhotos(input.closest('dialog'));
+    guideAddDraftPhotos(input.closest('dialog'),files);
   }
 }
 
 async function guideRun(action){
   if(guideView.busy)return;
   const root=guideRoot(),dialog=root.querySelector('.dg-case-dialog[open],.dg-small-dialog[open]');
-  const errorBox=dialog?.querySelector('[role=alert]');
+  const errorBox=dialog?.querySelector('.dg-form-error:not([data-guide-photo-error])');
   if(errorBox)errorBox.hidden=true;
   guideView.busy=true;
   const enabled=dialog?[...dialog.querySelectorAll('button,input,textarea,select')].filter(el=>!el.disabled):[];

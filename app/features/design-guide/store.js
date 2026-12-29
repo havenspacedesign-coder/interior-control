@@ -6,6 +6,8 @@ const GUIDE_COLLECTIONS = {
 };
 const GUIDE_LEVELS = {low:'低', medium:'中', high:'高'};
 const GUIDE_MAX_PHOTOS = 5;
+const GUIDE_MAX_PHOTO_BYTES = 15*1024*1024;
+const GUIDE_PHOTO_TYPES = new Set(['image/jpeg','image/png','image/webp','image/avif','image/gif','image/bmp','image/x-ms-bmp','image/svg+xml']);
 const GUIDE_SCALE = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 
 function guideCanRead(){
@@ -222,9 +224,15 @@ async function guideRemovePhotoFile(caseId,photoId,variant){
   catch(error){if(error.code!=='storage/object-not-found')throw error;}
 }
 
+function guidePhotoFileError(file){
+  if(file.size>GUIDE_MAX_PHOTO_BYTES)return '超過單張照片 15 MB 的大小限制。';
+  if(!GUIDE_PHOTO_TYPES.has(file.type))return '的格式不支援。HEIC 照片請先轉為 JPEG。';
+  return '';
+}
+
 async function guideEncodePhoto(file){
-  if(!['image/jpeg','image/png','image/webp','image/avif','image/gif','image/bmp','image/x-ms-bmp','image/svg+xml'].includes(file.type)
-    ||file.size>15*1024*1024)throw new Error('請選擇 15 MB 以內、瀏覽器可讀取的圖片。HEIC 請先轉為 JPEG。');
+  const error=guidePhotoFileError(file);
+  if(error)throw new Error('「'+file.name+'」'+error);
   const image=await createImageBitmap(file);
   try{
     if(image.width*image.height>50000000)throw new Error('照片解析度過大，請先縮小後再上傳。');
