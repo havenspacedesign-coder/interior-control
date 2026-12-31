@@ -1,126 +1,126 @@
 {
-  "date": "2026-12-30",
-  "updatedAt": "2026-12-30T02:35:46.138Z",
+  "date": "2026-12-31",
+  "updatedAt": "2026-12-31T02:26:11.804Z",
   "news": [
     {
-      "id": "9200003d8b3ce16a",
+      "id": "989ef4026a755700",
       "source": "壹蘋",
       "category": "國際",
-      "title": "越氣越上鉤！社群「憤怒誘餌」氾濫　網友吵翻天、原PO賺翻天",
-      "url": "https://news.nextapple.com/international/20261230/32297A4F1808B26274CB6BD1580E9ED9",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/32297A4F1808B26274CB6BD1580E9ED9/603137789402b028ad963b6e0482f849_1280.webp",
-      "publishedAt": "2026-12-30T01:45:00.000Z",
-      "fetchedAt": "2026-12-30T02:35:46.138Z"
+      "title": "美西狂降災難級雨雪！洛杉磯開第一槍：取消跨年晚會",
+      "url": "https://news.nextapple.com/international/20261231/2C529ED15A3CAB6082FA61B093A6CEB1",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/2C529ED15A3CAB6082FA61B093A6CEB1/3dfe9d1e17d1fdf69a7fb29090e0d8ce_1280.webp",
+      "publishedAt": "2026-12-31T01:54:42.000Z",
+      "fetchedAt": "2026-12-31T02:26:11.804Z"
     },
     {
-      "id": "33ebd2e4f62e2f07",
+      "id": "c415a7d104192b4f",
       "source": "壹蘋",
       "category": "生活",
-      "title": "元旦遊大溪不卡關　警方公布管制時間與停車熱點",
-      "url": "https://news.nextapple.com/life/20261230/3228C40313456119F6A345F081E00F01",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/3228C40313456119F6A345F081E00F01/f88c27ce7e00a43636d758ca14958305_1280.webp",
-      "publishedAt": "2026-12-30T02:24:21.000Z",
-      "fetchedAt": "2026-12-30T02:35:46.138Z"
+      "title": "為何用陰毛創作？　朱銘美術館「來吃奶」藝術家說話了",
+      "url": "https://news.nextapple.com/life/20261231/E2DB4A7DAECFDD92B2AB8E57D99C63F3",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/E2DB4A7DAECFDD92B2AB8E57D99C63F3/4bb30c94e09c3202087930adb13aaf51_1280.webp",
+      "publishedAt": "2026-12-31T02:04:00.000Z",
+      "fetchedAt": "2026-12-31T02:26:11.804Z"
     },
     {
-      "id": "639e92d67c28c63d",
+      "id": "9dcf9fb126ae1651",
       "source": "壹蘋",
       "category": "社會",
-      "title": "假冒戶政事務所稱個資遭盜用！要求提供個資核對　內埔警及時查證阻詐",
-      "url": "https://news.nextapple.com/local/20261230/B9B39998914B84FF7B59E877CCE41CDD",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/B9B39998914B84FF7B59E877CCE41CDD/727c708652fb3654101ae87b6dc32e1c_1280.webp",
-      "publishedAt": "2026-12-30T02:29:38.000Z",
-      "fetchedAt": "2026-12-30T02:35:46.138Z"
+      "title": "高雄校園傳墜樓意外！國小男童2樓摔落昏迷　警消急送醫",
+      "url": "https://news.nextapple.com/local/20261231/41A946EA79249F52A0193C4EE067B933",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/41A946EA79249F52A0193C4EE067B933/1b00d8c440eb5b1b5c23f551ffa38a2a_1280.webp",
+      "publishedAt": "2026-12-31T02:19:01.000Z",
+      "fetchedAt": "2026-12-31T02:26:11.804Z"
     },
     {
-      "id": "6cab4496b21a56f4",
+      "id": "533227e72bd43b50",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "獨家｜蕭亞軒母親驚人遺產不只3億　曾霸氣喊「都給弟弟沒關係」",
-      "url": "https://news.nextapple.com/entertainment/20261230/EA9B8535796384F9ECE160A4FFA7C4A4",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/EA9B8535796384F9ECE160A4FFA7C4A4/df235e940d86dd9c309e2e692a264471_1280.webp",
-      "publishedAt": "2026-12-30T02:31:34.000Z",
-      "fetchedAt": "2026-12-30T02:35:46.138Z"
+      "title": "小S穿女兒品牌認「更好看」！網敲碗當全球代言人　長女神吐槽",
+      "url": "https://news.nextapple.com/entertainment/20261231/6CF606DF9F2511E355BF14B7109ACD65",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/6CF606DF9F2511E355BF14B7109ACD65/1d61082ba1fabceabe1ea9aea8a86c90_1280.webp",
+      "publishedAt": "2026-12-31T02:07:43.000Z",
+      "fetchedAt": "2026-12-31T02:26:11.804Z"
     },
     {
-      "id": "6db4de5641113a7e",
+      "id": "e1b86a1bd02a8518",
       "source": "壹蘋",
       "category": "AI科技／3C",
-      "title": "AirPods Pro 3爆韌體更新Bug　iPhone系統資料暴增逾130GB",
-      "url": "https://news.nextapple.com/aitech/20261230/7D911F8A27C178154C223EFD9EA0DD97",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/7D911F8A27C178154C223EFD9EA0DD97/87cc543261ef3f0e0c78e71657e7e989_1280.webp",
-      "publishedAt": "2026-12-30T02:22:29.000Z",
-      "fetchedAt": "2026-12-30T02:35:46.138Z"
+      "title": "舊iPhone再戰一年！21款手機換電池最低1,990元",
+      "url": "https://news.nextapple.com/aitech/20261230/C691476968A31A0A92C1E1005A41C070",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/C691476968A31A0A92C1E1005A41C070/97ae6da1016cb1956abcc816bb5fde65_1280.webp",
+      "publishedAt": "2026-12-30T09:58:55.000Z",
+      "fetchedAt": "2026-12-31T02:26:11.804Z"
     },
     {
-      "id": "20cbfa7350db2a8e",
+      "id": "dea32a267d8f0512",
       "source": "壹蘋",
       "category": "財經股市",
-      "title": "漢翔航太技術跨足氫能巴士！攜氫谷動能拓能源商機",
-      "url": "https://news.nextapple.com/finance/20261230/DFD5F26E48A2EEA503D033853C8F7A5E",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/DFD5F26E48A2EEA503D033853C8F7A5E/7eaafd2aeb6f7adf62bc53b772ed2ed4_1280.webp",
-      "publishedAt": "2026-12-30T01:30:56.000Z",
-      "fetchedAt": "2026-12-30T02:35:46.138Z"
+      "title": "台股封關重挫逾580點！台積電跌35元至2,140元",
+      "url": "https://news.nextapple.com/finance/20261231/D5C3395E5F944E7765A782DDBAB15F71",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/D5C3395E5F944E7765A782DDBAB15F71/9acec2eafa4ffebceeac67679c8d3526_1280.webp",
+      "publishedAt": "2026-12-31T01:06:03.000Z",
+      "fetchedAt": "2026-12-31T02:26:11.804Z"
     },
     {
-      "id": "a8b7e2430efbdf43",
+      "id": "746626aaec53baaf",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "180公分網球女神脫掉球衣！比基尼秀逆天長腿　網：美到窒息",
-      "url": "https://news.nextapple.com/sports/20261230/ADB55FAFB86B27A8DE301F28E2F82BE1",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/ADB55FAFB86B27A8DE301F28E2F82BE1/3de5a5ef02e13a9fa1ceb248f50af644_1280.webp",
-      "publishedAt": "2026-12-30T02:07:00.000Z",
-      "fetchedAt": "2026-12-30T02:35:46.138Z"
+      "title": "她盤點8席立委補選　國民黨最有機會突破「這2區」",
+      "url": "https://news.nextapple.com/politics/20261231/D58CD12E769DF3DCF16474C05AA91FEF",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/D58CD12E769DF3DCF16474C05AA91FEF/781f41d8000deecdb43c95a1d3b51433_1280.webp",
+      "publishedAt": "2026-12-31T02:03:00.000Z",
+      "fetchedAt": "2026-12-31T02:26:11.804Z"
     },
     {
-      "id": "9b172e23196b0465",
+      "id": "87d2f19cc5164e34",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "2026狗仔10大直擊｜郭台銘被女球友勾纏最震撼　王朝輝逃亡深圳首現身（壹蘋10點強打）",
-      "url": "https://news.nextapple.com/entertainment/20261230/A467353669C794C50B0A9B3DA519EF3B",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/A467353669C794C50B0A9B3DA519EF3B/83b39ea36abad49bb7952dc4de907d4a_1280.webp",
-      "publishedAt": "2026-12-30T01:50:00.000Z",
-      "fetchedAt": "2026-12-30T02:35:46.138Z"
+      "title": "謝金河女兒新官上任吃「清廉便當」　雲林人都抗議了",
+      "url": "https://news.nextapple.com/politics/20261231/FCFDEA0CE3D9D4613A13D6C585B96571",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/FCFDEA0CE3D9D4613A13D6C585B96571/a0d57ded7381b2aeb9b5a90e5f8e8849_1280.webp",
+      "publishedAt": "2026-12-31T02:01:00.000Z",
+      "fetchedAt": "2026-12-31T02:26:11.804Z"
     },
     {
-      "id": "27ad6992fa471e8a",
+      "id": "9db5110df6f6ed2e",
+      "source": "壹蘋",
+      "category": "社會",
+      "title": "信大水泥弊案｜林姿妙抗告遭駁繼續押　2子交保遭撤銷",
+      "url": "https://news.nextapple.com/local/20261231/858B0226707F8ECC7EBD2497A09B2251",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/858B0226707F8ECC7EBD2497A09B2251/4f05db859220e16ab3facab2cbea3e01_1280.webp",
+      "publishedAt": "2026-12-31T01:58:04.000Z",
+      "fetchedAt": "2026-12-31T02:26:11.804Z"
+    },
+    {
+      "id": "a1e9b54d8c0ed612",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "鄭有傑落髮執導《南榕》一度想放棄　莫子儀化身鄭南榕爭取言論自由",
-      "url": "https://news.nextapple.com/entertainment/20261230/9ABB3DA10B45BCA425D6EB6821DE492C",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/9ABB3DA10B45BCA425D6EB6821DE492C/e0bce2508bf266f29b2f264bb18cf9fa_1280.webp",
-      "publishedAt": "2026-12-30T02:30:12.000Z",
-      "fetchedAt": "2026-12-30T02:35:46.138Z"
+      "title": "狗仔直擊｜寒舍蔡伯翰50歲壽宴表姊關穎最美亮點！5大金控全到　蔡依珊排隊合照（壹蘋10點強打）",
+      "url": "https://news.nextapple.com/entertainment/20261231/06CA5B8FE093F2C21C213F0EE7C53F10",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/06CA5B8FE093F2C21C213F0EE7C53F10/e1fa4e51eed4086384b903cdbe21eae3_1280.webp",
+      "publishedAt": "2026-12-31T01:50:00.000Z",
+      "fetchedAt": "2026-12-31T02:26:11.804Z"
     },
     {
-      "id": "45c8c32b388225f3",
+      "id": "8bc9557027df046c",
       "source": "壹蘋",
-      "category": "社會",
-      "title": "元旦連假車潮來了！新北警12／31下午啟動交管　國道、淡水煙火區加強疏導",
-      "url": "https://news.nextapple.com/local/20261230/3B99844C003A38A40498C961559F4ABC",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/3B99844C003A38A40498C961559F4ABC/11e729b36eaf611940521470c7ee190b_1280.webp",
-      "publishedAt": "2026-12-30T02:25:29.000Z",
-      "fetchedAt": "2026-12-30T02:35:46.138Z"
+      "category": "娛樂時尚",
+      "title": "陳海茵離婚2年吐心聲　收祝福還有人急介紹男友",
+      "url": "https://news.nextapple.com/entertainment/20261231/1C4961B4A8C4869BE7FE97130D4FFD48",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/1C4961B4A8C4869BE7FE97130D4FFD48/1a0b47e8b76b377bfb079c366c39d8c2_1280.webp",
+      "publishedAt": "2026-12-31T01:48:39.000Z",
+      "fetchedAt": "2026-12-31T02:26:11.804Z"
     },
     {
-      "id": "af779af22d9e13a2",
+      "id": "e4f68f6a56ec7649",
       "source": "壹蘋",
-      "category": "社會",
-      "title": "南港民宅藏職業賭場！女負責人揪8賭客開桌　有吃有喝才開打就被逮",
-      "url": "https://news.nextapple.com/local/20261230/84D002D19E00A96323FEE14CB6301401",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/84D002D19E00A96323FEE14CB6301401/4576de77d2106b497c67d53721285286_1280.webp",
-      "publishedAt": "2026-12-30T02:19:30.000Z",
-      "fetchedAt": "2026-12-30T02:35:46.138Z"
-    },
-    {
-      "id": "0f31916e076b969a",
-      "source": "壹蘋",
-      "category": "生活",
-      "title": "跨年、元旦外送暫停！管制前30分鐘就沒服務　3大特定區一次看",
-      "url": "https://news.nextapple.com/life/20261230/1B5DD55B2CFE0CDC8D3679DCED0A0C79",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/1B5DD55B2CFE0CDC8D3679DCED0A0C79/1cb19ec4aeea14a5dfb7968562794d86_1280.webp",
-      "publishedAt": "2026-12-30T02:16:20.000Z",
-      "fetchedAt": "2026-12-30T02:35:46.138Z"
+      "category": "推薦／熱門",
+      "title": "蔡壁如宣布了「我要參選2028！」",
+      "url": "https://news.nextapple.com/politics/20261231/669C77C050B0F2ED71489818648CAD22",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2026-12/669C77C050B0F2ED71489818648CAD22/9af2ee8c4c83b7730559edfcccf74c86_1280.webp",
+      "publishedAt": "2026-12-31T01:48:00.000Z",
+      "fetchedAt": "2026-12-31T02:26:11.804Z"
     }
   ]
 }
