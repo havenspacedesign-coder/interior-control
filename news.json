@@ -1,126 +1,126 @@
 {
-  "date": "2027-01-01",
-  "updatedAt": "2027-01-01T02:37:10.142Z",
+  "date": "2027-01-02",
+  "updatedAt": "2027-01-02T02:35:52.163Z",
   "news": [
     {
-      "id": "61fd9953bc2da45e",
+      "id": "1e6775b66c3d4c38",
       "source": "壹蘋",
       "category": "國際",
-      "title": "台積電勁敵現身？AI大廠拋震撼彈：不排除自建晶圓廠",
-      "url": "https://news.nextapple.com/international/20270101/89E7FB11969DE93595CB63BA5A6EEE87",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/89E7FB11969DE93595CB63BA5A6EEE87/1320cfecdcef6a3758f783fc1640234f_1280.webp",
-      "publishedAt": "2027-01-01T02:17:42.000Z",
-      "fetchedAt": "2027-01-01T02:37:10.142Z"
+      "title": "難忘這一味！美主持人曝「台灣最強小吃」：米其林吃完又直奔夜市",
+      "url": "https://news.nextapple.com/international/20270102/F33652648CE449CF39C58B015F9480E5",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/F33652648CE449CF39C58B015F9480E5/c7ccf02bf28b6032117746c154d319f0_1280.webp",
+      "publishedAt": "2027-01-02T02:08:14.000Z",
+      "fetchedAt": "2027-01-02T02:35:52.163Z"
     },
     {
-      "id": "6045a543cdb58684",
+      "id": "cefb9438fcda61b9",
       "source": "壹蘋",
       "category": "生活",
-      "title": "蔣萬安跨年尬回賈永婕邀約！今元旦回應了　仍未答應現身101",
-      "url": "https://news.nextapple.com/life/20270101/8A72B7286E0BA21064CFCE055705626D",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/8A72B7286E0BA21064CFCE055705626D/aff2e8ca1b0992e6dd342c87a526d020_1280.webp",
-      "publishedAt": "2027-01-01T02:32:30.000Z",
-      "fetchedAt": "2027-01-01T02:37:10.142Z"
+      "title": "元旦連假次日「22處魔王路段」快看！國道、省道小心塞爆",
+      "url": "https://news.nextapple.com/life/20270102/A2B1CCFA6AA6C6BD7CE57B3C3506BB8A",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/A2B1CCFA6AA6C6BD7CE57B3C3506BB8A/84da7f9670c05c5b01c730f526f42327_1280.webp",
+      "publishedAt": "2027-01-02T02:24:25.000Z",
+      "fetchedAt": "2027-01-02T02:35:52.163Z"
     },
     {
-      "id": "9987e8a01b7f7cb9",
+      "id": "a5b4c5382035d0a2",
       "source": "壹蘋",
       "category": "社會",
-      "title": "王義川跨年夜回台南拜票　駁「空降、卡妃卡珍」：暑假就遷戶籍",
-      "url": "https://news.nextapple.com/local/20270101/7CDE341740626AF1B6ABC7129C3C215D",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/7CDE341740626AF1B6ABC7129C3C215D/20bff5b9fd3bd0f28a8ca1e9cba5b64d_1280.webp",
-      "publishedAt": "2027-01-01T02:33:15.000Z",
-      "fetchedAt": "2027-01-01T02:37:10.142Z"
+      "title": "消費權益看得到！退伍軍人搭飛機遭行李砸傷　這原因二審加碼8萬慰撫金",
+      "url": "https://news.nextapple.com/local/20270102/1835816CE87A6B9F93DEFA42F07C0CFB",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/1835816CE87A6B9F93DEFA42F07C0CFB/84573f5dd1e351c497c5a45060dc60b3_1280.webp",
+      "publishedAt": "2027-01-01T23:00:00.000Z",
+      "fetchedAt": "2027-01-02T02:35:52.163Z"
     },
     {
-      "id": "6d30a1ec6d694f26",
+      "id": "5e9ed10e8a6afb98",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "SJ圭賢首登台東跨年　全程中文寵粉約定：要常常見面",
-      "url": "https://news.nextapple.com/entertainment/20270101/E9415E47F45C091484FEDABEDD8110BF",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/E9415E47F45C091484FEDABEDD8110BF/933bf11f4ae452399c811d463bb42c6f_1280.webp",
-      "publishedAt": "2027-01-01T02:32:37.000Z",
-      "fetchedAt": "2027-01-01T02:37:10.142Z"
+      "title": "蔣萬安遭賈永婕逼問惹議　媒體人揭邀約首長3眉角",
+      "url": "https://news.nextapple.com/entertainment/20270102/F99C78614FA05F1753AA72A2E0C73614",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/F99C78614FA05F1753AA72A2E0C73614/68841392d6384ef119ad94db0d142c0b_1280.webp",
+      "publishedAt": "2027-01-02T02:26:03.000Z",
+      "fetchedAt": "2027-01-02T02:35:52.163Z"
     },
     {
-      "id": "89c7da83e9d20a80",
+      "id": "b606968900c83802",
       "source": "壹蘋",
       "category": "AI科技／3C",
-      "title": "跨年網路塞爆了！千萬人同時滑手機　中華電信流量暴增2.6倍",
-      "url": "https://news.nextapple.com/aitech/20270101/F18BCBC3F6A4C084088DFDA453D3A6E0",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/F18BCBC3F6A4C084088DFDA453D3A6E0/1ab671757dce2d3173aacfd30fbbcddf_1280.webp",
-      "publishedAt": "2027-01-01T02:11:35.000Z",
-      "fetchedAt": "2027-01-01T02:37:10.142Z"
+      "title": "Claude爆隱私爭議　3類用戶資料誤傳第三方",
+      "url": "https://news.nextapple.com/aitech/20270101/A3B732CC09C536EC506AFD5A4C18DD06",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/A3B732CC09C536EC506AFD5A4C18DD06/a046266d41fcb991ed7ee9c8e4167b43_1280.webp",
+      "publishedAt": "2027-01-01T09:57:48.000Z",
+      "fetchedAt": "2027-01-02T02:35:52.163Z"
     },
     {
-      "id": "8e87b9231e1e8f55",
+      "id": "63b77f3de2082409",
       "source": "壹蘋",
       "category": "財經股市",
-      "title": "外送員每單最低報酬今調漲！47.1元新制上路",
-      "url": "https://news.nextapple.com/finance/20270101/205384B4E481F21E686D0EEF9613C381",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/205384B4E481F21E686D0EEF9613C381/01051db6d97fe936128b57587e976608_1280.webp",
-      "publishedAt": "2027-01-01T02:21:59.000Z",
-      "fetchedAt": "2027-01-01T02:37:10.142Z"
+      "title": "電動機車去年銷量大減18%！Gogoro逆勢成長16.8%",
+      "url": "https://news.nextapple.com/finance/20270101/904EFE6B6B472A67500BDB265F8BCD84",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/904EFE6B6B472A67500BDB265F8BCD84/779555265b7f7bd9f8dca9ef5e5684f1_1280.webp",
+      "publishedAt": "2027-01-01T13:21:03.000Z",
+      "fetchedAt": "2027-01-02T02:35:52.163Z"
     },
     {
-      "id": "496a55c6aac091b6",
+      "id": "7712dd9053613e79",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "跨年煙火「A-Lin旁白」超瘋！全網嗨爆：拜託每年都找她",
-      "url": "https://news.nextapple.com/entertainment/20270101/D84D492AFAA3C8376E8012EEF12EFCC5",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/D84D492AFAA3C8376E8012EEF12EFCC5/a765148aee0ca114c3c7a0b68b14d3b6_1280.webp",
-      "publishedAt": "2027-01-01T02:21:00.000Z",
-      "fetchedAt": "2027-01-01T02:37:10.142Z"
+      "title": "尪每天逼癱瘓妻「爬35層樓復健」　她康復竟提離婚！理由超錯愕",
+      "url": "https://news.nextapple.com/international/20270102/E039F977B2BCDF30087A15C0F0C299D7",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/E039F977B2BCDF30087A15C0F0C299D7/87bdcaa0fadc7e8f9174807431a0cc17_1280.webp",
+      "publishedAt": "2027-01-02T02:02:48.000Z",
+      "fetchedAt": "2027-01-02T02:35:52.163Z"
     },
     {
-      "id": "1dbd48caf5748df8",
+      "id": "a3e404ec5e105bdc",
       "source": "壹蘋",
       "category": "推薦／熱門",
-      "title": "賈永婕突當眾邀約蔣萬安　尷尬反應全被拍",
-      "url": "https://news.nextapple.com/entertainment/20270101/85C3CE680E55C9487D2527768038100F",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/85C3CE680E55C9487D2527768038100F/35b89ea231ca19c9fffaddb7f66261dd_1280.webp",
-      "publishedAt": "2027-01-01T02:09:31.000Z",
-      "fetchedAt": "2027-01-01T02:37:10.142Z"
+      "title": "獨子娶台大學妹！徐薇曬「皇后裝」：我不是惡婆婆",
+      "url": "https://news.nextapple.com/entertainment/20270102/AC6C038C614D5D4FCCCAA7674931DC19",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/AC6C038C614D5D4FCCCAA7674931DC19/1deb7b67f88f262c2107ca40bc7b7768_1280.webp",
+      "publishedAt": "2027-01-02T01:54:32.000Z",
+      "fetchedAt": "2027-01-02T02:35:52.163Z"
     },
     {
-      "id": "71ee350871b92b3f",
-      "source": "壹蘋",
-      "category": "社會",
-      "title": "新竹男大生台東跨年　倒數前7分鐘車禍身亡",
-      "url": "https://news.nextapple.com/local/20270101/A286067B60E4E7CECC6EF385CBD8969D",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/A286067B60E4E7CECC6EF385CBD8969D/1082b4ce09dcb26fe6b5240b7dddf74f_1280.webp",
-      "publishedAt": "2027-01-01T02:25:12.000Z",
-      "fetchedAt": "2027-01-01T02:37:10.142Z"
-    },
-    {
-      "id": "f2f22e72e2f19ed0",
+      "id": "276b20c905c83a4b",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "百萬網紅跨年前宣布分手　6年戀情告終嘆：沒有人捨得",
-      "url": "https://news.nextapple.com/entertainment/20270101/B3EF00EA292D4AC2F11823DEE8341264",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/B3EF00EA292D4AC2F11823DEE8341264/dab92a893f1199f27128af14eb58d599_1280.webp",
-      "publishedAt": "2027-01-01T02:23:34.000Z",
-      "fetchedAt": "2027-01-01T02:37:10.142Z"
+      "title": "男團偶像元旦凌晨親密照外流　女方身份被起底",
+      "url": "https://news.nextapple.com/entertainment/20270102/259559507A3538BDE549FC244DA44F57",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/259559507A3538BDE549FC244DA44F57/5d4481307bdcebc2392f025e6c2a6f69_1280.webp",
+      "publishedAt": "2027-01-02T01:55:38.000Z",
+      "fetchedAt": "2027-01-02T02:35:52.163Z"
     },
     {
-      "id": "851853335bf669d3",
+      "id": "e2716f6017f1fb10",
       "source": "壹蘋",
-      "category": "社會",
-      "title": "元旦不平靜！台南三合院火警　老夫妻葬身火窟",
-      "url": "https://news.nextapple.com/local/20270101/C4F6BD0D6C836501ED4B7C608E9F2286",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/C4F6BD0D6C836501ED4B7C608E9F2286/8fe88e690be57aa30744fd6371dcc82c_1280.webp",
-      "publishedAt": "2027-01-01T02:15:09.000Z",
-      "fetchedAt": "2027-01-01T02:37:10.142Z"
+      "category": "推薦／熱門",
+      "title": "兩蔣移靈蔣萬安「尊重家族」　她揭往事酸爆：再等22年嗎？",
+      "url": "https://news.nextapple.com/politics/20270102/91F26377C729BD09E5E2BA11A7C09EA7",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/91F26377C729BD09E5E2BA11A7C09EA7/b1070f454ef0a6fb30a2ddc6ac4b703a_1280.webp",
+      "publishedAt": "2027-01-02T01:51:30.000Z",
+      "fetchedAt": "2027-01-02T02:35:52.163Z"
     },
     {
-      "id": "acf68216dcff7ef3",
+      "id": "8ada19a1b5668773",
+      "source": "壹蘋",
+      "category": "國際",
+      "title": "伊朗「毀滅反擊」狂射30枚飛彈！以色列緊急攔截　杜拜、約旦驚傳爆炸",
+      "url": "https://news.nextapple.com/international/20270102/88D207984B1650BF500A5A877E1C88F9",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/88D207984B1650BF500A5A877E1C88F9/c8413396d57ce94f83f73737910ae912_1280.webp",
+      "publishedAt": "2027-01-02T01:32:56.000Z",
+      "fetchedAt": "2027-01-02T02:35:52.163Z"
+    },
+    {
+      "id": "715a1d3871045608",
       "source": "壹蘋",
       "category": "娛樂時尚",
-      "title": "才住院10天返家！譚艾珍「又緊急送醫」 突劇烈頭痛、聲音混濁嚇壞女兒",
-      "url": "https://news.nextapple.com/entertainment/20270101/86DAC7362467603746DCAE7A7CB57DA5",
-      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/86DAC7362467603746DCAE7A7CB57DA5/aec17be87873886dc8bf8c3596789495_1280.webp",
-      "publishedAt": "2027-01-01T02:01:41.000Z",
-      "fetchedAt": "2027-01-01T02:37:10.142Z"
+      "title": "第1年沒媽媽的跨年…梅嬿翎看101煙火淚崩：再也不好看了",
+      "url": "https://news.nextapple.com/entertainment/20270102/4FC08EE080BE6EEF419597A73017EA08",
+      "imageUrl": "https://static-cdn.nextapple.tw/prod/2027-01/4FC08EE080BE6EEF419597A73017EA08/49d95ea4bd960c08832c7c1b54b3e63d_1280.webp",
+      "publishedAt": "2027-01-02T01:30:11.000Z",
+      "fetchedAt": "2027-01-02T02:35:52.163Z"
     }
   ]
 }
